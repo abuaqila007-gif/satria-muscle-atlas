@@ -84,37 +84,41 @@ const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a
 let count=0;
 bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
 const dx=Math.max(dims.x*.22,.032),dy=Math.max(dims.y*.16,.038),dz=Math.max(dims.z*.18,.025);
-const pattern={
-'Soleus':new THREE.Vector3(0,-1,0),
-'Gastrocnemius':new THREE.Vector3(0,-1,0),
-'Piriformis':new THREE.Vector3(0,-1,0),
-'Gluteus maximus':new THREE.Vector3(0,-1,0),
-'Gluteus medius':new THREE.Vector3(1,-.45,0),
-'Trapezius':new THREE.Vector3(0,1,0),
-'Levator scapulae':new THREE.Vector3(0,1,0),
-'Infraspinatus':new THREE.Vector3(1,-.15,0),
-'Supraspinatus':new THREE.Vector3(1,0,0),
-'Deltoid':new THREE.Vector3(1,-.1,0),
-'Biceps femoris':new THREE.Vector3(0,-1,0),
-'Vastus lateralis':new THREE.Vector3(1,-.5,0),
-'Rectus femoris':new THREE.Vector3(0,-1,0),
-'Iliocostalis lumborum':new THREE.Vector3(0,1,0),
-'Quadratus lumborum':new THREE.Vector3(0,1,0)
-}[muscle]||new THREE.Vector3(1,-.35,0);
-pattern.normalize();
-const span=Math.max(Math.min(Math.max(dims.x,dims.y)*.48,.34),.10);
-for(let j=1;j<=3;j++){
- const t=j/3, p=center.clone().add(pattern.clone().multiplyScalar(span*t));
- const width=Math.max(Math.min(dims.x*.13,.055),.022);
- const length=Math.max(span*.24,.045);
- const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.16,depthTest:false,depthWrite:false}));
- patch.position.copy(p);patch.scale.set(width,length,Math.max(dz*.12,.006));
- patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pattern);
- patch.renderOrder=22;markerGroup.add(patch);
-}
+const routeConfig={
+ 'Deltoid':{length:2.2,dir:[0,-1,0],width:.16,branches:[[.18,-.9,0],[.28,-1.45,0],[.10,-1.9,0]]},
+ 'Supraspinatus':{length:1.5,dir:[.65,-.8,0],width:.14,branches:[[.5,-.65,0],[.9,-1.05,0]]},
+ 'Infraspinatus':{length:1.7,dir:[.9,-.35,0],width:.15,branches:[[.65,-.2,0],[1.05,-.65,0]]},
+ 'Trapezius':{length:1.4,dir:[0,1,0],width:.18,branches:[[-.45,.8,0],[.45,.8,0]]},
+ 'Levator scapulae':{length:1.25,dir:[-.15,1,0],width:.13,branches:[[.2,.7,0]]},
+ 'Gluteus maximus':{length:1.15,dir:[0,-1,0],width:.18,branches:[[-.25,-.7,0],[.28,-.85,0]]},
+ 'Gluteus medius':{length:1.0,dir:[1,-.35,0],width:.16,branches:[[.7,-.6,0]]},
+ 'Piriformis':{length:1.0,dir:[0,-1,0],width:.14,branches:[[.35,-.75,0]]},
+ 'Biceps femoris':{length:1.35,dir:[-.25,-1,0],width:.15,branches:[[-.45,-.8,0]]},
+ 'Vastus lateralis':{length:1.25,dir:[.35,-1,0],width:.17,branches:[[.65,-.75,0]]},
+ 'Rectus femoris':{length:1.2,dir:[0,-1,0],width:.17,branches:[[.15,-.75,0]]},
+ 'Gastrocnemius':{length:1.0,dir:[0,-1,0],width:.18,branches:[[.3,-.7,0],[-.3,-.7,0]]},
+ 'Soleus':{length:1.0,dir:[0,-1,0],width:.15,branches:[[.25,-.7,0]]},
+ 'Iliocostalis lumborum':{length:1.25,dir:[0,1,0],width:.13,branches:[[.35,.8,0]]},
+ 'Quadratus lumborum':{length:1.0,dir:[.35,1,0],width:.15,branches:[[.5,.65,0]]}
+};
+const cfg=routeConfig[muscle]||{length:1.0,dir:[1,-.35,0],width:.14,branches:[]};
+const baseSpan=Math.max(Math.max(dims.x,dims.y)*cfg.length,.14);
+const axis=new THREE.Vector3(...cfg.dir).normalize();
+const sideAxis=new THREE.Vector3(-axis.y,axis.x,0).normalize();
+const makeTrail=(points,widthFactor)=>{
+ const pts=points.map(p=>center.clone().add(axis.clone().multiplyScalar(p[1]*baseSpan)).add(sideAxis.clone().multiplyScalar(p[0]*baseSpan*.55)).add(new THREE.Vector3(0,0,p[2]*Math.max(dims.z,.08))));
+ const curve=new THREE.CatmullRomCurve3(pts);
+ const radius=Math.max(Math.min(Math.max(dims.x,dims.y)*cfg.width*widthFactor,.075),.018);
+ const geometry=new THREE.TubeGeometry(curve,32,radius,10,false);
+ const material=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.20,depthTest:false,depthWrite:false});
+ const trail=new THREE.Mesh(geometry,material);trail.renderOrder=22;markerGroup.add(trail);
+};
+makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
+makeTrail([[0,0,0],[0,.35,0],[0,.7,0],[0,1,0]],1);
+cfg.branches.forEach((b,idx)=>makeTrail([[0,.25,0],[b[0]*.45,.55,0],[b[0],b[1],0],[b[0]*1.12,b[1]*1.12,0]],.72));
 count++});
 if(!count){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Otot ini belum ditemukan pada model 3D; penanda belum dapat ditempatkan.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik kecil perkiraan pemicu pada otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> jalur jingga bertahap yang menunjukkan arah penjalaran nyeri alih secara edukatif. Panjang dan arah merupakan ilustrasi umum, bukan pemetaan klinis tervalidasi. Putar model untuk memeriksa sisi lain.';
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik kecil perkiraan pemicu pada otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> area jingga transparan berbentuk jalur bercabang untuk memperlihatkan wilayah penjalaran nyeri alih secara lebih rinci. Pola merupakan ilustrasi edukatif, bukan pemetaan klinis tervalidasi. Putar model untuk memeriksa sisi lain.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
