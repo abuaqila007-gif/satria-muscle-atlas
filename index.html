@@ -510,7 +510,8 @@
 </main>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-
+</script>
+<script>
 (function(){
  const toggle=document.getElementById('menu-toggle'),menu=document.getElementById('main-menu'),backdrop=document.getElementById('menu-backdrop'),close=document.getElementById('menu-close');
  function setMenu(open){menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open))}
@@ -524,6 +525,7 @@
  };
  window.satriaBuildRegionMenu();
 })();
+
 </script>
 <script type="module">
 import * as THREE from 'three';
