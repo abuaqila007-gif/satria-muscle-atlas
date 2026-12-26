@@ -75,16 +75,19 @@ if(!root||!modelSize)return;
 root.updateWorldMatrix(true,true);
 if(markerGroup){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
 markerGroup=new THREE.Group();root.add(markerGroup);
-const spec=markerPositions[muscle];
-if(!spec){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Data ilustrasi trigger point untuk otot ini sedang dilengkapi.';return}
 const structures=data.filter(x=>x.kind==='muscle'&&x.en===muscle);
-const sides=[...new Set(structures.map(s=>s.side||'mid'))];
-const makePatch=(pos,scale,opacity)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity,depthTest:false,depthWrite:false,side:THREE.DoubleSide});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
-const makePoint=(pos)=>{const halo=new THREE.Mesh(new THREE.SphereGeometry(.045,24,18),new THREE.MeshBasicMaterial({color:0xb5122b,transparent:true,opacity:.16,depthTest:false,depthWrite:false}));halo.position.copy(pos);halo.renderOrder=25;markerGroup.add(halo);const dot=new THREE.Mesh(new THREE.SphereGeometry(.022,20,16),new THREE.MeshBasicMaterial({color:0xb5122b,depthTest:false,depthWrite:false}));dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
+const bySide=new Map();
+structures.forEach(s=>{const side=s.side||'mid';if(!bySide.has(side))bySide.set(side,[]);bySide.get(side).push(...(meshMap[s.mesh]||[]))});
+const radius=.025;
+const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const dot=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
+const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.34,depthTest:false,depthWrite:false});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
 let count=0;
-sides.forEach(side=>{const mirror=side==='l'?-1:1;const point=new THREE.Vector3(spec.p[0]*mirror,spec.p[1],spec.p[2]);makePoint(point);(spec.r||[]).forEach((v,index)=>{const center=new THREE.Vector3(v[0]*mirror,v[1],v[2]);const length=.075+(index%2)*.018;makePatch(center,new THREE.Vector3(.035,length,.009),.30)});count++});
-if(!count){$('overlayInfo').textContent='Data ilustrasi belum tersedia.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik pemicu sensitif yang diperkirakan berada pada otot. <span style="color:#d97706">● JINGGA = Penjalaran:</span> bidang transparan yang menggambarkan area nyeri alih. Bentuk dan posisi merupakan ilustrasi edukatif, bukan peta klinis presisi. Putar model untuk melihat sisi lainnya.';
+bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
+const dx=Math.max(dims.x*.30,.045),dy=Math.max(dims.y*.22,.055),dz=Math.max(dims.z*.25,.035);
+makePatch(center.clone().add(new THREE.Vector3(dx,dy,0)),new THREE.Vector3(Math.max(dx*.45,.025),Math.max(dy*.8,.04),Math.max(dz*.25,.008)));
+makePatch(center.clone().add(new THREE.Vector3(-dx,-dy*.65,0)),new THREE.Vector3(Math.max(dx*.4,.022),Math.max(dy*.65,.035),Math.max(dz*.25,.008)));count++});
+if(!count){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Otot ini belum ditemukan pada model 3D; penanda belum dapat ditempatkan.';return}
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> perkiraan titik pemicu yang ditempatkan pada area mesh otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> zona ilustrasi di sekitar otot. Penanda kini mengikuti posisi otot 3D, tetapi zona jingga masih ilustrasi umum dan belum merupakan peta penjalaran anatomis yang tervalidasi. Putar model untuk memeriksa sisi lain.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
