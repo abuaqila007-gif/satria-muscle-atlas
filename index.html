@@ -505,7 +505,7 @@
 </section>
 
 <section id="daftar" class="tab hidden"><div class="card"><h2>Daftar otot</h2><input id="q" placeholder="Cari nama otot / istilah Latin"><div id="list" class="list"></div></div></section>
-<section id="nyeri" class="tab hidden"><div class="card"><h2>Peta Trigger Point & Pain Pattern</h2><p class="muted">Pilih kelompok area, lalu pilih otot untuk mempelajari perkiraan lokasi titik sensitif dan pola nyeri alih yang sering dilaporkan. Pola dapat berbeda antarorang.</p><div class="tools" id="zones"></div><div id="triggerCards" class="list" style="margin-top:12px"></div><div id="pain" class="note" style="margin-top:12px">Pilih salah satu otot untuk melihat ringkasan edukasi.</div></div></section>
+<section id="nyeri" class="tab hidden"><div class="card"><h2>Peta Trigger Point & Pain Pattern</h2><p class="muted">Pilih kelompok area, lalu pilih otot untuk mempelajari perkiraan lokasi titik sensitif dan pola nyeri alih yang sering dilaporkan. Pola dapat berbeda antarorang.</p><div class="card" id="pain-place-picker"><h3>Mulai dari lokasi keluhan</h3><p class="muted">Pilih apakah Anda ingin mencari otot yang mengirim nyeri ke area tersebut atau otot yang berada di area tersebut.</p><div class="tools" id="pain-mode"><button type="button" class="active" data-mode="felt">Terasa di sini</button><button type="button" data-mode="sits">Otot berada di sini</button></div><div class="tools" id="pain-place-list"></div><p id="pain-place-help" class="muted">Pilih satu atau beberapa area tubuh.</p><div id="pain-place-results" class="list"></div><a id="pain-place-source" href="https://myofascialpain.com/en/atlas/" target="_blank" rel="noopener">Buka peta rujukan MyofascialPain ↗</a></div><div class="tools" id="zones"></div><div id="triggerCards" class="list" style="margin-top:12px"></div><div id="pain" class="note" style="margin-top:12px">Pilih salah satu otot untuk melihat ringkasan edukasi.</div></div></section>
 </main>
 
 <script>
@@ -577,5 +577,55 @@
   const url=sourceUrl(name);
   links.innerHTML='<a href="https://www.google.com/search?q=site%3Atriggerpoints.net%2Fmuscle%2F%20%22'+encodeURIComponent(name)+'%22" target="_blank" rel="noopener">Cari Triggerpoints.net ↗</a> · <a href="'+url+'" target="_blank" rel="noopener">Buka halaman '+name+' di MyofascialPain ↗</a>';
  });
+})();
+</script><script>
+(function(){
+ const areas=['Head','Neck','Shoulder','Upper Arm','Forearm','Hand','Chest','Upper Back','Mid Back','Lower Back','Abdomen','Hip','Thigh','Knee','Lower Leg','Foot'];
+ const ids=['head','neck','shoulder','upper-arm','forearm','hand','chest','upper-back','mid-back','lower-back','abdomen','hip','thigh','knee','lower-leg','foot'];
+ const areaMap=[
+ /temporalis|masseter|frontalis|occipitalis|orbicularis|pterygoid|zygomaticus|mentalis|digastric|buccinator/i,
+ /scalen|trapezius|levator scapulae|splenius|semispinalis capitis|suboccipital|longus colli|sternocleidomastoid/i,
+ /supraspinatus|infraspinatus|subscapularis|deltoid|teres|trapezius|levator scapulae/i,
+ /biceps brachii|brachialis|triceps|coracobrachialis/i,
+ /brachioradialis|pronator|supinator|carpi|digitorum|palmaris/i,
+ /pollicis|lumbrical|interossei|thenar|hypothenar/i,
+ /pectoralis|serratus anterior|intercostal|diaphragm|subclavius/i,
+ /rhomboid|latissimus dorsi|serratus posterior superior/i,
+ /erector spinae|multifidus|iliocostalis thoracis|longissimus thoracis/i,
+ /quadratus lumborum|iliocostalis lumborum|serratus posterior inferior/i,
+ /rectus abdominis|oblique|transversus abdominis|iliopsoas/i,
+ /glute|piriformis|tensor fasciae latae|obturator|gemellus|quadratus femoris|levator ani|coccygeus/i,
+ /rectus femoris|vastus|hamstring|adductor|sartorius|gracilis|pectineus/i,
+ /vastus|popliteus|gastrocnemius|plantaris/i,
+ /tibialis|fibularis|perone|soleus|gastrocnemius/i,
+ /hallucis|digiti minimi of foot|interossei of foot|quadratus plantae|flexor digitorum brevis/i
+ ];
+ const picker=document.getElementById('pain-place-list'),mode=document.getElementById('pain-mode'),results=document.getElementById('pain-place-results'),help=document.getElementById('pain-place-help'),source=document.getElementById('pain-place-source');
+ if(!picker||!mode)return;
+ let selectedMode='felt',selected=-1;
+ function render(){
+  picker.innerHTML='';areas.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.className=i===selected?'active':'';b.addEventListener('click',()=>{selected=i;renderResult()});picker.append(b)});
+  mode.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mode===selectedMode));
+ }
+ function renderResult(){
+  picker.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===selected));
+  results.innerHTML='';
+  if(selected<0){help.textContent='Pilih satu area tubuh.';source.href='https://myofascialpain.com/en/atlas/';return}
+  const name=areas[selected],slug=ids[selected];
+  if(selectedMode==='felt'){
+   help.textContent='Area keluhan: '+name+'. Atlas rujukan akan menyaring otot yang memiliki pola nyeri alih menuju area ini.';
+   source.href='https://myofascialpain.com/en/atlas/?region='+slug;
+   const p=document.createElement('p');p.textContent='Untuk menjaga ketepatan pola nyeri, daftar otot pengirim nyeri ditampilkan melalui filter wilayah pada atlas sumber. Tekan tombol di bawah untuk melihat daftar yang terpetakan.';results.append(p);
+   const a=document.createElement('a');a.href=source.href;a.target='_blank';a.rel='noopener';a.className='menu-region-link';a.textContent='Lihat otot yang dapat mengirim nyeri ke '+name+' ↗';results.append(a);
+  }else{
+   const cards=[...document.querySelectorAll('.trigger-directory-item')].filter(c=>areaMap[selected].test((c.dataset.muscle||'')+' '+c.textContent));
+   help.textContent='Wilayah anatomi: '+name+'. Berikut entri inventaris SATRIA yang cocok dengan nama otot/wilayah ini; ini bukan daftar pola nyeri alih.';
+   cards.forEach(c=>{const item=document.createElement('button');item.type='button';item.className='item';item.textContent=c.querySelector('b')?.textContent||c.dataset.muscle;item.addEventListener('click',()=>{window.location.href='https://myofascialpain.com/en/atlas/?muscle='+encodeURIComponent((c.dataset.muscle||'').toLowerCase().replace(/[^a-z0-9]+/g,'-'))});results.append(item)});
+   if(!cards.length){const p=document.createElement('p');p.textContent='Belum ada entri inventaris yang cocok untuk area ini.';results.append(p)}
+   source.href='https://myofascialpain.com/en/atlas/';
+  }
+ }
+ mode.addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;selectedMode=b.dataset.mode;render();renderResult()});
+ render();renderResult();
 })();
 </script></body></html>
