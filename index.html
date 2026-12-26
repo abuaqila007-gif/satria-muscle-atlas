@@ -85,19 +85,19 @@ let count=0;
 bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
 const dx=Math.max(dims.x*.22,.032),dy=Math.max(dims.y*.16,.038),dz=Math.max(dims.z*.18,.025);
 const routeConfig={
- 'Deltoid':{length:2.2,dir:[0,-1,0],width:.16,branches:[[.18,-.9,0],[.28,-1.45,0],[.10,-1.9,0]]},
- 'Supraspinatus':{length:1.5,dir:[.65,-.8,0],width:.14,branches:[[.5,-.65,0],[.9,-1.05,0]]},
- 'Infraspinatus':{length:1.7,dir:[.9,-.35,0],width:.15,branches:[[.65,-.2,0],[1.05,-.65,0]]},
+ 'Deltoid':{length:2.2,dir:[0,-1,0],width:.16,branches:[[.18 ,9,0],[.28,1.45,0],[.10,1.9,0]]},
+ 'Supraspinatus':{length:1.5,dir:[.65 ,8,0],width:.14,branches:[[.5 ,65,0],[.9,1.05,0]]},
+ 'Infraspinatus':{length:1.7,dir:[.9 ,35,0],width:.15,branches:[[.65 ,2,0],[1.05 ,65,0]]},
  'Trapezius':{length:1.4,dir:[0,1,0],width:.18,branches:[[-.45,.8,0],[.45,.8,0]]},
  'Levator scapulae':{length:1.25,dir:[-.15,1,0],width:.13,branches:[[.2,.7,0]]},
- 'Gluteus maximus':{length:1.15,dir:[0,-1,0],width:.18,branches:[[-.25,-.7,0],[.28,-.85,0]]},
- 'Gluteus medius':{length:1.0,dir:[1,-.35,0],width:.16,branches:[[.7,-.6,0]]},
- 'Piriformis':{length:1.0,dir:[0,-1,0],width:.14,branches:[[.35,-.75,0]]},
- 'Biceps femoris':{length:1.35,dir:[-.25,-1,0],width:.15,branches:[[-.45,-.8,0]]},
- 'Vastus lateralis':{length:1.25,dir:[.35,-1,0],width:.17,branches:[[.65,-.75,0]]},
- 'Rectus femoris':{length:1.2,dir:[0,-1,0],width:.17,branches:[[.15,-.75,0]]},
- 'Gastrocnemius':{length:1.0,dir:[0,-1,0],width:.18,branches:[[.3,-.7,0],[-.3,-.7,0]]},
- 'Soleus':{length:1.0,dir:[0,-1,0],width:.15,branches:[[.25,-.7,0]]},
+ 'Gluteus maximus':{length:1.15,dir:[0,-1,0],width:.18,branches:[[-.25 ,7,0],[.28 ,85,0]]},
+ 'Gluteus medius':{length:1.0,dir:[1 ,35,0],width:.16,branches:[[.7 ,6,0]]},
+ 'Piriformis':{length:1.0,dir:[0,-1,0],width:.14,branches:[[.35 ,75,0]]},
+ 'Biceps femoris':{length:1.35,dir:[-.25,-1,0],width:.15,branches:[[-.45 ,8,0]]},
+ 'Vastus lateralis':{length:1.25,dir:[.35,-1,0],width:.17,branches:[[.65 ,75,0]]},
+ 'Rectus femoris':{length:1.2,dir:[0,-1,0],width:.17,branches:[[.15 ,75,0]]},
+ 'Gastrocnemius':{length:1.0,dir:[0,-1,0],width:.18,branches:[[.3 ,7,0],[-.3 ,7,0]]},
+ 'Soleus':{length:1.0,dir:[0,-1,0],width:.15,branches:[[.25 ,7,0]]},
  'Iliocostalis lumborum':{length:1.25,dir:[0,1,0],width:.13,branches:[[.35,.8,0]]},
  'Quadratus lumborum':{length:1.0,dir:[.35,1,0],width:.15,branches:[[.5,.65,0]]}
 };
