@@ -561,20 +561,17 @@
  const title=document.getElementById('muscle-image-title'),subtitle=document.getElementById('muscle-image-subtitle');
  function shut(){modal.classList.remove('open');document.body.style.overflow=''}
  close.addEventListener('click',shut);modal.addEventListener('click',e=>{if(e.target===modal)shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
- async function show(name){
-  title.textContent=name;subtitle.textContent='Mencari ilustrasi anatomi untuk '+name+'…';results.innerHTML='<div class="muscle-image-status">Sedang mencari gambar. Mohon tunggu…</div>';modal.classList.add('open');document.body.style.overflow='hidden';
-  const links='<div class="muscle-image-item"><b>Diagram Trigger Point & Nyeri Alih</b><p class="muscle-image-credit">Diagram pola trigger point tidak selalu tersedia sebagai gambar bebas. Buka sumber khusus otot untuk memeriksa titik X dan area nyeri alih yang terdokumentasi.</p><p><a target="_blank" rel="noopener" href="https://www.google.com/search?q=site%3Atriggerpoints.net%2Fmuscle%2F%20%22'+encodeURIComponent(name)+'%22">Cari diagram Triggerpoints.net ↗</a></p><p><a target="_blank" rel="noopener" href="https://www.google.com/search?q=site%3Amyofascialpain.com%2Fen%2Fatlas%2F%20%22'+encodeURIComponent(name)+'%22">Cari MyofascialPain Atlas ↗</a></p></div>';
-  try{
-   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(name+' muscle anatomy')+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=520&format=json&origin=*';
-   const response=await fetch(url);if(!response.ok)throw new Error('Tidak dapat mengambil gambar');const data=await response.json();
-   const pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
-   results.innerHTML='';
-   if(!pages.length)results.innerHTML='<div class="muscle-image-status">Belum ditemukan ilustrasi anatomi yang cocok dari Wikimedia Commons. Gunakan tautan diagram sumber di bawah.</div>';
-   pages.forEach(p=>{const info=p.imageinfo[0],item=document.createElement('div');item.className='muscle-image-item';const img=document.createElement('img');img.loading='lazy';img.src=info.thumburl||info.url;img.alt='Ilustrasi anatomi '+name;const label=document.createElement('div');label.className='muscle-image-credit';label.textContent=p.title.replace(/^File:/,'');const a=document.createElement('a');a.href=info.descriptionurl||('https://commons.wikimedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')));a.target='_blank';a.rel='noopener';a.textContent='Buka sumber & lisensi ↗';item.append(img,label,a);results.append(item)});
-   const note=document.createElement('div');note.className='muscle-image-item';note.innerHTML='<b>Catatan penting</b><p class="muscle-image-credit">Gambar di atas adalah ilustrasi anatomi hasil pencarian, bukan otomatis peta trigger point atau nyeri alih. Verifikasi identitas otot dan lisensi pada sumber sebelum digunakan.</p>';results.append(note);
-   const wrap=document.createElement('div');wrap.innerHTML=links;results.append(wrap.firstElementChild);
-   subtitle.textContent=pages.length+' ilustrasi anatomi ditemukan · '+name;
-  }catch(err){results.innerHTML='<div class="muscle-image-status">Pencarian gambar tidak dapat dimuat saat ini. Periksa koneksi internet atau buka tautan sumber di bawah.</div>'+links;subtitle.textContent='Pencarian gambar belum berhasil'}
+ function slugify(name){return name.toLowerCase().trim().split(' ').join('-').split('&').join('and')}
+ function show(name){
+  const url='https://myofascialpain.com/en/atlas/?muscle='+encodeURIComponent(slugify(name));
+  title.textContent=name;subtitle.textContent='Anatomi 3D · Trigger Point · Pola nyeri alih';results.innerHTML='';
+  const card=document.createElement('div');card.className='muscle-image-item';
+  const h=document.createElement('h3');h.textContent='Buka tampilan anatomi dan Trigger Point';card.append(h);
+  const p=document.createElement('p');p.className='muscle-image-credit';p.textContent='Halaman sumber menampilkan otot pada model anatomi, titik pemicu yang tersedia, serta pola nyeri alih per titik. Tampilan dibuka langsung di MyofascialPain.com agar gambar, interaksi, dan keterangan aslinya tetap utuh.';card.append(p);
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Buka '+name+' di Atlas 3D ↗';a.className='menu-region-link';a.style.display='inline-block';a.style.width='auto';card.append(a);
+  const p2=document.createElement('p');p2.className='muscle-image-credit';p2.textContent='Catatan: atlas sumber mencakup 119 otot dan 250 titik pemicu. Jika otot tidak tercantum, halaman sumber mungkin tidak menampilkan peta khusus.';card.append(p2);
+  const source=document.createElement('a');source.href='https://myofascialpain.com/en/atlas/';source.target='_blank';source.rel='noopener';source.textContent='Lihat indeks semua otot dan area ↗';card.append(source);
+  results.append(card);modal.classList.add('open');document.body.style.overflow='hidden';
  }
  document.addEventListener('click',e=>{const card=e.target.closest('.trigger-directory-item,.trigger-card');if(!card)return;const heading=e.target.closest('b');if(!heading)return;e.preventDefault();show(heading.textContent.trim())});
 })();
