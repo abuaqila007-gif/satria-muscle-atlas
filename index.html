@@ -6,7 +6,7 @@
 <header><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas otot 3D • Peta area nyeri • Bahasa Indonesia</p></header>
 <nav><button class="active" data-tab="anatomi">Anatomi 3D</button><button data-tab="nyeri">Peta Nyeri</button><button data-tab="daftar">Daftar Otot</button></nav>
 <main>
-<section id="anatomi" class="tab"><div class="card"><h2>Model anatomi otot 3D</h2><p class="muted">Putar dengan satu jari, cubit untuk memperbesar. Pilih otot pada model.</p><div id="view"><canvas id="c"></canvas><div id="status">Menyiapkan anatomi 3D…</div></div><div class="tools"><button id="spin" class="active">Putar otomatis</button><button id="reset">Atur ulang</button></div><p id="info" class="muted">Pilih otot pada model atau dari daftar.</p></div></section>
+<section id="anatomi" class="tab"><div class="card"><h2>Model anatomi otot 3D</h2><p class="muted">Putar dengan satu jari, cubit untuk memperbesar. Pilih otot pada model.</p><div id="view"><canvas id="c"></canvas><div id="status">Menyiapkan anatomi 3D…</div></div><div class="tools"><button id="spin" class="active">Putar otomatis</button><button id="reset">Atur ulang</button><button id="clearMarks">Hapus penanda</button></div><p id="info" class="muted">Pilih otot pada model atau dari daftar.</p><p id="overlayInfo" class="note">Penanda titik sensitif berwarna merah dan area pola nyeri edukatif berwarna jingga akan tampil setelah otot dipilih dari menu Peta Nyeri.</p></div></section>
 <section id="daftar" class="tab hidden"><div class="card"><h2>Daftar otot</h2><input id="q" placeholder="Cari nama otot / istilah Latin"><div id="list" class="list"></div></div></section>
 <section id="nyeri" class="tab hidden"><div class="card"><h2>Peta Trigger Point & Pain Pattern</h2><p class="muted">Pilih kelompok area, lalu pilih otot untuk mempelajari perkiraan lokasi titik sensitif dan pola nyeri alih yang sering dilaporkan. Pola dapat berbeda antarorang.</p><div class="tools" id="zones"></div><div id="triggerCards" class="list" style="margin-top:12px"></div><div id="pain" class="note" style="margin-top:12px">Pilih salah satu otot untuk melihat ringkasan edukasi.</div></div></section>
 <div class="card muted">Model 3D: MyoZen / Z-Anatomy berdasarkan BodyParts3D. Lisensi model CC BY-SA 4.0. Atribusi dan lisensi adaptasi dipertahankan. <a href="https://github.com/symofdes/myozen">Sumber</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Lisensi</a>.</div>
@@ -19,12 +19,12 @@ import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
-const $=x=>document.getElementById(x);let data=[],root,renderer,camera,controls,spin=true,meshMap={};
+const $=x=>document.getElementById(x);let data=[],root,renderer,camera,controls,spin=true,meshMap={},markerGroup=null,modelSize=null,markerPulse=0;
 const trans={'Trapezius':'Trapesius','Deltoid':'Deltoid (bahu)','Pectoralis major':'Dada besar','Latissimus dorsi':'Punggung lebar','Biceps brachii':'Bisep lengan atas','Triceps brachii':'Trisep lengan atas','Rectus abdominis':'Perut lurus','Gluteus maximus':'Bokong besar','Gastrocnemius':'Betis kembar','Soleus':'Soleus'};
 const name=s=>trans[s.en]||s.en;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');resize()});
 function renderList(q=''){const a=data.filter(s=>s.kind==='muscle'&&(name(s)+' '+s.en+' '+(s.la||'')).toLowerCase().includes(q.toLowerCase()));$('list').innerHTML=a.slice(0,400).map(s=>'<button class="item" data-m="'+s.mesh+'"><b>'+name(s)+'</b><span>'+s.en+' · '+(s.la||'')+' · lapisan '+s.layer+'</span></button>').join('');document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>select(data.find(s=>s.mesh===b.dataset.m)))}
-function select(s){if(!s)return;$('info').innerHTML='<b>'+name(s)+'</b><br>'+s.en+' · '+(s.la||'')+'<br>Lapisan '+s.layer+' · '+(s.region||'');Object.values(meshMap).forEach(m=>{if(m.material.emissive)m.material.emissive.set('#000000')});const m=meshMap[s.mesh];if(m&&m.material.emissive){m.material.emissive.set('#a90f24');m.material.emissiveIntensity=.45}}
+function select(s){if(!s)return;$('info').innerHTML='<b>'+name(s)+'</b><br>'+s.en+' · '+(s.la||'')+'<br>Lapisan '+s.layer+' · '+(s.region||'');Object.values(meshMap).forEach(m=>{if(m.material.emissive)m.material.emissive.set('#000000')});const m=meshMap[s.mesh];if(m&&m.material.emissive){m.material.emissive.set('#a90f24');m.material.emissiveIntensity=.45}if(activeTrigger&&s.en===activeTrigger)show3DMarkers(activeTrigger)}
 $('q').oninput=e=>renderList(e.target.value);
 const triggerData=[
 {area:'Leher',muscle:'Sternocleidomastoid',site:'Sepanjang sisi depan-samping leher, dari belakang telinga menuju tulang dada dan tulang selangka.',pattern:'Dapat dirasakan di sekitar dahi, pelipis, belakang kepala, sekitar mata, atau telinga pada sebagian orang.',caution:'Nyeri kepala atau wajah memiliki banyak kemungkinan penyebab; pola ini bukan alat untuk memastikan sumber nyeri.'},
@@ -49,6 +49,39 @@ const triggerData=[
 ];
 const areas=['Semua','Leher','Bahu','Dada','Punggung','Pinggang','Pinggul','Paha','Betis'];
 let activeArea='Semua',activeTrigger=null;
+const markerPositions={
+'Sternocleidomastoid':{p:[-.13,.34,.12],r:[[-.22,.45,.13],[-.28,.40,.10],[-.18,.48,.08]]},
+'Trapezius':{p:[.22,.34,.05],r:[[.22,.43,.12],[.30,.46,.10],[.12,.48,.10]]},
+'Levator scapulae':{p:[.20,.29,-.12],r:[[.20,.40,-.12],[.28,.34,-.12]]},
+'Infraspinatus':{p:[.18,.18,-.15],r:[[.20,.32,.12],[.32,.22,.12],[.38,.10,.08]]},
+'Supraspinatus':{p:[.17,.30,-.14],r:[[.30,.28,.12],[.35,.12,.10]]},
+'Deltoid':{p:[.34,.22,.08],r:[[.40,.16,.08],[.42,.05,.06]]},
+'Rhomboid major':{p:[.10,.17,-.15],r:[[.12,.25,-.15],[.18,.12,-.14]]},
+'Latissimus dorsi':{p:[.25,-.02,-.14],r:[[.30,.16,-.12],[.40,.05,-.10]]},
+'Pectoralis major':{p:[.18,.16,.16],r:[[.30,.20,.13],[.38,.10,.10]]},
+'Quadratus lumborum':{p:[.20,-.20,-.10],r:[[.25,-.28,-.10],[.28,-.12,-.10]]},
+'Iliocostalis lumborum':{p:[.10,-.20,-.15],r:[[.12,-.30,-.15],[.14,-.08,-.15]]},
+'Gluteus medius':{p:[.27,-.29,-.12],r:[[.34,-.30,-.10],[.40,-.20,-.08]]},
+'Gluteus maximus':{p:[.16,-.37,-.15],r:[[.24,-.39,-.15],[.30,-.30,-.12]]},
+'Piriformis':{p:[.12,-.34,-.16],r:[[.20,-.39,-.15],[.26,-.28,-.12]]},
+'Rectus femoris':{p:[.12,-.05,.12],r:[[.12,-.20,.12],[.12,-.30,.10]]},
+'Vastus lateralis':{p:[.24,-.12,.10],r:[[.30,-.22,.10],[.32,-.32,.08]]},
+'Biceps femoris':{p:[.24,-.13,-.13],r:[[.28,-.25,-.12],[.30,-.36,-.10]]},
+'Gastrocnemius':{p:[.14,-.39,-.10],r:[[.16,-.46,-.10],[.18,-.49,-.08]]},
+'Soleus':{p:[.13,-.44,-.10],r:[[.15,-.49,-.10],[.17,-.50,-.08]]}
+};
+function show3DMarkers(muscle){
+if(!root||!modelSize)return;
+if(markerGroup){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+markerGroup=new THREE.Group();root.add(markerGroup);
+const spec=markerPositions[muscle];if(!spec)return;
+const unit=Math.max(modelSize.x,modelSize.y,modelSize.z);
+const makeDot=(pos,color,radius,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false});const mesh=new THREE.Mesh(new THREE.SphereGeometry(unit*radius,18,14),mat);mesh.position.set(pos[0]*unit,pos[1]*unit,pos[2]*unit);mesh.renderOrder=20;markerGroup.add(mesh);return mesh};
+makeDot(spec.p,0xb5122b,.018,1);
+(spec.r||[]).forEach(p=>makeDot(p,0xf08a24,.025,.42));
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● Merah:</span> titik sensitif perkiraan. <span style="color:#d97706">● Jingga:</span> area pola nyeri alih edukatif. Putar model untuk melihat sisi belakang. Posisi penanda merupakan ilustrasi perkiraan, bukan pemetaan klinis presisi.';
+}
+
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
 [...$('zones').children].forEach(b=>b.onclick=()=>{activeArea=b.dataset.area;renderTriggers()});
@@ -59,7 +92,7 @@ $('triggerCards').innerHTML=items.map(t=>'<button class="trigger-card '+(activeT
 function showTrigger(muscle){
 const t=triggerData.find(x=>x.muscle===muscle);if(!t)return;activeTrigger=muscle;
 $('pain').innerHTML='<b>'+t.muscle+' — '+t.area+'</b><div class="trigger-meta"><b>Lokasi yang dipelajari:</b> '+t.site+'</div><div class="trigger-meta"><b>Pola nyeri alih yang mungkin:</b> '+t.pattern+'</div><div class="trigger-meta"><b>Catatan:</b> '+(t.caution||'Peta ini untuk pembelajaran, bukan diagnosis.')+'</div><div class="tools"><button id="showMuscle">Lihat otot pada model 3D</button></div><p class="muted">Pola trigger point bersifat perkiraan edukatif; tidak dapat memastikan diagnosis atau menjadi panduan melakukan tekanan/terapi.</p>';
-$('showMuscle').onclick=()=>{const s=data.find(x=>x.en===muscle);if(s){document.querySelector('[data-tab="anatomi"]').click();select(s)}else $('pain').insertAdjacentHTML('beforeend','<p>Nama otot ini belum ditemukan dalam model 3D.</p>')};
+$('showMuscle').onclick=()=>{const s=data.find(x=>x.en===muscle);if(s){document.querySelector('[data-tab="anatomi"]').click();select(s);show3DMarkers(muscle)}else $('pain').insertAdjacentHTML('beforeend','<p>Nama otot ini belum ditemukan dalam model 3D.</p>')};
 renderTriggers();
 }
 renderTriggers();
@@ -69,9 +102,9 @@ const r=await fetch('./structures.json');if(!r.ok)throw Error('structures.json t
 const scene=new THREE.Scene();scene.background=new THREE.Color('#f5e9ec');camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,.1,5.2);renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));scene.add(new THREE.HemisphereLight(0xffffff,0x986b73,2));const l=new THREE.DirectionalLight(0xffffff,2.5);l.position.set(3,5,5);scene.add(l);const f=new THREE.DirectionalLight(0xffffff,1.2);f.position.set(-4,1,-3);scene.add(f);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
 const loader=new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('./atlas.glb',g=>{root=g.scene;scene.add(root);const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());root.position.sub(center);root.scale.setScalar(3.4/Math.max(size.x,size.y,size.z));root.traverse(o=>{if(o.isMesh){meshMap[o.name]=o;o.material=o.material.clone()}});$('status').style.display='none';resize()},undefined,e=>{$('status').textContent='Gagal memuat atlas.glb. Pastikan file atlas.glb ada di folder root hosting. '+e.message});
+loader.load('./atlas.glb',g=>{root=g.scene;scene.add(root);const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());modelSize=size.clone();root.position.sub(center);root.scale.setScalar(3.4/Math.max(size.x,size.y,size.z));root.traverse(o=>{if(o.isMesh){meshMap[o.name]=o;o.material=o.material.clone()}});$('status').style.display='none';resize()},undefined,e=>{$('status').textContent='Gagal memuat atlas.glb. Pastikan file atlas.glb ada di folder root hosting. '+e.message});
 $('c').addEventListener('pointerup',e=>{if(!root)return;const rect=$('c').getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObject(root,true)[0];if(hit){const s=data.find(x=>x.mesh===hit.object.name);if(s)select(s)}});
 function animate(){requestAnimationFrame(animate);if(spin&&root)root.rotation.y+=.0015;controls.update();renderer.render(scene,camera)}animate();window.addEventListener('resize',resize);resize();
 }catch(e){$('status').textContent='Gagal memuat data otot: '+e.message}
-$('spin').onclick=()=>{spin=!spin;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Putar otomatis':'Putar manual'};$('reset').onclick=()=>{if(root)root.rotation.set(0,0,0);camera.position.set(0,.1,5.2);controls.target.set(0,0,0);controls.update()};
+$('spin').onclick=()=>{spin=!spin;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Putar otomatis':'Putar manual'};$('reset').onclick=()=>{if(root)root.rotation.set(0,0,0);camera.position.set(0,.1,5.2);controls.target.set(0,0,0);controls.update()};$('clearMarks').onclick=()=>{if(markerGroup&&root){root.remove(markerGroup);markerGroup=null}$('overlayInfo').textContent='Penanda titik dan area pola nyeri telah dihapus.'};
 </script></body></html>
