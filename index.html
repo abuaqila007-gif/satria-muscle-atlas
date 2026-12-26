@@ -557,22 +557,25 @@
 </div>
 <script>
 (function(){
- const modal=document.getElementById('muscle-image-modal'),close=document.getElementById('muscle-image-close'),results=document.getElementById('muscle-image-results');
- const title=document.getElementById('muscle-image-title'),subtitle=document.getElementById('muscle-image-subtitle');
+ const modal=document.getElementById('muscle-image-modal'),close=document.getElementById('muscle-image-close');
  function shut(){modal.classList.remove('open');document.body.style.overflow=''}
  close.addEventListener('click',shut);modal.addEventListener('click',e=>{if(e.target===modal)shut()});document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
- function slugify(name){return name.toLowerCase().trim().split(' ').join('-').split('&').join('and')}
- function show(name){
-  const url='https://myofascialpain.com/en/atlas/?muscle='+encodeURIComponent(slugify(name));
-  title.textContent=name;subtitle.textContent='Anatomi 3D · Trigger Point · Pola nyeri alih';results.innerHTML='';
-  const card=document.createElement('div');card.className='muscle-image-item';
-  const h=document.createElement('h3');h.textContent='Buka tampilan anatomi dan Trigger Point';card.append(h);
-  const p=document.createElement('p');p.className='muscle-image-credit';p.textContent='Halaman sumber menampilkan otot pada model anatomi, titik pemicu yang tersedia, serta pola nyeri alih per titik. Tampilan dibuka langsung di MyofascialPain.com agar gambar, interaksi, dan keterangan aslinya tetap utuh.';card.append(p);
-  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Buka '+name+' di Atlas 3D ↗';a.className='menu-region-link';a.style.display='inline-block';a.style.width='auto';card.append(a);
-  const p2=document.createElement('p');p2.className='muscle-image-credit';p2.textContent='Catatan: atlas sumber mencakup 119 otot dan 250 titik pemicu. Jika otot tidak tercantum, halaman sumber mungkin tidak menampilkan peta khusus.';card.append(p2);
-  const source=document.createElement('a');source.href='https://myofascialpain.com/en/atlas/';source.target='_blank';source.rel='noopener';source.textContent='Lihat indeks semua otot dan area ↗';card.append(source);
-  results.append(card);modal.classList.add('open');document.body.style.overflow='hidden';
+ function slug(name){return name.toLowerCase().trim().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+ function sourceUrl(name){
+  const key=slug(name);
+  if(key==='infraspinatus')return 'https://myofascialpain.com/en/muscle/infraspinatus/';
+  return 'https://myofascialpain.com/en/atlas/?muscle='+encodeURIComponent(key);
  }
- document.addEventListener('click',e=>{const card=e.target.closest('.trigger-directory-item,.trigger-card');if(!card)return;const heading=e.target.closest('b');if(!heading)return;e.preventDefault();show(heading.textContent.trim())});
+ document.addEventListener('click',e=>{
+  const card=e.target.closest('.trigger-directory-item,.trigger-card');if(!card)return;
+  const heading=e.target.closest('b');if(!heading)return;
+  e.preventDefault();window.location.href=sourceUrl(heading.textContent.trim());
+ });
+ document.querySelectorAll('.trigger-directory-item').forEach(card=>{
+  const name=card.dataset.muscle||card.querySelector('b')?.textContent||'';
+  const links=card.querySelector('.trigger-source-links');if(!links)return;
+  const url=sourceUrl(name);
+  links.innerHTML='<a href="https://www.google.com/search?q=site%3Atriggerpoints.net%2Fmuscle%2F%20%22'+encodeURIComponent(name)+'%22" target="_blank" rel="noopener">Cari Triggerpoints.net ↗</a> · <a href="'+url+'" target="_blank" rel="noopener">Buka halaman '+name+' di MyofascialPain ↗</a>';
+ });
 })();
 </script></body></html>
