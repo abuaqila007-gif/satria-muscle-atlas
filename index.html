@@ -9,9 +9,17 @@
 #trigger-directory-search{width:100%;padding:12px;border:1px solid #d7c6ca;border-radius:10px;font:inherit;margin:8px 0 12px}.trigger-directory-item{cursor:default!important;transform:none!important}.trigger-source-links{font-size:13px;margin-top:8px}.trigger-source-links a{color:#9b1730;font-weight:700}.trigger-directory-item[hidden]{display:none!important}
 
 #muscle-section-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0 16px}.muscle-group{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}.muscle-group summary{cursor:pointer;padding:13px 14px;font-weight:750;color:var(--maroon);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}.muscle-group summary::-webkit-details-marker{display:none}.muscle-group summary:after{content:'＋';color:var(--red);font-size:18px}.muscle-group[open] summary:after{content:'−'}.muscle-group .group-body{padding:0 12px 12px}.muscle-group .group-body .reference-grid{grid-template-columns:1fr}.muscle-group .group-body .reference-link{padding:10px}.group-count{font-size:11px;color:#817478;font-weight:500}.group-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.group-toolbar button{border-radius:10px;font-size:12px}
+
+.site-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.site-header .brand{min-width:0}.site-header #menu-toggle{flex:0 0 46px;width:46px;height:46px;border:1px solid #ffffff80;border-radius:12px;background:#ffffff18;color:white;font-size:25px;padding:0;cursor:pointer}
+#main-menu{position:fixed;z-index:10001;right:0;top:0;height:100dvh;width:min(340px,88vw);overflow:auto;background:#fff;color:#241b1d;padding:18px;box-shadow:-12px 0 35px #0003;transform:translateX(110%);transition:transform .22s ease}
+#main-menu.open{transform:translateX(0)}#menu-backdrop{display:none;position:fixed;inset:0;z-index:10000;background:#17070b88}#menu-backdrop.open{display:block}
+.menu-head{display:flex;justify-content:space-between;align-items:center;color:var(--maroon);font-size:16px;margin-bottom:18px}.menu-head button{width:38px;height:38px;padding:0;font-size:23px;border-radius:10px}
+.menu-section{border-top:1px solid var(--line);padding:14px 0}.menu-section>small{display:block;color:#9b6872;font-weight:800;letter-spacing:.08em;margin-bottom:9px}.menu-section button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0}.menu-section button.active{background:var(--red);color:#fff}.menu-hint{font-size:12px;color:#75696b;margin:0 0 8px}.menu-region-link{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;background:#fff;color:var(--maroon);font-weight:650}.menu-region-link:active{background:#fff0f2}
+@media(min-width:700px){#main-menu{width:360px}}
+
 </style></head><body>
-<header><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas 2D rujukan • Trigger Point • Nyeri alih • Bahasa Indonesia</p></header>
-<nav><button class="active" data-tab="atlas2d">Atlas 2D Referensi</button><button data-tab="daftar">Daftar Otot</button><button data-tab="anatomi">Anatomi 3D (opsional)</button></nav>
+<header class="site-header"><div class="brand"><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas 2D rujukan • Trigger Point • Nyeri alih • Bahasa Indonesia</p></div><button id="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button></header>
+<div id="menu-backdrop"></div><aside id="main-menu" aria-hidden="true"><div class="menu-head"><b>MENU SATRIA ATLAS</b><button id="menu-close" type="button" aria-label="Tutup menu">×</button></div><div class="menu-section"><small>NAVIGASI</small><button class="menu-tab active" data-tab="atlas2d">Atlas 2D Referensi</button><button class="menu-tab" data-tab="daftar">Daftar Otot</button><button class="menu-tab" data-tab="anatomi">Anatomi 3D (opsional)</button></div><div class="menu-section"><small>KELOMPOK WILAYAH OTOT</small><p class="menu-hint">Pilih wilayah untuk membuka kelompok materi terkait.</p><div id="menu-region-links"></div></div></aside>
 <main>
 <section id="atlas2d" class="tab">
 <div class="card">
@@ -502,6 +510,19 @@
 </main>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+
+(function(){
+ const toggle=document.getElementById('menu-toggle'),menu=document.getElementById('main-menu'),backdrop=document.getElementById('menu-backdrop'),close=document.getElementById('menu-close');
+ function setMenu(open){menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open))}
+ toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));close.addEventListener('click',()=>setMenu(false));backdrop.addEventListener('click',()=>setMenu(false));
+ document.querySelectorAll('#main-menu [data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#main-menu [data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main .tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));setMenu(false);window.scrollTo({top:0,behavior:'smooth'})}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+ window.satriaBuildRegionMenu=function(){
+  const target=document.getElementById('menu-region-links');if(!target)return;
+  const groups=[...document.querySelectorAll('#muscle-section-groups > details')];
+  groups.forEach((d,i)=>{const summary=d.querySelector('summary');if(!summary)return;const b=document.createElement('button');b.type='button';b.className='menu-region-link';b.textContent=summary.textContent.trim();b.addEventListener('click',()=>{document.querySelectorAll('#muscle-section-groups > details').forEach(x=>x.open=false);d.open=true;setMenu(false);document.getElementById('atlas2d').classList.remove('hidden');document.querySelectorAll('main .tab').forEach(x=>x.classList.toggle('hidden',x.id!=='atlas2d'));document.querySelectorAll('#main-menu [data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='atlas2d'));d.scrollIntoView({behavior:'smooth',block:'start'})});target.append(b)});
+ };
+})();
 </script>
 <script type="module">
 import * as THREE from 'three';
