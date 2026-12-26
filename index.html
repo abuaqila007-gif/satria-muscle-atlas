@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const $=x=>document.getElementById(x);let data=[],root,renderer,camera,controls,spin=true,meshMap={};
 const trans={'Trapezius':'Trapesius','Deltoid':'Deltoid (bahu)','Pectoralis major':'Dada besar','Latissimus dorsi':'Punggung lebar','Biceps brachii':'Bisep lengan atas','Triceps brachii':'Trisep lengan atas','Rectus abdominis':'Perut lurus','Gluteus maximus':'Bokong besar','Gastrocnemius':'Betis kembar','Soleus':'Soleus'};
 const name=s=>trans[s.en]||s.en;
@@ -31,7 +32,9 @@ function resize(){if(!renderer)return;const e=$('view');renderer.setSize(e.clien
 try{
 const r=await fetch('./structures.json');if(!r.ok)throw Error('structures.json tidak ditemukan ('+r.status+')');data=await r.json();renderList();
 const scene=new THREE.Scene();scene.background=new THREE.Color('#f5e9ec');camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,.1,5.2);renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));scene.add(new THREE.HemisphereLight(0xffffff,0x986b73,2));const l=new THREE.DirectionalLight(0xffffff,2.5);l.position.set(3,5,5);scene.add(l);const f=new THREE.DirectionalLight(0xffffff,1.2);f.position.set(-4,1,-3);scene.add(f);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
-new GLTFLoader().load('./atlas.glb',g=>{root=g.scene;scene.add(root);const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());root.position.sub(center);root.scale.setScalar(3.4/Math.max(size.x,size.y,size.z));root.traverse(o=>{if(o.isMesh){meshMap[o.name]=o;o.material=o.material.clone()}});$('status').style.display='none';resize()},undefined,e=>{$('status').textContent='Gagal memuat atlas.glb. Pastikan file atlas.glb ada di folder root hosting. '+e.message});
+const loader=new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load('./atlas.glb',g=>{root=g.scene;scene.add(root);const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());root.position.sub(center);root.scale.setScalar(3.4/Math.max(size.x,size.y,size.z));root.traverse(o=>{if(o.isMesh){meshMap[o.name]=o;o.material=o.material.clone()}});$('status').style.display='none';resize()},undefined,e=>{$('status').textContent='Gagal memuat atlas.glb. Pastikan file atlas.glb ada di folder root hosting. '+e.message});
 $('c').addEventListener('pointerup',e=>{if(!root)return;const rect=$('c').getBoundingClientRect(),mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hit=ray.intersectObject(root,true)[0];if(hit){const s=data.find(x=>x.mesh===hit.object.name);if(s)select(s)}});
 function animate(){requestAnimationFrame(animate);if(spin&&root)root.rotation.y+=.0015;controls.update();renderer.render(scene,camera)}animate();window.addEventListener('resize',resize);resize();
 }catch(e){$('status').textContent='Gagal memuat data otot: '+e.message}
