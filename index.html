@@ -267,6 +267,16 @@
 <article class="reference-link"><b>Levator ani (kelompok)</b><span><strong>Nama:</strong> Kelompok otot pengangkat dasar panggul<br><strong>Letak:</strong> Lembaran otot di dasar panggul yang mencakup pubococcygeus, iliococcygeus, dan puborectalis.<br><strong>Fungsi ringkas:</strong> Menopang organ panggul dan membantu fungsi kontinensia serta kestabilan dasar panggul.<br><strong>Catatan pola:</strong> Handout ICS menampilkan titik pemicu pada ilustrasi dasar panggul, tetapi penanda ditampilkan pada kelompok/area, bukan peta individual setiap serabut. Pemeriksaan internal bukan panduan untuk dilakukan sendiri.</span><a href="https://www.ics.org/Workshops/HandoutFiles/000726.pdf#page=16" target="_blank" rel="noopener"><small>Buka sumber anatomi / diagram asli ↗</small></a></article>
 </div>
 </div>
+<div class="card" id="trigger-source-standard">
+<h2>Standar sumber diagram trigger point & nyeri alih</h2>
+<p class="muted">Direktori model berisi 207 otot, tetapi sumber visual publik yang diperiksa memiliki cakupan lebih kecil: TriggerPoints3D mengindeks 111 otot, sedangkan MyofascialPain Atlas mencantumkan 119 otot, 250 titik pemicu, dan 16 area rujukan. Angka tersebut bukan bukti bahwa seluruh 207 otot mempunyai pola individual.</p>
+<div class="reference-grid">
+<article class="reference-link"><b>MyofascialPain Atlas</b><span>Atlas visual 119 otot dan pola trigger point/nyeri alih yang tersedia. Sumber menyatakan model anatomi BodyParts3D CC BY 4.0 dan Z-Anatomy CC BY-SA 4.0; periksa lisensi aset individual sebelum penggunaan ulang.</span><a href="https://myofascialpain.com/en/atlas/" target="_blank" rel="noopener"><small>Buka atlas visual ↗</small></a></article>
+<article class="reference-link"><b>TriggerPoints3D — indeks 111 otot</b><span>Daftar otot dengan pola rujukan nyeri yang dapat dibuka pada model 3D.</span><a href="https://www.triggerpoints3d.com/muscles" target="_blank" rel="noopener"><small>Buka indeks otot ↗</small></a></article>
+<article class="reference-link"><b>Triggerpoints.net — diagram asli</b><span>Diagram dengan tanda X untuk titik pemicu dan arsiran untuk nyeri alih. Situs menyatakan penggunaan ulang gambar memerlukan izin tertulis; gunakan tautan sumber, bukan menyalin gambarnya.</span><a href="https://www.triggerpoints.net/information" target="_blank" rel="noopener"><small>Baca aturan penggunaan gambar ↗</small></a></article>
+</div>
+<p><strong>Legenda pembelajaran:</strong> X = lokasi trigger point yang digambarkan; arsiran merah = area nyeri alih. Pola merupakan gambaran rujukan yang dilaporkan, bukan diagnosis dan bukan peta presisi untuk setiap orang.</p>
+</div>
 <div class="card" id="trigger-point-directory-207">
 <h2>Direktori trigger point & nyeri alih — 207 otot</h2>
 <p class="muted">Daftar ini berasal dari inventaris model 3D. Setiap otot memiliki tautan pencarian ke sumber diagram. Status ketersediaan harus diperiksa per otot; otot yang tidak memiliki pola terpublikasi tidak boleh diberi titik atau area nyeri rekaan.</p>
@@ -593,8 +603,9 @@ async function openMuscleImage(article){
  muscleTitle.textContent='Gambar anatomi: '+name;muscleSubtitle.textContent='Mencari ilustrasi individual di Wikimedia Commons...';
  muscleResults.innerHTML='<div class="muscle-image-status">Sedang mencari gambar anatomi '+name+'...</div>';
  const q=cleanMuscleQuery(name);
+ muscleResults.innerHTML='<div class="muscle-image-status">Mencari gambar anatomi dan diagram trigger point. Pastikan hasil benar-benar menampilkan otot '+name+' dan bukan sekadar anatomi umum.</div><div class="muscle-image-item"><strong>Sumber diagram trigger point</strong><p><a href="https://www.google.com/search?q='+encodeURIComponent('site:triggerpoints.net/muscle/ "'+q+'"')+'" target="_blank" rel="noopener">Cari diagram khusus di Triggerpoints.net ↗</a></p><p><a href="https://www.google.com/search?q='+encodeURIComponent('site:myofascialpain.com/en/atlas/ "'+q+'"')+'" target="_blank" rel="noopener">Cari pola di MyofascialPain Atlas ↗</a></p><p><a href="https://www.triggerpoints3d.com/muscles" target="_blank" rel="noopener">Buka indeks TriggerPoints3D (111 otot) ↗</a></p></div>';
  try{
-  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+q+'" muscle anatomy',gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1000',format:'json',origin:'*'});
+  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+q+'" trigger point referred pain muscle',gsrnamespace:'6',gsrlimit:'6',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1000',format:'json',origin:'*'});
   const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
   if(!response.ok)throw new Error('Pencarian gambar tidak berhasil');
   const data=await response.json();
