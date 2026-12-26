@@ -11,8 +11,11 @@
 <section id="nyeri" class="tab hidden"><div class="card"><h2>Peta area nyeri</h2><p class="muted">Pilih area untuk melihat kelompok otot yang dapat dipelajari.</p><div class="tools" id="zones"></div><p id="pain" class="note">Indeks edukasi awal, bukan diagnosis atau peta referred pain klinis tervalidasi.</p></div></section>
 <div class="card muted">Model 3D: MyoZen / Z-Anatomy berdasarkan BodyParts3D. Lisensi model CC BY-SA 4.0. Atribusi dan lisensi adaptasi dipertahankan. <a href="https://github.com/symofdes/myozen">Sumber</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Lisensi</a>.</div>
 </main>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=x=>document.getElementById(x);let data=[],root,renderer,camera,controls,spin=true,meshMap={};
