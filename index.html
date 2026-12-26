@@ -4,7 +4,7 @@
 :root{--red:#b5122b;--maroon:#650d20;--line:#eadde0}*{box-sizing:border-box}body{margin:0;background:#f7f1f2;color:#241b1d;font:15px system-ui}header{background:linear-gradient(120deg,#690d20,#bd142e 70%,#e34b5b);color:white;padding:18px}header b{font-size:20px}header small{display:block;letter-spacing:.12em;margin-top:5px}nav{display:flex;gap:8px;padding:12px;background:white;overflow:auto;position:sticky;top:0}button{border:1px solid var(--line);background:white;border-radius:22px;padding:10px 15px;font-weight:700;color:var(--maroon)}button.active{background:var(--red);color:white}main{max-width:1050px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px}h2{font-size:19px;color:var(--maroon);margin:0 0 6px}.muted{color:#75696b;font-size:13px}#view{height:min(65vh,550px);min-height:340px;position:relative;background:radial-gradient(#fff,#f1e1e5);border-radius:13px;overflow:hidden}canvas{width:100%;height:100%;display:block}#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#6e6063;pointer-events:none}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0}.list{display:grid;gap:7px;max-height:420px;overflow:auto}.item{text-align:left;border-radius:10px;padding:10px}.item span{display:block;font-size:11px;color:#776b6d}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tab.hidden{display:none}.note{padding:12px;background:#fff7e7;border:1px solid #efdfb8;border-radius:10px;font-size:12px}.trigger-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;color:#241b1d}.trigger-card b{display:block;color:var(--maroon);font-size:14px}.trigger-card small{display:block;color:#75696b;margin-top:4px;font-weight:400}.trigger-card.active{border:2px solid var(--red);background:#fff7f8}.trigger-meta{margin-top:8px;line-height:1.5}
 .atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:14px}.atlas-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.atlas-card h3{margin:0 0 10px;color:var(--maroon);font-size:16px}.atlas-card a{display:block;background:#f7f1f2;border-radius:10px;overflow:hidden}.atlas-card img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}.atlas-card p{font-size:13px;line-height:1.5}.atlas-card small{display:block;color:#75696b;font-size:11px;line-height:1.45}.atlas-card a:focus{outline:3px solid var(--red)}@media(max-width:560px){.atlas-grid{grid-template-columns:1fr}.atlas-card img{max-height:520px}}</style></head><body>
 <header><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas 2D rujukan • Trigger Point • Nyeri alih • Bahasa Indonesia</p></header>
-<nav><button class="active" data-tab="atlas2d">Atlas 2D Referensi</button><button data-tab="nyeri">Peta Nyeri</button><button data-tab="daftar">Daftar Otot</button><button data-tab="anatomi">Anatomi 3D (opsional)</button></nav>
+<nav><button class="active" data-tab="atlas2d">Atlas 2D Referensi</button><button data-tab="daftar">Daftar Otot</button><button data-tab="anatomi">Anatomi 3D (opsional)</button></nav>
 <main>
 <section id="atlas2d" class="tab">
 <div class="card">
@@ -87,58 +87,9 @@ const markerPositions={
 'Soleus':{p:[.13,-.44,-.10],r:[[.15,-.49,-.10],[.17,-.50,-.08]]}
 };
 function show3DMarkers(muscle){
-if(!root||!modelSize)return;
-root.updateWorldMatrix(true,true);
-if(markerGroup){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
-markerGroup=new THREE.Group();root.add(markerGroup);
-const structures=data.filter(x=>x.kind==='muscle'&&x.en===muscle);
-const bySide=new Map();
-structures.forEach(s=>{const side=s.side||'mid';if(!bySide.has(side))bySide.set(side,[]);bySide.get(side).push(...(meshMap[s.mesh]||[]))});
-const radius=.016;
-const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const dot=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
-const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.20,depthTest:false,depthWrite:false});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
-let count=0;
-bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
-const dx=Math.max(dims.x*.22,.032),dy=Math.max(dims.y*.16,.038),dz=Math.max(dims.z*.18,.025);
-const routeConfig={
- 'Sternocleidomastoid':{length:.72,dir:[0,1,0],width:.11,branches:[[-.28,.72,0],[.25,.88,0]]},
- 'Trapezius':{length:.82,dir:[0,1,0],width:.15,branches:[[-.72,.62,0],[.72,.62,0],[-.38,.95,0],[.38,.95,0]]},
- 'Levator scapulae':{length:.72,dir:[-.18,1,0],width:.11,branches:[[.34,.72,0]]},
- 'Infraspinatus':{length:.88,dir:[.65,-.25,0],width:.14,branches:[[.52,.55,0],[.82,.78,0]]},
- 'Supraspinatus':{length:.82,dir:[.72,-.12,0],width:.12,branches:[[.45,.52,0],[.8,.78,0]]},
- 'Deltoid':{length:.82,dir:[.2,-1,0],width:.14,branches:[[.42,.48,0],[-.38,.55,0]]},
- 'Rhomboid major':{length:.62,dir:[-.25,.55,0],width:.12,branches:[[-.45,.35,0]]},
- 'Latissimus dorsi':{length:.88,dir:[.55,-.35,0],width:.14,branches:[[.45,.55,0]]},
- 'Pectoralis major':{length:.82,dir:[.7,-.28,0],width:.15,branches:[[.55,.5,0],[.85,.72,0]]},
- 'Quadratus lumborum':{length:.78,dir:[0,1,0],width:.12,branches:[[.35,.55,0],[-.3,.72,0]]},
- 'Iliocostalis lumborum':{length:.9,dir:[0,1,0],width:.11,branches:[[.25,.55,0],[-.22,.72,0]]},
- 'Gluteus maximus':{length:.88,dir:[0,-1,0],width:.17,branches:[[-.45,.42,0],[.42,.58,0],[.22,.88,0]]},
- 'Gluteus medius':{length:.72,dir:[.75,-.28,0],width:.14,branches:[[.42,.52,0]]},
- 'Piriformis':{length:.78,dir:[.25,-1,0],width:.12,branches:[[.42,.52,0]]},
- 'Rectus femoris':{length:.9,dir:[0,-1,0],width:.15,branches:[[.22,.55,0],[-.18,.75,0]]},
- 'Vastus lateralis':{length:.9,dir:[.4,-1,0],width:.15,branches:[[.45,.5,0]]},
- 'Biceps femoris':{length:.92,dir:[-.25,-1,0],width:.14,branches:[[-.38,.55,0]]},
- 'Gastrocnemius':{length:.82,dir:[0,-1,0],width:.16,branches:[[-.4,.48,0],[.4,.48,0]]},
- 'Soleus':{length:.78,dir:[0,-1,0],width:.14,branches:[[.3,.48,0],[-.28,.68,0]]}
-};
-const cfg=routeConfig[muscle]||{length:.62,dir:[1,-.25,0],width:.10,branches:[]};
-const baseSpan=Math.max(Math.min(Math.max(dims.x,dims.y)*cfg.length,.62),.10);
-const axis=new THREE.Vector3(...cfg.dir).normalize();
-const sideAxis=new THREE.Vector3(-axis.y,axis.x,0).normalize();
-const makeTrail=(points,widthFactor)=>{
- const pts=points.map(p=>center.clone().add(axis.clone().multiplyScalar(p[1]*baseSpan)).add(sideAxis.clone().multiplyScalar(p[0]*baseSpan*.48)).add(new THREE.Vector3(0,0,p[2]*Math.max(dims.z,.08))));
- const curve=new THREE.CatmullRomCurve3(pts);
- const tubeRadius=Math.max(Math.min(Math.max(dims.x,dims.y)*cfg.width*widthFactor,.055),.012);
- const geometry=new THREE.TubeGeometry(curve,36,tubeRadius,12,false);
- const material=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.30,depthTest:false,depthWrite:false});
- const trail=new THREE.Mesh(geometry,material);trail.renderOrder=22;markerGroup.add(trail);
-};
-makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
-makeTrail([[0,.08,0],[0,.28,0],[0,.52,0],[0,.78,0]],1);
-cfg.branches.forEach(b=>makeTrail([[0,.20,0],[b[0]*.35,.38,0],[b[0]*.72,b[1]*.72,0],[b[0],b[1],0]],.68));
-count++});
-if(!count){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Otot ini belum ditemukan pada model 3D; penanda belum dapat ditempatkan.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = penanda otot terpilih pada model 3D. Jalur jingga lama tidak digunakan sebagai pola nyeri rujukan. Gunakan Atlas 2D Referensi untuk mempelajari trigger point dan referred pain.';
+ if(markerGroup&&root){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+ markerGroup=null;
+ $('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Penanda trigger point dan jalur nyeri alih pada model 3D dinonaktifkan agar tidak menampilkan posisi yang belum diverifikasi. Gunakan gambar rujukan di tab Atlas 2D untuk pola yang memiliki sumber.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
