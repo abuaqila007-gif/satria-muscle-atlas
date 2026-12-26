@@ -72,16 +72,31 @@ const markerPositions={
 };
 function show3DMarkers(muscle){
 if(!root||!modelSize)return;
+root.updateWorldMatrix(true,true);
 if(markerGroup){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
 markerGroup=new THREE.Group();root.add(markerGroup);
-const spec=markerPositions[muscle];if(!spec)return;
+const structures=data.filter(x=>x.kind==='muscle'&&x.en===muscle);
+const meshes=structures.map(x=>meshMap[x.mesh]).filter(Boolean);
+if(!meshes.length){$('overlayInfo').textContent='Otot belum ditemukan pada model 3D.';return}
+const bounds=new THREE.Box3();
+meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));
+const centerWorld=bounds.getCenter(new THREE.Vector3());
+const center=root.worldToLocal(centerWorld.clone());
+const dims=bounds.getSize(new THREE.Vector3());
 const unit=Math.max(modelSize.x,modelSize.y,modelSize.z);
-const makeDot=(pos,color,radius,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false});const mesh=new THREE.Mesh(new THREE.SphereGeometry(unit*radius,18,14),mat);mesh.position.set(pos[0]*unit,pos[1]*unit,pos[2]*unit);mesh.renderOrder=20;markerGroup.add(mesh);return mesh};
-makeDot(spec.p,0xb5122b,.018,1);
-(spec.r||[]).forEach(p=>makeDot(p,0xf08a24,.025,.42));
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● Merah:</span> titik sensitif perkiraan. <span style="color:#d97706">● Jingga:</span> area pola nyeri alih edukatif. Putar model untuk melihat sisi belakang. Posisi penanda merupakan ilustrasi perkiraan, bukan pemetaan klinis presisi.';
+const radius=unit*.018;
+const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);mesh.position.copy(pos);mesh.renderOrder=20;markerGroup.add(mesh);return mesh};
+makeDot(center,0xb5122b,radius,1);
+const offsets=[
+ new THREE.Vector3(dims.x*.48, dims.y*.18, dims.z*.18),
+ new THREE.Vector3(-dims.x*.42, -dims.y*.12, dims.z*.12),
+ new THREE.Vector3(dims.x*.16, -dims.y*.42, -dims.z*.18)
+];
+offsets.forEach((v,i)=>makeDot(center.clone().add(v),0xf08a24,radius*1.15,.52));
+const halo=new THREE.Mesh(new THREE.SphereGeometry(radius*2.1,20,16),new THREE.MeshBasicMaterial({color:0xb5122b,transparent:true,opacity:.12,depthWrite:false}));
+halo.position.copy(center);halo.renderOrder=19;markerGroup.add(halo);
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● Merah:</span> titik penanda yang kini ditambatkan ke posisi mesh otot terpilih. <span style="color:#d97706">● Jingga:</span> penanda zona ilustrasi di sekitar otot, bukan titik nyeri alih yang tervalidasi. Putar model untuk memeriksa sisi lain.';
 }
-
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
 [...$('zones').children].forEach(b=>b.onclick=()=>{activeArea=b.dataset.area;renderTriggers()});
