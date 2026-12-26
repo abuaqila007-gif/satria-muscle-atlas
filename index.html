@@ -24,7 +24,7 @@ const trans={'Trapezius':'Trapesius','Deltoid':'Deltoid (bahu)','Pectoralis majo
 const name=s=>trans[s.en]||s.en;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');resize()});
 function renderList(q=''){const a=data.filter(s=>s.kind==='muscle'&&(name(s)+' '+s.en+' '+(s.la||'')).toLowerCase().includes(q.toLowerCase()));$('list').innerHTML=a.slice(0,400).map(s=>'<button class="item" data-m="'+s.mesh+'"><b>'+name(s)+'</b><span>'+s.en+' · '+(s.la||'')+' · lapisan '+s.layer+'</span></button>').join('');document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>select(data.find(s=>s.mesh===b.dataset.m)))}
-function select(s){if(!s)return;$('info').innerHTML='<b>'+name(s)+'</b><br>'+s.en+' · '+(s.la||'')+'<br>Lapisan '+s.layer+' · '+(s.region||'');Object.values(meshMap).flat().forEach(m=>{if(m.material&&m.material.emissive){m.material.emissive.set('#000000');m.material.emissiveIntensity=0}});const selectedMeshes=data.filter(x=>x.kind==='muscle'&&x.en===s.en).flatMap(x=>meshMap[x.mesh]||[]);selectedMeshes.forEach(m=>{if(m.material&&m.material.emissive){m.material.emissive.set('#a90f24');m.material.emissiveIntensity=.45}});if(activeTrigger&&s.en===activeTrigger)show3DMarkers(activeTrigger)}
+function select(s){if(!s)return;$('info').innerHTML='<b>'+name(s)+'</b><br>'+s.en+' · '+(s.la||'')+'<br>Lapisan '+s.layer+' · '+(s.region||'');Object.values(meshMap).flat().forEach(m=>{if(m.material&&m.material.emissive){m.material.emissive.set('#000000');m.material.emissiveIntensity=0}});const selectedMeshes=data.filter(x=>x.kind==='muscle'&&x.en===s.en).flatMap(x=>meshMap[x.mesh]||[]);selectedMeshes.forEach(m=>{if(m.material&&m.material.emissive){m.material.emissive.set('#632632');m.material.emissiveIntensity=.12}});if(activeTrigger&&s.en===activeTrigger)show3DMarkers(activeTrigger)}
 $('q').oninput=e=>renderList(e.target.value);
 const triggerData=[
 {area:'Leher',muscle:'Sternocleidomastoid',site:'Sepanjang sisi depan-samping leher, dari belakang telinga menuju tulang dada dan tulang selangka.',pattern:'Dapat dirasakan di sekitar dahi, pelipis, belakang kepala, sekitar mata, atau telinga pada sebagian orang.',caution:'Nyeri kepala atau wajah memiliki banyak kemungkinan penyebab; pola ini bukan alat untuk memastikan sumber nyeri.'},
@@ -78,16 +78,16 @@ markerGroup=new THREE.Group();root.add(markerGroup);
 const structures=data.filter(x=>x.kind==='muscle'&&x.en===muscle);
 const bySide=new Map();
 structures.forEach(s=>{const side=s.side||'mid';if(!bySide.has(side))bySide.set(side,[]);bySide.get(side).push(...(meshMap[s.mesh]||[]))});
-const radius=.025;
-const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const dot=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
-const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.34,depthTest:false,depthWrite:false});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
+const radius=.016;
+const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const dot=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat);dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
+const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.20,depthTest:false,depthWrite:false});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
 let count=0;
 bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
-const dx=Math.max(dims.x*.30,.045),dy=Math.max(dims.y*.22,.055),dz=Math.max(dims.z*.25,.035);
-makePatch(center.clone().add(new THREE.Vector3(dx,dy,0)),new THREE.Vector3(Math.max(dx*.45,.025),Math.max(dy*.8,.04),Math.max(dz*.25,.008)));
-makePatch(center.clone().add(new THREE.Vector3(-dx,-dy*.65,0)),new THREE.Vector3(Math.max(dx*.4,.022),Math.max(dy*.65,.035),Math.max(dz*.25,.008)));count++});
+const dx=Math.max(dims.x*.22,.032),dy=Math.max(dims.y*.16,.038),dz=Math.max(dims.z*.18,.025);
+makePatch(center.clone().add(new THREE.Vector3(dx,dy,0)),new THREE.Vector3(Math.max(dx*.30,.018),Math.max(dy*.58,.025),Math.max(dz*.18,.006)));
+makePatch(center.clone().add(new THREE.Vector3(-dx,-dy*.65,0)),new THREE.Vector3(Math.max(dx*.28,.016),Math.max(dy*.48,.022),Math.max(dz*.18,.006)));count++});
 if(!count){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Otot ini belum ditemukan pada model 3D; penanda belum dapat ditempatkan.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> perkiraan titik pemicu yang ditempatkan pada area mesh otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> zona ilustrasi di sekitar otot. Penanda kini mengikuti posisi otot 3D, tetapi zona jingga masih ilustrasi umum dan belum merupakan peta penjalaran anatomis yang tervalidasi. Putar model untuk memeriksa sisi lain.';
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik kecil perkiraan pemicu pada otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> zona transparan yang dibuat lebih lembut agar tidak menutupi detail anatomi. Penanda kini mengikuti posisi otot 3D, tetapi zona jingga masih ilustrasi umum dan belum merupakan peta penjalaran anatomis yang tervalidasi. Putar model untuk memeriksa sisi lain.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
