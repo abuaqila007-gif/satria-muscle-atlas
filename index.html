@@ -522,6 +522,7 @@
   const groups=[...document.querySelectorAll('#muscle-section-groups > details')];
   groups.forEach((d,i)=>{const summary=d.querySelector('summary');if(!summary)return;const b=document.createElement('button');b.type='button';b.className='menu-region-link';b.textContent=summary.textContent.trim();b.addEventListener('click',()=>{document.querySelectorAll('#muscle-section-groups > details').forEach(x=>x.open=false);d.open=true;setMenu(false);document.getElementById('atlas2d').classList.remove('hidden');document.querySelectorAll('main .tab').forEach(x=>x.classList.toggle('hidden',x.id!=='atlas2d'));document.querySelectorAll('#main-menu [data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='atlas2d'));d.scrollIntoView({behavior:'smooth',block:'start'})});target.append(b)});
  };
+ window.satriaBuildRegionMenu();
 })();
 </script>
 <script type="module">
