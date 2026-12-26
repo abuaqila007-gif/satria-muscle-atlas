@@ -2,7 +2,10 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#a90f24"><title>SATRIA Muscle Atlas — Atlas 2D Trigger Point</title>
 <style>
 :root{--red:#b5122b;--maroon:#650d20;--line:#eadde0}*{box-sizing:border-box}body{margin:0;background:#f7f1f2;color:#241b1d;font:15px system-ui}header{background:linear-gradient(120deg,#690d20,#bd142e 70%,#e34b5b);color:white;padding:18px}header b{font-size:20px}header small{display:block;letter-spacing:.12em;margin-top:5px}nav{display:flex;gap:8px;padding:12px;background:white;overflow:auto;position:sticky;top:0}button{border:1px solid var(--line);background:white;border-radius:22px;padding:10px 15px;font-weight:700;color:var(--maroon)}button.active{background:var(--red);color:white}main{max-width:1050px;margin:auto;padding:14px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:14px}h2{font-size:19px;color:var(--maroon);margin:0 0 6px}.muted{color:#75696b;font-size:13px}#view{height:min(65vh,550px);min-height:340px;position:relative;background:radial-gradient(#fff,#f1e1e5);border-radius:13px;overflow:hidden}canvas{width:100%;height:100%;display:block}#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#6e6063;pointer-events:none}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:8px 0}.list{display:grid;gap:7px;max-height:420px;overflow:auto}.item{text-align:left;border-radius:10px;padding:10px}.item span{display:block;font-size:11px;color:#776b6d}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tab.hidden{display:none}.note{padding:12px;background:#fff7e7;border:1px solid #efdfb8;border-radius:10px;font-size:12px}.trigger-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;color:#241b1d}.trigger-card b{display:block;color:var(--maroon);font-size:14px}.trigger-card small{display:block;color:#75696b;margin-top:4px;font-weight:400}.trigger-card.active{border:2px solid var(--red);background:#fff7f8}.trigger-meta{margin-top:8px;line-height:1.5}
-.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:14px}.atlas-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.atlas-card h3{margin:0 0 10px;color:var(--maroon);font-size:16px}.atlas-card a{display:block;background:#f7f1f2;border-radius:10px;overflow:hidden}.atlas-card img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}.atlas-card p{font-size:13px;line-height:1.5}.atlas-card small{display:block;color:#75696b;font-size:11px;line-height:1.45}.atlas-card a:focus{outline:3px solid var(--red)}@media(max-width:560px){.atlas-grid{grid-template-columns:1fr}.atlas-card img{max-height:520px}}.reference-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}.reference-link{display:block;padding:13px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--maroon);background:#fff}.reference-link b{display:block;font-size:14px}.reference-link span{display:block;color:#51474a;font-size:13px;line-height:1.45;margin:6px 0}.reference-link small{display:block;color:#827579;font-size:11px}.reference-link:focus,.reference-link:hover{border-color:var(--red);background:#fff7f8}</style></head><body>
+.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin-top:14px}.atlas-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}.atlas-card h3{margin:0 0 10px;color:var(--maroon);font-size:16px}.atlas-card a{display:block;background:#f7f1f2;border-radius:10px;overflow:hidden}.atlas-card img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}.atlas-card p{font-size:13px;line-height:1.5}.atlas-card small{display:block;color:#75696b;font-size:11px;line-height:1.45}.atlas-card a:focus{outline:3px solid var(--red)}@media(max-width:560px){.atlas-grid{grid-template-columns:1fr}.atlas-card img{max-height:520px}}.reference-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}.reference-link{display:block;padding:13px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--maroon);background:#fff}.reference-link b{display:block;font-size:14px}.reference-link span{display:block;color:#51474a;font-size:13px;line-height:1.45;margin:6px 0}.reference-link small{display:block;color:#827579;font-size:11px}.reference-link:focus,.reference-link:hover{border-color:var(--red);background:#fff7f8}
+.reference-link{cursor:pointer;transition:transform .15s ease,border-color .15s ease}.reference-link:hover{border-color:#b5122b;transform:translateY(-1px)}.reference-link:focus{outline:3px solid #b5122b;outline-offset:2px}
+#muscle-image-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(22,8,12,.78);padding:16px;overflow:auto}#muscle-image-modal.open{display:block}#muscle-image-panel{max-width:900px;margin:3vh auto;background:#fff;border-radius:18px;padding:18px;box-shadow:0 20px 70px #0006}#muscle-image-head{display:flex;align-items:center;justify-content:space-between;gap:12px}#muscle-image-close{font-size:20px;border:0;background:#f6e9ec;border-radius:50%;width:42px;height:42px;cursor:pointer}#muscle-image-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px} .muscle-image-item{border:1px solid #eadde0;border-radius:12px;padding:10px;min-width:0}.muscle-image-item img{width:100%;height:260px;object-fit:contain;background:#faf7f7;border-radius:8px}.muscle-image-item a{color:#8e1027;font-weight:700}.muscle-image-credit{font-size:12px;color:#6d6264;margin-top:7px}.muscle-image-status{padding:18px;background:#faf4f5;border-radius:10px;color:#62575a}#muscle-image-note{font-size:13px;color:#6d6264;margin-top:12px}
+</style></head><body>
 <header><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas 2D rujukan • Trigger Point • Nyeri alih • Bahasa Indonesia</p></header>
 <nav><button class="active" data-tab="atlas2d">Atlas 2D Referensi</button><button data-tab="daftar">Daftar Otot</button><button data-tab="anatomi">Anatomi 3D (opsional)</button></nav>
 <main>
@@ -358,4 +361,54 @@ $('c').addEventListener('pointerup',e=>{if(!root)return;const rect=$('c').getBou
 function animate(){requestAnimationFrame(animate);if(spin&&root)root.rotation.y+=.0015;controls.update();renderer.render(scene,camera)}animate();window.addEventListener('resize',resize);resize();
 }catch(e){$('status').textContent='Gagal memuat data otot: '+e.message}
 $('spin').onclick=()=>{spin=!spin;$('spin').classList.toggle('active',spin);$('spin').textContent=spin?'Putar otomatis':'Putar manual'};$('reset').onclick=()=>{if(root)root.rotation.set(0,0,0);camera.position.set(0,.1,5.2);controls.target.set(0,0,0);controls.update()};$('clearMarks').onclick=()=>{if(markerGroup&&root){root.remove(markerGroup);markerGroup=null}$('overlayInfo').textContent='Penanda titik dan area pola nyeri telah dihapus.'};
-</script></body></html>
+
+const muscleModal=document.getElementById('muscle-image-modal');
+const muscleResults=document.getElementById('muscle-image-results');
+const muscleTitle=document.getElementById('muscle-image-title');
+const muscleSubtitle=document.getElementById('muscle-image-subtitle');
+function closeMuscleImage(){muscleModal.classList.remove('open');document.body.style.overflow=''}
+document.getElementById('muscle-image-close').addEventListener('click',closeMuscleImage);
+muscleModal.addEventListener('click',e=>{if(e.target===muscleModal)closeMuscleImage()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&muscleModal.classList.contains('open'))closeMuscleImage()});
+function cleanMuscleQuery(name){return name.replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim()}
+async function openMuscleImage(article){
+ const name=article.querySelector('b')?.textContent?.trim()||'Otot';
+ muscleModal.classList.add('open');document.body.style.overflow='hidden';
+ muscleTitle.textContent='Gambar anatomi: '+name;muscleSubtitle.textContent='Mencari ilustrasi individual di Wikimedia Commons...';
+ muscleResults.innerHTML='<div class="muscle-image-status">Sedang mencari gambar anatomi '+name+'...</div>';
+ const q=cleanMuscleQuery(name);
+ try{
+  const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap "'+q+'" muscle anatomy',gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1000',format:'json',origin:'*'});
+  const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString());
+  if(!response.ok)throw new Error('Pencarian gambar tidak berhasil');
+  const data=await response.json();
+  const pages=Object.values(data.query?.pages||{}).filter(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);
+  if(!pages.length){muscleResults.innerHTML='<div class="muscle-image-status">Belum ditemukan ilustrasi individual yang cocok. Coba gunakan nama Latin/Inggris otot atau buka sumber referensi pada kartu.</div>';muscleSubtitle.textContent='Tidak ada hasil gambar yang cocok';return}
+  muscleResults.innerHTML='';
+  pages.slice(0,6).forEach(p=>{
+   const info=p.imageinfo[0],meta=info.extmetadata||{},artist=(meta.Artist?.value||'Kredit pencipta tidak tersedia').replace(/<[^>]*>/g,'').slice(0,240),license=(meta.LicenseShortName?.value||'Lisensi tidak tercantum').replace(/<[^>]*>/g,'');
+   const item=document.createElement('div');item.className='muscle-image-item';
+   const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi anatomi '+name+': '+p.title;img.src=info.thumburl||info.url;
+   const label=document.createElement('div');label.innerHTML='<strong>'+p.title.replace(/^File:/,'').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</strong>';
+   const credit=document.createElement('div');credit.className='muscle-image-credit';credit.textContent='Kredit: '+artist+' · Lisensi: '+license;
+   const link=document.createElement('a');link.href=info.descriptionurl||info.url;link.target='_blank';link.rel='noopener';link.textContent='Lihat sumber & lisensi ↗';
+   item.append(img,label,credit,link);muscleResults.append(item);
+  });
+  muscleSubtitle.textContent=pages.length+' hasil ditemukan · periksa kecocokan otot dan sisi tubuh';
+ }catch(err){muscleResults.innerHTML='<div class="muscle-image-status">Pencarian gambar tidak dapat dimuat saat ini. Periksa koneksi internet, atau gunakan tautan diagram asli yang tersedia pada kartu.</div>';muscleSubtitle.textContent='Pencarian gambar gagal dimuat'}
+}
+document.querySelectorAll('.reference-link').forEach(article=>{
+ article.setAttribute('tabindex','0');article.setAttribute('role','button');
+ article.setAttribute('aria-label','Buka gambar anatomi '+(article.querySelector('b')?.textContent?.trim()||'otot'));
+ article.addEventListener('click',e=>{if(e.target.closest('a'))return;openMuscleImage(article)});
+ article.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('a'))return;e.preventDefault();openMuscleImage(article)}});
+});
+</script>
+<div id="muscle-image-modal" role="dialog" aria-modal="true" aria-labelledby="muscle-image-title">
+ <div id="muscle-image-panel">
+  <div id="muscle-image-head"><div><h2 id="muscle-image-title">Gambar anatomi otot</h2><div class="muted" id="muscle-image-subtitle">Mencari ilustrasi anatomi...</div></div><button id="muscle-image-close" type="button" aria-label="Tutup">×</button></div>
+  <div id="muscle-image-results"><div class="muscle-image-status">Sedang mencari ilustrasi anatomi otot...</div></div>
+  <p id="muscle-image-note">Gambar dicari dari Wikimedia Commons. Periksa nama otot, keterangan, dan sumber sebelum digunakan sebagai materi pembelajaran. Gambar kelompok mungkin muncul jika ilustrasi individual tidak tersedia.</p>
+ </div>
+</div>
+</body></html>
