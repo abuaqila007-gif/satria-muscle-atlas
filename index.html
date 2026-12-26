@@ -84,10 +84,37 @@ const makePatch=(pos,scale)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a
 let count=0;
 bySide.forEach(meshes=>{if(!meshes.length)return;const bounds=new THREE.Box3();meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));if(bounds.isEmpty())return;const worldCenter=bounds.getCenter(new THREE.Vector3());const center=root.worldToLocal(worldCenter.clone());const dims=bounds.getSize(new THREE.Vector3()).divideScalar(Math.max(root.scale.x,.0001));makeDot(center,0xb5122b,radius,1);makeDot(center,0xb5122b,radius*1.9,.16);
 const dx=Math.max(dims.x*.22,.032),dy=Math.max(dims.y*.16,.038),dz=Math.max(dims.z*.18,.025);
-makePatch(center.clone().add(new THREE.Vector3(dx,dy,0)),new THREE.Vector3(Math.max(dx*.30,.018),Math.max(dy*.58,.025),Math.max(dz*.18,.006)));
-makePatch(center.clone().add(new THREE.Vector3(-dx,-dy*.65,0)),new THREE.Vector3(Math.max(dx*.28,.016),Math.max(dy*.48,.022),Math.max(dz*.18,.006)));count++});
+const pattern={
+'Soleus':new THREE.Vector3(0,-1,0),
+'Gastrocnemius':new THREE.Vector3(0,-1,0),
+'Piriformis':new THREE.Vector3(0,-1,0),
+'Gluteus maximus':new THREE.Vector3(0,-1,0),
+'Gluteus medius':new THREE.Vector3(1,-.45,0),
+'Trapezius':new THREE.Vector3(0,1,0),
+'Levator scapulae':new THREE.Vector3(0,1,0),
+'Infraspinatus':new THREE.Vector3(1,-.15,0),
+'Supraspinatus':new THREE.Vector3(1,0,0),
+'Deltoid':new THREE.Vector3(1,-.1,0),
+'Biceps femoris':new THREE.Vector3(0,-1,0),
+'Vastus lateralis':new THREE.Vector3(1,-.5,0),
+'Rectus femoris':new THREE.Vector3(0,-1,0),
+'Iliocostalis lumborum':new THREE.Vector3(0,1,0),
+'Quadratus lumborum':new THREE.Vector3(0,1,0)
+}[muscle]||new THREE.Vector3(1,-.35,0);
+pattern.normalize();
+const span=Math.max(Math.min(Math.max(dims.x,dims.y)*.48,.34),.10);
+for(let j=1;j<=3;j++){
+ const t=j/3, p=center.clone().add(pattern.clone().multiplyScalar(span*t));
+ const width=Math.max(Math.min(dims.x*.13,.055),.022);
+ const length=Math.max(span*.24,.045);
+ const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity:.16,depthTest:false,depthWrite:false}));
+ patch.position.copy(p);patch.scale.set(width,length,Math.max(dz*.12,.006));
+ patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pattern);
+ patch.renderOrder=22;markerGroup.add(patch);
+}
+count++});
 if(!count){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Otot ini belum ditemukan pada model 3D; penanda belum dapat ditempatkan.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik kecil perkiraan pemicu pada otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> zona transparan yang dibuat lebih lembut agar tidak menutupi detail anatomi. Penanda kini mengikuti posisi otot 3D, tetapi zona jingga masih ilustrasi umum dan belum merupakan peta penjalaran anatomis yang tervalidasi. Putar model untuk memeriksa sisi lain.';
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik kecil perkiraan pemicu pada otot terpilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> jalur jingga bertahap yang menunjukkan arah penjalaran nyeri alih secara edukatif. Panjang dan arah merupakan ilustrasi umum, bukan pemetaan klinis tervalidasi. Putar model untuk memeriksa sisi lain.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
@@ -98,7 +125,7 @@ $('triggerCards').innerHTML=items.map(t=>'<button class="trigger-card '+(activeT
 }
 function showTrigger(muscle){
 const t=triggerData.find(x=>x.muscle===muscle);if(!t)return;activeTrigger=muscle;
-$('pain').innerHTML='<b>'+t.muscle+' — '+t.area+'</b><div class="trigger-meta"><b>Perkiraan lokasi Trigger Point (merah):</b> '+t.site+'</div><div class="trigger-meta"><b>Area penjalaran nyeri alih (jingga):</b> '+t.pattern+'</div><div class="trigger-meta"><b>Catatan:</b> '+(t.caution||'Peta ini untuk pembelajaran, bukan diagnosis.')+'</div><div class="tools"><button id="showMuscle">Lihat otot pada model 3D</button></div><p class="muted">Titik merah menunjukkan perkiraan lokasi Trigger Point; area jingga menunjukkan pola penjalaran nyeri alih (referred pain). Pola dapat berbeda pada tiap orang dan tidak digunakan untuk memastikan diagnosis.</p>';
+$('pain').innerHTML='<b>'+t.muscle+' — '+t.area+'</b><div class="trigger-meta"><b>Perkiraan lokasi Trigger Point (merah):</b> '+t.site+'</div><div class="trigger-meta"><b>Area penjalaran nyeri alih (jingga):</b> '+t.pattern+'</div><div class="trigger-meta"><b>Catatan:</b> '+(t.caution||'Peta ini untuk pembelajaran, bukan diagnosis.')+'</div><div class="tools"><button id="showMuscle">Lihat otot pada model 3D</button></div><p class="muted">Titik merah menunjukkan perkiraan lokasi Trigger Point; area jingga menunjukkan arah dan wilayah penjalaran nyeri alih (referred pain), bukan titik pemicu tambahan. Pola dapat berbeda pada tiap orang dan tidak digunakan untuk memastikan diagnosis.</p>';
 $('showMuscle').onclick=()=>{const s=data.find(x=>x.en===muscle);if(s){document.querySelector('[data-tab="anatomi"]').click();select(s);show3DMarkers(muscle)}else $('pain').insertAdjacentHTML('beforeend','<p>Nama otot ini belum ditemukan dalam model 3D.</p>')};
 renderTriggers();
 }
