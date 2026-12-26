@@ -6,7 +6,7 @@
 <header><b>SATRIA MUSCLE ATLAS</b><small>PEMBELAJARAN ANATOMI & PEMULIHAN TUBUH</small><p>Atlas otot 3D • Peta area nyeri • Bahasa Indonesia</p></header>
 <nav><button class="active" data-tab="anatomi">Anatomi 3D</button><button data-tab="nyeri">Peta Nyeri</button><button data-tab="daftar">Daftar Otot</button></nav>
 <main>
-<section id="anatomi" class="tab"><div class="card"><h2>Model anatomi otot 3D</h2><p class="muted">Putar dengan satu jari, cubit untuk memperbesar. Pilih otot pada model.</p><div id="view"><canvas id="c"></canvas><div id="status">Menyiapkan anatomi 3D…</div></div><div class="tools"><button id="spin" class="active">Putar otomatis</button><button id="reset">Atur ulang</button><button id="clearMarks">Hapus penanda</button></div><p id="info" class="muted">Pilih otot pada model atau dari daftar.</p><p id="overlayInfo" class="note">Merah = perkiraan titik Trigger Point pada otot. Jingga = area penjalaran nyeri alih (referred pain pattern). Pilih otot dari menu Peta Nyeri.</p></div></section>
+<section id="anatomi" class="tab"><div class="card"><h2>Model anatomi otot 3D</h2><p class="muted">Putar dengan satu jari, cubit untuk memperbesar. Pilih otot. Merah = titik Trigger Point; jingga transparan = area penjalaran nyeri alih.</p><div id="view"><canvas id="c"></canvas><div id="status">Menyiapkan anatomi 3D…</div></div><div class="tools"><button id="spin" class="active">Putar otomatis</button><button id="reset">Atur ulang</button><button id="clearMarks">Hapus penanda</button></div><p id="info" class="muted">Pilih otot pada model atau dari daftar.</p><p id="overlayInfo" class="note">Merah = perkiraan titik Trigger Point pada otot. Jingga = area penjalaran nyeri alih (referred pain pattern). Pilih otot dari menu Peta Nyeri.</p></div></section>
 <section id="daftar" class="tab hidden"><div class="card"><h2>Daftar otot</h2><input id="q" placeholder="Cari nama otot / istilah Latin"><div id="list" class="list"></div></div></section>
 <section id="nyeri" class="tab hidden"><div class="card"><h2>Peta Trigger Point & Pain Pattern</h2><p class="muted">Pilih kelompok area, lalu pilih otot untuk mempelajari perkiraan lokasi titik sensitif dan pola nyeri alih yang sering dilaporkan. Pola dapat berbeda antarorang.</p><div class="tools" id="zones"></div><div id="triggerCards" class="list" style="margin-top:12px"></div><div id="pain" class="note" style="margin-top:12px">Pilih salah satu otot untuk melihat ringkasan edukasi.</div></div></section>
 <div class="card muted">Model 3D: MyoZen / Z-Anatomy berdasarkan BodyParts3D. Lisensi model CC BY-SA 4.0. Atribusi dan lisensi adaptasi dipertahankan. <a href="https://github.com/symofdes/myozen">Sumber</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Lisensi</a>.</div>
@@ -75,27 +75,16 @@ if(!root||!modelSize)return;
 root.updateWorldMatrix(true,true);
 if(markerGroup){root.remove(markerGroup);markerGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
 markerGroup=new THREE.Group();root.add(markerGroup);
+const spec=markerPositions[muscle];
+if(!spec){$('overlayInfo').innerHTML='<b>'+muscle+'</b><br>Data ilustrasi trigger point untuk otot ini sedang dilengkapi.';return}
 const structures=data.filter(x=>x.kind==='muscle'&&x.en===muscle);
-const bySide=new Map();
-structures.forEach(s=>{const side=s.side||'mid';if(!bySide.has(side))bySide.set(side,[]);bySide.get(side).push(...(meshMap[s.mesh]||[]))});
-const radius=Math.max(modelSize.x,modelSize.y,modelSize.z)*.012;
-const makeDot=(pos,color,r,opacity)=>{const mat=new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthTest:false,depthWrite:false});const dot=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat);dot.position.copy(pos);dot.renderOrder=20;markerGroup.add(dot)};
+const sides=[...new Set(structures.map(s=>s.side||'mid'))];
+const makePatch=(pos,scale,opacity)=>{const mat=new THREE.MeshBasicMaterial({color:0xf0a044,transparent:true,opacity,depthTest:false,depthWrite:false,side:THREE.DoubleSide});const patch=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),mat);patch.position.copy(pos);patch.scale.copy(scale);patch.renderOrder=22;markerGroup.add(patch)};
+const makePoint=(pos)=>{const halo=new THREE.Mesh(new THREE.SphereGeometry(.045,24,18),new THREE.MeshBasicMaterial({color:0xb5122b,transparent:true,opacity:.16,depthTest:false,depthWrite:false}));halo.position.copy(pos);halo.renderOrder=25;markerGroup.add(halo);const dot=new THREE.Mesh(new THREE.SphereGeometry(.022,20,16),new THREE.MeshBasicMaterial({color:0xb5122b,depthTest:false,depthWrite:false}));dot.position.copy(pos);dot.renderOrder=30;markerGroup.add(dot)};
 let count=0;
-bySide.forEach(meshes=>{
-if(!meshes.length)return;
-const bounds=new THREE.Box3();
-meshes.forEach(m=>bounds.union(new THREE.Box3().setFromObject(m)));
-if(bounds.isEmpty())return;
-const center=root.worldToLocal(bounds.getCenter(new THREE.Vector3()));
-const dims=bounds.getSize(new THREE.Vector3());
-makeDot(center,0xb5122b,radius,1);
-const offsets=[new THREE.Vector3(dims.x*.25,dims.y*.15,dims.z*.16),new THREE.Vector3(-dims.x*.22,-dims.y*.12,dims.z*.10),new THREE.Vector3(dims.x*.10,-dims.y*.24,-dims.z*.14)];
-offsets.forEach(v=>makeDot(center.clone().add(v),0xf08a24,radius*.82,.48));
-const halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.8,20,16),new THREE.MeshBasicMaterial({color:0xb5122b,transparent:true,opacity:.12,depthWrite:false}));
-halo.position.copy(center);halo.renderOrder=19;markerGroup.add(halo);count++;
-});
-if(!count){$('overlayInfo').textContent='Otot belum ditemukan pada model 3D.';return}
-$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> perkiraan lokasi titik pemicu pada otot yang dipilih. <span style="color:#d97706">● JINGGA = Penjalaran:</span> perkiraan area nyeri alih yang dapat dirasakan menjauh dari titik pemicu. Posisi pada model 3D bersifat ilustrasi edukatif, bukan pemetaan klinis presisi. Putar model untuk memeriksa sisi lain.';
+sides.forEach(side=>{const mirror=side==='l'?-1:1;const point=new THREE.Vector3(spec.p[0]*mirror,spec.p[1],spec.p[2]);makePoint(point);(spec.r||[]).forEach((v,index)=>{const center=new THREE.Vector3(v[0]*mirror,v[1],v[2]);const length=.075+(index%2)*.018;makePatch(center,new THREE.Vector3(.035,length,.009),.30)});count++});
+if(!count){$('overlayInfo').textContent='Data ilustrasi belum tersedia.';return}
+$('overlayInfo').innerHTML='<b>'+muscle+'</b><br><span style="color:#b5122b">● MERAH = Trigger Point:</span> titik pemicu sensitif yang diperkirakan berada pada otot. <span style="color:#d97706">● JINGGA = Penjalaran:</span> bidang transparan yang menggambarkan area nyeri alih. Bentuk dan posisi merupakan ilustrasi edukatif, bukan peta klinis presisi. Putar model untuk melihat sisi lainnya.';
 }
 function renderTriggers(){
 $('zones').innerHTML=areas.map(a=>'<button class="'+(a===activeArea?'active':'')+'" data-area="'+a+'">'+a+'</button>').join('');
