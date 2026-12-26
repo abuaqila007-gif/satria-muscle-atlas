@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "satria-muscle",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
