@@ -506,7 +506,6 @@
 
 <section id="daftar" class="tab hidden"><div class="card"><h2>Daftar otot</h2><input id="q" placeholder="Cari nama otot / istilah Latin"><div id="list" class="list"></div></div></section>
 <section id="nyeri" class="tab hidden"><div class="card"><h2>Peta Trigger Point & Pain Pattern</h2><p class="muted">Pilih kelompok area, lalu pilih otot untuk mempelajari perkiraan lokasi titik sensitif dan pola nyeri alih yang sering dilaporkan. Pola dapat berbeda antarorang.</p><div class="tools" id="zones"></div><div id="triggerCards" class="list" style="margin-top:12px"></div><div id="pain" class="note" style="margin-top:12px">Pilih salah satu otot untuk melihat ringkasan edukasi.</div></div></section>
-<div class="card muted">Model 3D: MyoZen / Z-Anatomy berdasarkan BodyParts3D. Lisensi model CC BY-SA 4.0. Atribusi dan lisensi adaptasi dipertahankan. <a href="https://github.com/symofdes/myozen">Sumber</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">Lisensi</a>.</div>
 </main>
 
 <script>
@@ -525,6 +524,28 @@
 })();
 
   if(window.satriaBuildRegionMenu)window.satriaBuildRegionMenu();
+<script>
+(function(){
+ const cards=[...document.querySelectorAll('.trigger-directory-item')];
+ const menu=document.getElementById('menu-region-links');
+ const regions=[
+  ['Kepala, wajah & rahang',/cranial|frontalis|occipitalis|orbicularis|zygomaticus|masseter|pterygoid|temporalis|digastric|mylohyoid|stylohyoid|geniohyoid|buccinator|mentalis/i],
+  ['Leher & tengkuk',/sternocleidomastoid|omohyoid|sternohyoid|thyrohyoid|scalen|longus colli|semispinalis capitis|splenius|platysma/i],
+  ['Punggung & tulang belakang',/iliocostalis|longissimus|spinalis|multifidus|semispinalis|rotatores|interspinales|intertransversarii|trapezius|rhomboid|latissimus/i],
+  ['Dada, perut & pernapasan',/pectoralis|intercostal|diaphragm|abdom|subclavius|serratus anterior|quadratus lumborum/i],
+  ['Bahu & lengan atas',/deltoid|subscapularis|supraspinatus|infraspinatus|teres|biceps brachii|brachialis|coracobrachialis|triceps|anconeus/i],
+  ['Lengan bawah, pergelangan & tangan',/pronator|carpi|digitorum|pollicis|palmaris|brachioradialis|supinator|lumbrical.*hand|interossei.*hand|opponens/i],
+  ['Panggul, pinggul & dasar panggul',/pelv|glute|piriformis|obturator|gemellus|quadratus femoris|coccygeus|pubo|levator ani|iliacus|psoas|tensor fasciae latae/i],
+  ['Paha',/femoris|vastus|sartorius|adductor|pectineus|gracilis|hamstring|semitendinosus|semimembranosus/i],
+  ['Tungkai bawah & kaki',/fibularis|perone|tibialis|gastrocnemius|soleus|plantaris|popliteus|hallucis|digiti minimi of foot|interossei.*foot|quadratus plantae/i]
+ ];
+ const matches=(re)=>cards.filter(c=>re.test((c.dataset.muscle||'')+' '+c.textContent));
+ if(menu){menu.innerHTML='';regions.forEach(([name,re])=>{const b=document.createElement('button');b.className='menu-region-link';b.type='button';b.textContent=name+' · '+matches(re).length;b.onclick=()=>{document.querySelectorAll('main .tab').forEach(x=>x.classList.toggle('hidden',x.id!=='atlas2d'));const search=document.getElementById('trigger-directory-search');if(search){search.value='';cards.forEach(c=>c.hidden=!re.test((c.dataset.muscle||'')+' '+c.textContent));document.getElementById('trigger-directory-count').textContent='Menampilkan '+matches(re).length+' otot wilayah '+name+'.'}document.getElementById('menu-close').click();document.getElementById('trigger-point-directory-207').scrollIntoView({behavior:'smooth'});};menu.append(b)})}
+ const list=document.getElementById('list');
+ if(list){list.innerHTML=cards.map(c=>'<button type="button" class="item" data-muscle-ref="'+(c.dataset.muscle||'')+'"><b>'+c.querySelector('b').textContent+'</b><span>Direktori otot · tautan sumber trigger point</span></button>').join('');list.querySelectorAll('[data-muscle-ref]').forEach(b=>b.onclick=()=>{const c=cards.find(x=>x.dataset.muscle===b.dataset.muscleRef);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.style.outline='3px solid #b5122b';setTimeout(()=>c.style.outline='',1800);document.querySelectorAll('main .tab').forEach(x=>x.classList.toggle('hidden',x.id!=='atlas2d'))}})}
+ const zones=document.getElementById('zones'),triggerCards=document.getElementById('triggerCards');
+ if(zones&&triggerCards){regions.forEach(([name,re],i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{zones.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));triggerCards.innerHTML='';const found=matches(re);found.forEach(c=>{const clone=c.cloneNode(true);clone.classList.remove('trigger-directory-item');triggerCards.append(clone)});document.getElementById('pain').textContent=found.length+' otot tercatat dalam kelompok '+name+'. Buka tautan sumber pada setiap otot untuk memeriksa diagram dan pola yang tersedia. Tidak semua otot memiliki diagram individual terverifikasi.'};zones.append(b);if(i===0)b.click()})}
+})();
 </script>
 
 <div id="muscle-image-modal" role="dialog" aria-modal="true" aria-labelledby="muscle-image-title">
