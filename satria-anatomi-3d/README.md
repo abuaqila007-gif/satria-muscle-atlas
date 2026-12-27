@@ -16,3 +16,5 @@ Tidak mencakup trigger point, nyeri alih, atau fitur terapi.
 - Tema merah, hitam, putih, dan emas
 
 Folder ini disiapkan sebagai root proyek terpisah untuk deployment Cloudflare berikutnya.
+
+Deployment source: Cloudflare Workers Git integration. Static app root: `satria-anatomi-3d/`.
