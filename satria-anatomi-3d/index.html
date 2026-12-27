@@ -348,7 +348,11 @@ function applyMuscleDisplay(mode){
   }else if(o.visible&&mode==='fade-others'&&!isTarget&&isMuscle){
    o.material=Array.isArray(base)?base.map(m=>setOpacity(m,.14)):setOpacity(base,.14);
   }
-  if(o.visible&&base&&muscleLayer!=='all'&&isMuscle)o.material=muscleLayerMaterial(base,depth,muscleLayer==='2'&&depth===1);
+  if(o.visible&&base&&muscleLayer!=='all'&&isMuscle){
+   const context=muscleLayer==='2'&&depth===1;
+   o.material=muscleLayerMaterial(base,depth,context);
+   o.renderOrder=muscleLayer==='2'?(depth===2?1:2):0;
+  }
   if(o.visible&&isTarget&&mode!=='fade'){
    o.material=selectedMuscleRedMaterial(o.material||base);
   }
@@ -499,17 +503,20 @@ function isDeepUnderSelected(o,item,x){
 function muscleLayerMaterial(base,depth,context=false){
  const tint=m=>{
   const c=m.clone();
-  // Use a clean anatomical layer tint; source GLB texture maps can make yellow
-  // appear brown/orange, so remove the diffuse map for these layer views.
-  c.map=null;c.vertexColors=false;
+  // Bersihkan tekstur asli agar warna lapisan konsisten pada semua mesh.
+  c.map=null;c.vertexColors=false;c.depthTest=true;
   if(depth===1){
-   c.color.set('#168bff');if(c.emissive){c.emissive.set('#064b91');c.emissiveIntensity=.3;}
-   c.transparent=context;c.opacity=context?.24:1;c.depthWrite=!context;
+   // Otot luar hanya menjadi siluet konteks; jangan mengaburkan otot dalam.
+   c.color.set('#168bff');
+   if(c.emissive){c.emissive.set('#06345f');c.emissiveIntensity=.12;}
+   c.transparent=!!context;c.opacity=context?.10:1;c.depthWrite=!context;
   }else{
-   c.color.set('#ffd21f');if(c.emissive){c.emissive.set('#ffd21f');c.emissiveIntensity=.42;}
+   // Otot dalam tetap solid, kuning terang, dan mudah dibedakan satu per satu.
+   c.color.set('#ffd21f');
+   if(c.emissive){c.emissive.set('#755500');c.emissiveIntensity=.20;}
    c.transparent=false;c.opacity=1;c.depthWrite=true;
   }
-  c.roughness=.68;c.needsUpdate=true;return c;
+  c.roughness=.72;c.needsUpdate=true;return c;
  };
  return Array.isArray(base)?base.map(tint):tint(base);
 }
@@ -542,7 +549,8 @@ function applyViewMode(){
      muscleLayer==='1'?(isMuscle&&depth===1):
      (isMuscle&&(depth===1||depth===2));
    o.visible=!!(visibleMuscle&&inRegion);
-   o.renderOrder=0;
+   // Otot kuning solid digambar lebih dahulu; otot luar biru hanya konteks tipis.
+   o.renderOrder=muscleLayer==='2'?(depth===2?1:2):0;
    if(o.visible&&base&&isMuscle){
     const context=muscleLayer==='2'&&depth===1;
     o.material=muscleLayerMaterial(base,depth,context);
