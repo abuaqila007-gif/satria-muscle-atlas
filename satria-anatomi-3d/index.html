@@ -233,10 +233,12 @@ const loadGLB=url=>new Promise((resolve,reject)=>loader.load(url,g=>resolve(g.sc
    loadGLB('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb')
   ]);
   root3d=new THREE.Group();root3d.name='SATRIA_ANATOMY_COMPLETE';
+  const baseBox=new THREE.Box3().setFromObject(baseScene),baseSize=baseBox.getSize(new THREE.Vector3()),baseCenter=baseBox.getCenter(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z),sharedScale=5.0/baseMax;
+  if(!Number.isFinite(sharedScale)||sharedScale<=0)throw new Error('Ukuran model anatomi dasar tidak valid');
   const addAligned=(group,kind)=>{
-   const box=new THREE.Box3().setFromObject(group),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z);
-   if(!Number.isFinite(max)||max<=0)throw new Error('Ukuran model '+kind+' tidak valid');
-   group.position.sub(center);group.scale.setScalar(5.0/max);group.userData.anatomyKind=kind;root3d.add(group);
+   // Semua aset Marrow memakai koordinat tubuh yang sama; gunakan satu transformasi
+   // agar saraf dan ligamen tepat bertumpuk pada model tubuh, bukan diskalakan sendiri.
+   group.position.sub(baseCenter);group.scale.setScalar(sharedScale);group.userData.anatomyKind=kind;root3d.add(group);
    group.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);o.userData.anatomyKind=kind;meshByName.set(o.uuid,o);const material=anatomicalMaterial(o.material,item||{kind},o);originalMaterials.set(o.uuid,material);o.material=material;o.castShadow=true;o.receiveShadow=true;});
   };
   addAligned(baseScene,'base');addAligned(nerveScene,'nerve');addAligned(jointScene,'joint');
