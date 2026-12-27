@@ -695,7 +695,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
  };
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  try{
-  const [data,gltf,nerveGltf,jointGltf]=await Promise.all([fetch('./structures.json').then(r=>{if(!r.ok)throw Error('structures.json gagal dimuat');return r.json()}),new Promise((resolve,reject)=>loader.load('./atlas.glb',resolve,undefined,reject)),new Promise(resolve=>loader.load('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb',resolve,undefined,()=>resolve(null))),new Promise(resolve=>loader.load('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb',resolve,undefined,()=>resolve(null)))]);
+  const [data,gltf,nerveGltf,jointGltf]=await Promise.all([fetch('./structures.json').then(r=>{if(!r.ok)throw Error('structures.json gagal dimuat');return r.json()}),new Promise((resolve,reject)=>loader.load('./atlas.glb',resolve,undefined,reject)),new Promise(resolve=>loader.load('https://marrow.akhan.me/assets/models/nervous.lo.b84fc321b7.glb',resolve,undefined,()=>resolve(null))),new Promise(resolve=>loader.load('https://marrow.akhan.me/assets/models/ligaments.lo.cba758cb20.glb',resolve,undefined,()=>resolve(null)))]);
   structures=data.filter(x=>(x.kind==='muscle'||x.kind==='bone'||x.kind==='nerve'||x.kind==='joint')&&!/Teeth|cartilages/i.test(x.region));
   const model=gltf.scene;scene.add(model);
   const baseBox=new THREE.Box3().setFromObject(model),baseSize=baseBox.getSize(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z);
