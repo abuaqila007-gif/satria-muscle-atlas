@@ -695,7 +695,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
  };
  const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  try{
-  const [data,gltf,nerveGltf,jointGltf]=await Promise.all([fetch('./structures.json').then(r=>{if(!r.ok)throw Error('structures.json gagal dimuat');return r.json()}),new Promise((resolve,reject)=>loader.load('./atlas.glb',resolve,undefined,reject)),new Promise((resolve,reject)=>loader.load('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb',resolve,undefined,reject)),new Promise((resolve,reject)=>loader.load('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb',resolve,undefined,reject))]);
+  const [data,gltf,nerveGltf,jointGltf]=await Promise.all([fetch('./structures.json').then(r=>{if(!r.ok)throw Error('structures.json gagal dimuat');return r.json()}),new Promise((resolve,reject)=>loader.load('./atlas.glb',resolve,undefined,reject)),new Promise(resolve=>loader.load('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb',resolve,undefined,()=>resolve(null))),new Promise(resolve=>loader.load('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb',resolve,undefined,()=>resolve(null)))]);
   structures=data.filter(x=>(x.kind==='muscle'||x.kind==='bone'||x.kind==='nerve'||x.kind==='joint')&&!/Teeth|cartilages/i.test(x.region));
   const model=gltf.scene;scene.add(model);
   const baseBox=new THREE.Box3().setFromObject(model),baseSize=baseBox.getSize(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z);
@@ -709,7 +709,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
   }
   function nerveRegion(s){if(/cranial|brain|optic|trigeminal|facial|vagus/i.test(s))return 'Cranial part of nervous system';if(/brachial|radial|ulnar|median|arm|hand/i.test(s))return 'nervous system of upper limb';if(/sciatic|femoral|tibial|fibular|leg|foot/i.test(s))return 'nervous system of lower limb';return 'nervous system of trunk'}
   function jointRegion(s){if(/head|cranial/i.test(s))return 'ligaments of head';if(/shoulder|arm|elbow|wrist|hand|clavicle/i.test(s))return 'ligaments of upper limb';if(/hip|pelvis|knee|ankle|foot|leg|femur|tibia/i.test(s))return 'ligaments of lower limb';return 'ligaments of trunk'}
-  attachExtra(nerveGltf,'nerve');attachExtra(jointGltf,'joint');
+  if(nerveGltf)attachExtra(nerveGltf,'nerve');if(jointGltf)attachExtra(jointGltf,'joint');
   model.traverse(o=>{
    if(!o.isMesh)return;
    const item=structures.find(x=>x.mesh===o.name);
@@ -748,6 +748,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
   document.getElementById('a3d-front').addEventListener('click',()=>{camera.position.set(0,0,maxDim*2.2);controls.target.set(0,0,0);controls.update()});
   document.getElementById('a3d-back').addEventListener('click',()=>{camera.position.set(0,0,-maxDim*2.2);controls.target.set(0,0,0);controls.update()});
   refresh();
+  if(!nerveGltf||!jointGltf){const missing=[];if(!nerveGltf)missing.push('saraf');if(!jointGltf)missing.push('sendi');info.textContent='Model otot dan tulang aktif. Model '+missing.join(' dan ')+' belum dapat diunduh dari server aset; periksa koneksi atau izin akses sumber.'}
   const ro=new ResizeObserver(()=>{const w=root.clientWidth,h=root.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});ro.observe(root);
   renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
  }catch(err){status.textContent='Model 3D belum berhasil dimuat. Periksa koneksi internet atau file atlas.glb dan structures.json. Detail: '+err.message;console.error(err)}
