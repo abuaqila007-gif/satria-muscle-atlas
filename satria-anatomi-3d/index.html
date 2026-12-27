@@ -50,7 +50,7 @@
 <div class="muscle-layers-title">LAPISAN OTOT</div>
 <button type="button" data-muscle-layer="all" class="active">SEMUA</button>
 <button type="button" data-muscle-layer="1">1 · LUAR</button>
-<button type="button" data-muscle-layer="2">2</button>
+<button type="button" data-muscle-layer="2">2 · TENGAH</button>
 <button type="button" data-muscle-layer="3">3 · DALAM</button>
 <button type="button" data-muscle-layer="4">4 · TERDALAM</button>
 </div>
@@ -360,7 +360,7 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     matched.push(o);
     const base=originalMaterials.get(o.uuid)||o.material;
     const tint=()=>{
-      // A solid blue selection avoids beige texture maps masking the highlight.
+      // A solid SATRIA-red selection remains visible over beige anatomical textures.
       return new THREE.MeshStandardMaterial({
         color:new THREE.Color('#D52B3E'),
         emissive:new THREE.Color('#6F0717'),
@@ -372,7 +372,7 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     };
     o.material=Array.isArray(base)?base.map(tint):tint();
   });
-  if(note){note.classList.toggle('ok',matched.length>0);note.textContent=matched.length?('Tersorot biru pada model 3D: '+matched.length+' bagian anatomi. Model otomatis mendekat ke area pilihan.'):'Nama anatomi ditemukan, tetapi mesh 3D belum terpetakan untuk sorotan.';}
+  if(note){note.classList.toggle('ok',matched.length>0);note.textContent=matched.length?('Tersorot merah pada model 3D: '+matched.length+' bagian anatomi. Model otomatis mendekat ke area pilihan.'):'Nama anatomi ditemukan, tetapi mesh 3D belum terpetakan untuk sorotan.';}
   if(matched.length){
     const bounds=new THREE.Box3();
     matched.forEach(o=>bounds.expandByObject(o));
@@ -390,15 +390,67 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     controls.update();
   }
 }
-function applyViewMode(){if(!root3d)return;root3d.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);const baseBone=o.userData.anatomyKind==='base'&&item?.kind==='bone';const muscleVisible=item?.kind==='muscle'&&(muscleLayer==='all'||Number(item.layer)===Number(muscleLayer));o.visible=kind==='bone'?item?.kind==='bone':kind==='muscle'?(muscleVisible||(!item&&o.userData.anatomyKind==='base')):kind==='nerve'?o.userData.anatomyKind==='nerve'&&(item?.kind==='nerve'||!item):kind==='joint'?baseBone:kind==='ligament'?false:false;});}
+function frameVisibleAnatomy(){
+ if(!root3d)return;
+ const bounds=new THREE.Box3();
+ root3d.traverse(o=>{if(o.isMesh&&o.visible)bounds.expandByObject(o);});
+ if(bounds.isEmpty())return;
+ const center=bounds.getCenter(new THREE.Vector3());
+ const size=bounds.getSize(new THREE.Vector3());
+ const fov=THREE.MathUtils.degToRad(camera.fov);
+ const fitHeight=size.y/(2*Math.tan(fov/2));
+ const fitWidth=size.x/(2*Math.tan(fov/2)*camera.aspect);
+ const distance=Math.max(.65,fitHeight,fitWidth)*1.28;
+ const direction=camera.position.clone().sub(controls.target);
+ if(direction.lengthSq()<.001)direction.set(0,0,1);
+ direction.normalize();
+ controls.target.copy(center);
+ camera.position.copy(center).addScaledVector(direction,distance);
+ camera.near=Math.max(.01,distance/100);
+ camera.far=Math.max(100,distance*25);
+ camera.updateProjectionMatrix();
+ controls.update();
+}
+function applyViewMode(){
+ if(!root3d)return;
+ root3d.traverse(o=>{
+  if(!o.isMesh)return;
+  const item=structureForObject(o);
+  const inRegion=region==='all'||(item&&regionName(item.region)===region);
+  const isMuscle=item?.kind==='muscle';
+  const isSelectedLayer=muscleLayer==='all'||Number(item?.layer)===Number(muscleLayer);
+  if(kind==='muscle'){
+   // Keep the full muscle anatomy as a spatial reference. The chosen layer
+   // remains solid; surrounding layers become translucent instead of vanishing.
+   o.visible=isMuscle&&inRegion;
+   const base=originalMaterials.get(o.uuid);
+   if(base)o.material=base;
+   if(o.visible&&muscleLayer!=='all'&&!isSelectedLayer&&base){
+    const ghost=m=>{const c=m.clone();c.transparent=true;c.opacity=.16;c.depthWrite=false;c.side=THREE.DoubleSide;return c;};
+    o.material=Array.isArray(base)?base.map(ghost):ghost(base);
+    o.renderOrder=1;
+   }else{
+    o.renderOrder=0;
+   }
+  }else if(kind==='bone'){
+   o.visible=item?.kind==='bone';
+   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
+   o.renderOrder=0;
+  }else{
+   o.visible=false;
+   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
+   o.renderOrder=0;
+  }
+ });
+}
 function toggleJointAtlas(){const atlas=document.querySelector('#joint-atlas');const active=kind==='joint';if(atlas){atlas.classList.toggle('visible',active);atlas.setAttribute('aria-hidden',String(!active));}viewer.classList.toggle('joint-static',active);jointZoomHint.style.display=active?'block':'none';posterPointers.clear();if(active)resetJointPosterZoom();else resetJointPosterZoom();document.querySelector('.anatomy-mode').classList.toggle('joint-mode',active);document.querySelector('#picked-name').hidden=active;document.querySelector('#picked-detail').hidden=true;controls.enabled=!active;if(active&&root3d){const box=new THREE.Box3().setFromObject(root3d);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());const fov=THREE.MathUtils.degToRad(camera.fov);const distance=Math.max(size.y/(2*Math.tan(fov/2)),size.x/(2*Math.tan(fov/2)))*1.20;controls.target.copy(center);camera.position.set(center.x,center.y,center.z+distance);camera.near=Math.max(.01,distance/100);camera.far=Math.max(100,distance*20);camera.updateProjectionMatrix();camera.lookAt(center);controls.update();}}
 
-function syncMuscleLayerUI(){const box=document.querySelector('#muscle-layers');if(!box)return;box.classList.toggle('visible',kind==='muscle');box.querySelectorAll('[data-muscle-layer]').forEach(b=>b.classList.toggle('active',b.dataset.muscleLayer===String(muscleLayer)));}
-document.querySelectorAll('[data-muscle-layer]').forEach(b=>b.onclick=()=>{muscleLayer=b.dataset.muscleLayer;syncMuscleLayerUI();clearHighlight();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;applyViewMode();list();});
+function syncMuscleLayerUI(){const box=document.querySelector('#muscle-layers');if(!box)return;box.classList.toggle('visible',kind==='muscle');const title=box.querySelector('.muscle-layers-title');if(title)title.textContent='LAPISAN OTOT · '+(region==='all'?'SEMUA WILAYAH':region.toUpperCase());box.querySelectorAll('[data-muscle-layer]').forEach(b=>b.classList.toggle('active',b.dataset.muscleLayer===String(muscleLayer)));}
+document.querySelectorAll('[data-muscle-layer]').forEach(b=>b.onclick=()=>{muscleLayer=b.dataset.muscleLayer;syncMuscleLayerUI();clearHighlight();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;applyViewMode();frameVisibleAnatomy();list();});
 syncMuscleLayerUI();
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kind=b.dataset.view;syncMuscleLayerUI();if(kind==='ligament'){region='all';document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));}document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));clearHighlight();applyViewMode();toggleJointAtlas();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-en').textContent=kind==='bone'?'Pilih tulang dari daftar':kind==='nerve'?'Pilih saraf dari daftar':kind==='joint'?'Pilih sendi dari daftar':kind==='ligament'?'Pilih ligamen dari daftar':'Ketuk otot pada model';document.querySelector('#picked-la').textContent='Nama anatomi akan tampil di sini';document.querySelector('#focus-note').textContent=kind==='bone'?'Mode tulang aktif. Ketuk tulang pada model atau pilih dari daftar.':kind==='nerve'?'Mode saraf aktif. Pilih nama saraf pada daftar untuk melihat fungsi dan wilayahnya. Model saraf 3D aktif. Pilih nama saraf atau ketuk jalur saraf pada model.':kind==='joint'?'Atlas sendi interaktif aktif. Pilih penanda pada rangka atau nama sendi di daftar untuk melihat nama Latin, jenis, lokasi, dan gerak.':kind==='ligament'?'Mode ligamen aktif. Pilih nama ligamen untuk melihat lokasi dan fungsi penstabilnya.':'Mode otot aktif. Ketuk otot pada model untuk melihat nama dan keterangannya.';list();});
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;syncMuscleLayerUI();if(kind==='ligament'){region='all';document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));}document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===kind));clearHighlight();applyViewMode();toggleJointAtlas();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-en').textContent=kind==='ligament'?'Pilih nama ligamen dari daftar':kind==='nerve'?'Pilih nama saraf dari daftar':kind==='joint'?'Pilih nama sendi dari daftar':kind==='bone'?'Pilih nama tulang dari daftar':'Ketuk otot pada model';document.querySelector('#focus-note').textContent=kind==='ligament'?'Mode ligamen: layar model dikosongkan. Pilih nama ligamen pada daftar untuk melihat keterangan dan wilayahnya.':kind==='joint'?'Atlas sendi statis aktif dengan penunjuk lokasi.':'Pilih bagian anatomi pada daftar atau model 3D.';list()});
-document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{region=b.dataset.region;list()});document.querySelector('#search').oninput=list;
+document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{region=b.dataset.region;document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x===b));clearHighlight();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;syncMuscleLayerUI();applyViewMode();frameVisibleAnatomy();list()});document.querySelector('#search').oninput=list;
 document.querySelector('#enter').onclick=()=>document.querySelector('#splash').classList.add('hide');
 document.querySelector('#picked-name').onclick=()=>{const box=document.querySelector('#picked-detail');box.hidden=!box.hidden;document.querySelector('#picked-name').setAttribute('aria-expanded',String(!box.hidden));};document.querySelector('#close-picked').onclick=()=>{document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-name').setAttribute('aria-expanded','false');};
 document.querySelectorAll('[data-muscle-display]').forEach(b=>b.onclick=()=>{if(b.dataset.muscleDisplay==='reset'){selectionDisplayMode='highlight';clearHighlight();if(selected)focusStructure(selected);document.querySelectorAll('[data-muscle-display]').forEach(x=>x.classList.toggle('active',x.dataset.muscleDisplay==='highlight'));return;}applyMuscleDisplay(b.dataset.muscleDisplay);});
