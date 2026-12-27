@@ -434,8 +434,11 @@ function applyViewMode(){
    const size=localArea.getSize(new THREE.Vector3());
    // Perluas area diseksi agar otot yang terletak di bawah/berdekatan
    // tetap masuk, misalnya pectoralis minor di bawah pectoralis major.
+   // Diseksi lokal mengikuti ukuran otot yang dipilih, bukan seluruh badan.
+   // Margin cukup untuk menampilkan otot tepat di bawahnya tanpa membuka
+   // struktur dari dada/punggung atau anggota gerak yang berjauhan.
    localArea.expandByVector(new THREE.Vector3(
-    Math.max(size.x*1.65,.28),Math.max(size.y*1.65,.28),Math.max(size.z*1.65,.28)
+    Math.max(size.x*.52,.12),Math.max(size.y*.52,.12),Math.max(size.z*.52,.12)
    ));
   }
  }
@@ -448,7 +451,13 @@ function applyViewMode(){
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
-   const layerNumber=o.userData.ecorcheLayer==='superficial muscles'?1:o.userData.ecorcheLayer==='deep muscles'?3:Number(item?.layer);
+   // Gunakan lapisan katalog bila mesh berhasil dipetakan. Metadata aset
+   // Écorché hanya menjadi fallback karena aset itu sendiri mengelompokkan
+   // otot menjadi superficial/deep, sedangkan katalog SATRIA memiliki 4 level.
+   const mappedLayer=Number(item?.layer);
+   const layerNumber=Number.isFinite(mappedLayer)&&mappedLayer>0?mappedLayer:
+    o.userData.ecorcheLayer==='superficial muscles'?1:
+    o.userData.ecorcheLayer==='deep muscles'?3:NaN;
    const atOrBelow=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber>=Number(muscleLayer));
    const inSelectedArea=!localArea||localArea.intersectsBox(new THREE.Box3().setFromObject(o));
    o.visible=!!(isMuscle&&inRegion&&atOrBelow&&inSelectedArea);
@@ -465,7 +474,7 @@ function applyViewMode(){
 function toggleJointAtlas(){const atlas=document.querySelector('#joint-atlas');const active=kind==='joint';if(atlas){atlas.classList.toggle('visible',active);atlas.setAttribute('aria-hidden',String(!active));}viewer.classList.toggle('joint-static',active);jointZoomHint.style.display=active?'block':'none';posterPointers.clear();if(active)resetJointPosterZoom();else resetJointPosterZoom();document.querySelector('.anatomy-mode').classList.toggle('joint-mode',active);document.querySelector('#picked-name').hidden=active;document.querySelector('#picked-detail').hidden=true;controls.enabled=!active;if(active&&root3d){const box=new THREE.Box3().setFromObject(root3d);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());const fov=THREE.MathUtils.degToRad(camera.fov);const distance=Math.max(size.y/(2*Math.tan(fov/2)),size.x/(2*Math.tan(fov/2)))*1.20;controls.target.copy(center);camera.position.set(center.x,center.y,center.z+distance);camera.near=Math.max(.01,distance/100);camera.far=Math.max(100,distance*20);camera.updateProjectionMatrix();camera.lookAt(center);controls.update();}}
 
 function syncMuscleLayerUI(){const box=document.querySelector('#muscle-layers');if(!box)return;box.classList.toggle('visible',kind==='muscle');const title=box.querySelector('.muscle-layers-title');if(title)title.textContent='LAPISAN OTOT · '+(region==='all'?'SEMUA WILAYAH':region.toUpperCase());box.querySelectorAll('[data-muscle-layer]').forEach(b=>b.classList.toggle('active',b.dataset.muscleLayer===String(muscleLayer)));}
-document.querySelectorAll('[data-muscle-layer]').forEach(b=>b.onclick=()=>{muscleLayer=b.dataset.muscleLayer;syncMuscleLayerUI();selectionDisplayMode='highlight';clearHighlight();applyViewMode();if(!selected)frameVisibleAnatomy();list();});
+document.querySelectorAll('[data-muscle-layer]').forEach(b=>b.onclick=()=>{muscleLayer=b.dataset.muscleLayer;syncMuscleLayerUI();selectionDisplayMode='highlight';clearHighlight();applyViewMode();frameVisibleAnatomy();list();});
 syncMuscleLayerUI();
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kind=b.dataset.view;syncMuscleLayerUI();if(kind==='ligament'){region='all';document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));}document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));clearHighlight();applyViewMode();toggleJointAtlas();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-en').textContent=kind==='bone'?'Pilih tulang dari daftar':kind==='nerve'?'Pilih saraf dari daftar':kind==='joint'?'Pilih sendi dari daftar':kind==='ligament'?'Pilih ligamen dari daftar':'Ketuk otot pada model';document.querySelector('#picked-la').textContent='Nama anatomi akan tampil di sini';document.querySelector('#focus-note').textContent=kind==='bone'?'Mode tulang aktif. Ketuk tulang pada model atau pilih dari daftar.':kind==='nerve'?'Mode saraf aktif. Pilih nama saraf pada daftar untuk melihat fungsi dan wilayahnya. Model saraf 3D aktif. Pilih nama saraf atau ketuk jalur saraf pada model.':kind==='joint'?'Atlas sendi interaktif aktif. Pilih penanda pada rangka atau nama sendi di daftar untuk melihat nama Latin, jenis, lokasi, dan gerak.':kind==='ligament'?'Mode ligamen aktif. Pilih nama ligamen untuk melihat lokasi dan fungsi penstabilnya.':'Mode otot aktif. Ketuk otot pada model untuk melihat nama dan keterangannya.';list();});
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;syncMuscleLayerUI();if(kind==='ligament'){region='all';document.querySelectorAll('[data-region]').forEach(x=>x.classList.toggle('active',x.dataset.region==='all'));}document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===kind));clearHighlight();applyViewMode();toggleJointAtlas();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-en').textContent=kind==='ligament'?'Pilih nama ligamen dari daftar':kind==='nerve'?'Pilih nama saraf dari daftar':kind==='joint'?'Pilih nama sendi dari daftar':kind==='bone'?'Pilih nama tulang dari daftar':'Ketuk otot pada model';document.querySelector('#focus-note').textContent=kind==='ligament'?'Mode ligamen: layar model dikosongkan. Pilih nama ligamen pada daftar untuk melihat keterangan dan wilayahnya.':kind==='joint'?'Atlas sendi statis aktif dengan penunjuk lokasi.':'Pilih bagian anatomi pada daftar atau model 3D.';list()});
