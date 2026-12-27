@@ -418,27 +418,19 @@ function applyViewMode(){
   const item=structureForObject(o);
   const inRegion=region==='all'||(item&&regionName(item.region)===region);
   const isMuscle=item?.kind==='muscle';
-  const isSelectedLayer=muscleLayer==='all'||Number(item?.layer)===Number(muscleLayer);
+  const base=originalMaterials.get(o.uuid);
+  if(base)o.material=base;
   if(kind==='muscle'){
-   // Keep the full muscle anatomy as a spatial reference. The chosen layer
-   // remains solid; surrounding layers become translucent instead of vanishing.
-   o.visible=isMuscle&&inRegion;
-   const base=originalMaterials.get(o.uuid);
-   if(base)o.material=base;
-   if(o.visible&&muscleLayer!=='all'&&!isSelectedLayer&&base){
-    const ghost=m=>{const c=m.clone();c.transparent=true;c.opacity=.16;c.depthWrite=false;c.side=THREE.DoubleSide;return c;};
-    o.material=Array.isArray(base)?base.map(ghost):ghost(base);
-    o.renderOrder=1;
-   }else{
-    o.renderOrder=0;
-   }
+   // Dissection mode: remove superficial layers from view and reveal the
+   // selected layer together with all deeper layers. Avoid ghosted overlays.
+   const atOrBelow=muscleLayer==='all'||Number(item?.layer)>=Number(muscleLayer);
+   o.visible=!!(isMuscle&&inRegion&&atOrBelow);
+   o.renderOrder=0;
   }else if(kind==='bone'){
    o.visible=item?.kind==='bone';
-   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
    o.renderOrder=0;
   }else{
    o.visible=false;
-   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
    o.renderOrder=0;
   }
  });
