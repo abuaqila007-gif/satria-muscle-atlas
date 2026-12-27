@@ -33,8 +33,8 @@ Object.assign(idNames,{
 function regionName(v=''){let s=v.toLowerCase();if(s.includes('cranial')||s.includes('head')||s.includes('leher'))return 'Kepala';if(s.includes('trunk')||s.includes('thorac')||s.includes('abdomin')||s.includes('back')||s.includes('tulang belakang'))return 'Badan';if(s.includes('upper')||s.includes('arm')||s.includes('shoulder')||s.includes('bahu'))return 'Lengan';if(s.includes('lower')||s.includes('leg')||s.includes('pelv')||s.includes('lutut')||s.includes('pergelangan')||s.includes('kaki'))return 'Tungkai';return v||'Belum dikategorikan';}
 
 const viewer=document.querySelector('#viewer'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,8);scene.background=new THREE.Color('#11151c');
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});viewer.prepend(renderer.domElement);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-scene.add(new THREE.HemisphereLight(0xfff8ef,0x8b7770,2.35));const keyLight=new THREE.DirectionalLight(0xfff0df,3.1);keyLight.position.set(4,7,6);keyLight.castShadow=true;scene.add(keyLight);const fillLight=new THREE.DirectionalLight(0xffffff,1.85);fillLight.position.set(-5,2,4);scene.add(fillLight);const rimLight=new THREE.DirectionalLight(0xffc5a8,2.15);rimLight.position.set(1,4,-5);scene.add(rimLight);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.72;controls.zoomSpeed=.9;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});viewer.prepend(renderer.domElement);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;renderer.shadowMap.enabled=false;
+scene.add(new THREE.HemisphereLight(0xfff8ef,0x8b7770,2.35));const keyLight=new THREE.DirectionalLight(0xfff0df,3.1);keyLight.position.set(4,7,6);keyLight.castShadow=false;scene.add(keyLight);const fillLight=new THREE.DirectionalLight(0xffffff,1.85);fillLight.position.set(-5,2,4);scene.add(fillLight);const rimLight=new THREE.DirectionalLight(0xffc5a8,2.15);rimLight.position.set(1,4,-5);scene.add(rimLight);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.075;controls.rotateSpeed=.72;controls.zoomSpeed=.9;
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();raycaster.params.Line.threshold=.075;raycaster.params.Points.threshold=.075;let tapStart=null;
 function meshKey(v=''){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
 function itemForMesh(obj){const raw=String(obj?.name||'');let item=data.find(x=>x.mesh===raw);if(item)return item;const key=meshKey(raw);item=data.find(x=>meshKey(x.mesh)===key);if(item)return item;let parent=obj?.parent;while(parent){const pk=meshKey(parent.name);item=data.find(x=>meshKey(x.mesh)===pk);if(item)return item;parent=parent.parent;}return null}
@@ -220,7 +220,10 @@ try{data=await fetch(root+'structures.json').then(r=>r.json());data.push(...[
 {kind:'ligament',id:'supraspinous_ligament',en:'Supraspinous ligament',la:'Ligamentum supraspinale',region:'Tulang belakang',description:'Menghubungkan ujung tonjolan duri ruas tulang belakang dan membantu membatasi fleksi berlebihan.'},
 {kind:'ligament',id:'interspinous_ligament',en:'Interspinous ligament',la:'Ligamentum interspinale',region:'Tulang belakang',description:'Menghubungkan tonjolan duri antar-ruas dan membantu membatasi gerakan membungkuk berlebihan.'}
 ]);list()}catch(e){document.querySelector('#count').textContent='Data belum dapat dimuat'}
+const structureCache=new WeakMap();
 function structureForObject(o){
+ if(!o)return null;
+ if(structureCache.has(o))return structureCache.get(o);
  let node=o;
  while(node&&node!==root3d.parent){
   const raw=[node.name,node.userData?.name,node.userData?.originalName].filter(Boolean);
@@ -228,13 +231,14 @@ function structureForObject(o){
   // GLB nerve/ligament nodes are named in English or Latin; match all catalogue labels,
   // not only the optional "mesh" field used by the original muscle atlas.
   const candidates=data.filter(x=>[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>keys.includes(meshKey(v))));
-  if(candidates.length)return candidates.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];
+  if(candidates.length){const found=candidates.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
   const partial=data.filter(x=>[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>{
    const k=meshKey(v);return k.length>=8&&keys.some(n=>n.length>=8&&(n.includes(k)||k.includes(n)));
   }));
-  if(partial.length)return partial.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];
+  if(partial.length){const found=partial.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
   node=node.parent;
  }
+ structureCache.set(o,null);
  return null;
 }
 function anatomicalMaterial(source,item,o){
