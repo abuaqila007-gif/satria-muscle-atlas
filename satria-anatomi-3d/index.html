@@ -443,11 +443,12 @@ function applyViewMode(){
   if(!o.isMesh)return;
   const item=structureForObject(o);
   const inRegion=region==='all'||(item&&regionName(item.region)===region);
-  const isMuscle=item?.kind==='muscle';
+  const isEcorcheMuscle=o.userData.ecorcheLayer==='superficial muscles'||o.userData.ecorcheLayer==='deep muscles';
+  const isMuscle=item?.kind==='muscle'||isEcorcheMuscle;
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
-   const layerNumber=Number(item?.layer);
+   const layerNumber=o.userData.ecorcheLayer==='superficial muscles'?1:o.userData.ecorcheLayer==='deep muscles'?3:Number(item?.layer);
    const atOrBelow=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber>=Number(muscleLayer));
    const inSelectedArea=!localArea||localArea.intersectsBox(new THREE.Box3().setFromObject(o));
    o.visible=!!(isMuscle&&inRegion&&atOrBelow&&inSelectedArea);
@@ -566,6 +567,12 @@ function structureForObject(o){
    const k=meshKey(v);return k.length>=8&&keys.some(n=>n.length>=8&&(n.includes(k)||k.includes(n)));
   }));
   if(partial.length){const found=partial.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
+  const ecLayer=node.userData?.layer;
+  if(ecLayer&&node.userData?.name){
+   const rawName=String(node.userData.name).replace(/^(Left|Right)\\s+/i,'');
+   const fallback={id:meshKey(rawName),mesh:meshKey(rawName),kind:ecLayer==='skeleton'?'bone':'muscle',side:node.userData.side==='left'?'l':node.userData.side==='right'?'r':'',en:rawName,la:'',layer:ecLayer==='superficial muscles'?1:ecLayer==='deep muscles'?3:0,region:'Full body'};
+   structureCache.set(o,fallback);return fallback;
+  }
   node=node.parent;
  }
  structureCache.set(o,null);
@@ -586,13 +593,21 @@ const loadGLB=url=>new Promise((resolve,reject)=>loader.load(url,g=>resolve(g.sc
  try{
   // Muat rangka/otot utama lebih dahulu. Kegagalan aset saraf atau ligamen
   // eksternal tidak boleh membuat seluruh kanvas anatomi menjadi kosong.
-  const baseScene=await loadGLB(root+'atlas.glb');
+  let baseScene,usingEcorche=false;
+  try{
+   baseScene=await loadGLB('https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb');
+   usingEcorche=true;
+   console.info('SATRIA: Écorché high-detail anatomy model loaded');
+  }catch(assetError){
+   console.warn('SATRIA: model Écorché tidak tersedia, memakai model cadangan.',assetError);
+   baseScene=await loadGLB(root+'atlas.glb');
+  }
   root3d=new THREE.Group();root3d.name='SATRIA_ANATOMY_COMPLETE';
   const baseBox=new THREE.Box3().setFromObject(baseScene),baseSize=baseBox.getSize(new THREE.Vector3()),baseCenter=baseBox.getCenter(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z),sharedScale=5.0/baseMax;
   if(!Number.isFinite(sharedScale)||sharedScale<=0)throw new Error('Ukuran model anatomi dasar tidak valid');
   const addAligned=(group,kind)=>{
    group.position.sub(baseCenter);group.scale.setScalar(sharedScale);group.userData.anatomyKind=kind;root3d.add(group);
-   group.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);o.userData.anatomyKind=kind;meshByName.set(o.uuid,o);const material=anatomicalMaterial(o.material,item||{kind},o);originalMaterials.set(o.uuid,material);o.material=material;o.castShadow=true;o.receiveShadow=true;});
+   group.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);o.userData.anatomyKind=kind;if(usingEcorche&&o.userData.layer){o.userData.ecorcheLayer=o.userData.layer;o.userData.anatomyKind=o.userData.layer==='skeleton'?'bone':'muscle';}meshByName.set(o.uuid,o);let material;if(usingEcorche){const refine=m=>{const c=m.clone();if('roughness' in c)c.roughness=.84;if('metalness' in c)c.metalness=0;c.side=THREE.DoubleSide;c.needsUpdate=true;return c;};material=Array.isArray(o.material)?o.material.map(refine):refine(o.material);}else material=anatomicalMaterial(o.material,item||{kind},o);originalMaterials.set(o.uuid,material);o.material=material;o.castShadow=true;o.receiveShadow=true;});
   };
   addAligned(baseScene,'base');
   scene.add(root3d);
