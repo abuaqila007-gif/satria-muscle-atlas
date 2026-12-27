@@ -437,8 +437,10 @@ function applyViewMode(){
    // Diseksi lokal mengikuti ukuran otot yang dipilih, bukan seluruh badan.
    // Margin cukup untuk menampilkan otot tepat di bawahnya tanpa membuka
    // struktur dari dada/punggung atau anggota gerak yang berjauhan.
+   // Beri ruang lebih besar untuk otot yang berada tepat di bawah
+   // otot terpilih (contoh: vastus intermedius di bawah rectus femoris).
    localArea.expandByVector(new THREE.Vector3(
-    Math.max(size.x*.22,.055),Math.max(size.y*.22,.055),Math.max(size.z*.22,.055)
+    Math.max(size.x*.58,.12),Math.max(size.y*.58,.12),Math.max(size.z*.58,.12)
    ));
   }
  }
@@ -458,12 +460,20 @@ function applyViewMode(){
    const layerNumber=Number.isFinite(mappedLayer)&&mappedLayer>0?mappedLayer:
     o.userData.ecorcheLayer==='superficial muscles'?1:
     o.userData.ecorcheLayer==='deep muscles'?3:NaN;
-   // Tiap tombol menampilkan lapisan yang dipilih saja, bukan menumpuk
-   // seluruh lapisan di bawahnya dari seluruh tubuh.
-   const atOrBelow=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber===Number(muscleLayer));
+   // Diseksi bertahap: lapisan luar tetap tampak samar sebagai konteks,
+   // sedangkan lapisan yang dipilih tampil utuh. Lapisan lebih dalam
+   // tidak dimunculkan sebelum dipilih.
+   const chosenLayer=Number(muscleLayer);
+   const layerAllowed=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber<=chosenLayer);
    const inSelectedArea=!localArea||localArea.intersectsBox(new THREE.Box3().setFromObject(o));
-   o.visible=!!(isMuscle&&inRegion&&atOrBelow&&inSelectedArea);
+   o.visible=!!(isMuscle&&inRegion&&layerAllowed&&inSelectedArea);
    o.renderOrder=0;
+   if(o.visible&&muscleLayer!=='all'&&Number.isFinite(layerNumber)&&layerNumber<chosenLayer){
+    const fadeMaterial=m=>{
+     const ghost=m.clone();ghost.transparent=true;ghost.opacity=.20;ghost.depthWrite=false;return ghost;
+    };
+    o.material=Array.isArray(base)?base.map(fadeMaterial):fadeMaterial(base);
+   }
   }else if(kind==='bone'){
    o.visible=item?.kind==='bone';
    o.renderOrder=0;
