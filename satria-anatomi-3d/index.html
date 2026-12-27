@@ -36,7 +36,7 @@ function focusStructure(x){
   const note=document.querySelector('#focus-note');
   if(!root3d){if(note)note.textContent='Model 3D masih dimuat. Sorotan akan diterapkan setelah model siap.';return;}
   clearHighlight();
-  const related=data.filter(z=>z.kind===x.kind&&z.id===x.id);
+  const related=data.filter(z=>z.kind===x.kind&&z.id===x.id&&(!x.side||z.side===x.side));
   const names=new Set(related.map(z=>normMeshName(z.mesh)).filter(Boolean));
   const idToken=normMeshName(x.id||'');
   const matched=[];
