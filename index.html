@@ -673,6 +673,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.module.js';
 (async()=>{
  const root=document.getElementById('a3d-stage');if(!root)return;
  const status=document.getElementById('a3d-status'),list=document.getElementById('a3d-list'),search=document.getElementById('a3d-search');
@@ -692,10 +693,10 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/exampl
   upper:r=>/Muscular system of upper limb|Bones of upper limb/i.test(r),
   lower:r=>/Muscular system of lower limb|Bones of lower limb/i.test(r)
  };
- const loader=new GLTFLoader();
+ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
  try{
   const [data,gltf]=await Promise.all([fetch('./structures.json').then(r=>{if(!r.ok)throw Error('structures.json gagal dimuat');return r.json()}),new Promise((resolve,reject)=>loader.load('./atlas.glb',resolve,undefined,reject))]);
-  structures=data.filter(x=>x.kind==='muscle'||x.kind==='bone');
+  structures=data.filter(x=>(x.kind==='muscle'||x.kind==='bone')&&!/Teeth|cartilages/i.test(x.region));
   const model=gltf.scene;scene.add(model);
   model.traverse(o=>{
    if(!o.isMesh)return;
