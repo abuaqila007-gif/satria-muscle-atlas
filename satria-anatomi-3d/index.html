@@ -604,13 +604,37 @@ document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{region=b.da
 document.querySelector('#enter').onclick=()=>document.querySelector('#splash').classList.add('hide');
 
  let anatomyUtterance=null;
- function anatomySpeechText(){
-  const kind=selected?.kind||'muscle';
-  const labels={muscle:'otot',bone:'tulang',nerve:'saraf',ligament:'ligamen',joint:'sendi'};
-  const subject=labels[kind]||'bagian anatomi';
-  const fields=[['Nama '+subject,document.querySelector('#picked-id').textContent],['Nama Latin',document.querySelector('#picked-latin-detail').textContent],['Wilayah',document.querySelector('#picked-region').textContent],['Keterangan',document.querySelector('#picked-description').textContent]];
-  if(kind==='muscle')fields.push(['Titik perlekatan asal',document.querySelector('#picked-origin').textContent],['Titik perlekatan akhir',document.querySelector('#picked-insertion').textContent],['Lokasi titik pemicu',document.querySelector('#picked-trigger').textContent],['Pola nyeri alih',document.querySelector('#picked-referred').textContent]);
-  return 'Penjelasan anatomi. '+fields.filter(([,v])=>v&& !/belum tersedia|tidak berlaku/i.test(v)).map(([k,v])=>k+'. '+v).join('. ')+'. Materi ini untuk pembelajaran, bukan alat diagnosis.';
+ function anatomySpeechText(item=selected){
+  const x=item||selected||{},kind=x.kind||'muscle';
+  const common=document.querySelector('#picked-id').textContent.trim();
+  const latin=document.querySelector('#picked-latin-detail').textContent.trim();
+  const regionText=document.querySelector('#picked-region').textContent.trim();
+  const description=document.querySelector('#picked-description').textContent.trim();
+  const clean=v=>String(v||'').replace(/^(left|right)\\s+/i,'').replace(/\\s+\\([LR]\\)$/i,'').trim();
+  const boneKey=meshKey([x.id,x.en,x.la].filter(Boolean).join(' '));
+  const boneTerms=[
+   [/scapula|shoulderblade/,'Scapula'],[/clavicle/,'Clavicula (clavicle)'],[/humerus/,'Humerus'],[/femur/,'Femur'],[/patella/,'Patella'],[/tibia/,'Tibia'],[/fibula/,'Fibula'],[/radius/,'Radius'],[/ulna/,'Ulna'],[/sternum/,'Sternum'],[/rib|costal/,'Costa (tulang rusuk)'],[/mandible/,'Mandibula'],[/maxilla/,'Maksila'],[/pelvis|ilium|ischium|pubis/,'Pelvis'],[/sacrum/,'Sakrum'],[/coccyx/,'Koksiks'],[/vertebra/,'Vertebra'],[/carpal/,'Ossa carpi'],[/metacarpal/,'Ossa metacarpi'],[/phalange/,'Phalanges'],[/tarsal/,'Ossa tarsi'],[/metatarsal/,'Ossa metatarsi'],[/frontal/,'Os frontale'],[/parietal/,'Os parietale'],[/temporal/,'Os temporale'],[/occipital/,'Os occipitale'],[/sphenoid/,'Os sphenoidale'],[/ethmoid/,'Os ethmoidale']
+  ];
+  let native='';
+  if(kind==='bone'){
+   const match=boneTerms.find(([re])=>re.test(boneKey));
+   native=match?match[1]:clean(x.la||x.en||'');
+  }else native=clean(x.la||x.en||'');
+  const parts=[];
+  if(common)parts.push(common);
+  if(native&&meshKey(native)!==meshKey(common))parts.push('istilah anatominya '+native);
+  if(regionText)parts.push('berada di wilayah '+regionText);
+  if(description&&!/belum tersedia/i.test(description))parts.push(description);
+  if(kind==='muscle'){
+   const extra=[
+    ['Titik perlekatan asal',document.querySelector('#picked-origin').textContent],
+    ['Titik perlekatan akhir',document.querySelector('#picked-insertion').textContent],
+    ['Lokasi titik pemicu',document.querySelector('#picked-trigger').textContent],
+    ['Pola nyeri alih',document.querySelector('#picked-referred').textContent]
+   ];
+   extra.forEach(([label,value])=>{if(value&&!/belum tersedia|tidak berlaku/i.test(value))parts.push(label+'. '+value);});
+  }
+  return parts.join('. ')+'.';
  }
  function stopAnatomySpeech(){if('speechSynthesis'in window)window.speechSynthesis.cancel();anatomyUtterance=null;document.querySelector('#voice-pause').textContent='Jeda';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;document.querySelector('#voice-status').textContent='Audio dihentikan.';}
  function playAnatomySpeech(item=selected){
@@ -618,7 +642,7 @@ document.querySelector('#enter').onclick=()=>document.querySelector('#splash').c
   const kind=item?.kind||'muscle';
   const label=kind==='bone'?'tulang':kind==='nerve'?'saraf':kind==='ligament'?'ligamen':kind==='joint'?'sendi':'otot';
   const prefix=kind==='bone'?'Nama tulang. ':kind==='nerve'?'Nama saraf. ':kind==='ligament'?'Nama ligamen. ':kind==='joint'?'Nama sendi. ':'Nama otot. ';
-  const text=prefix+anatomySpeechText().replace('Penjelasan anatomi. ','');
+  const text=anatomySpeechText(item);
   window.speechSynthesis.cancel();
   anatomyUtterance=new SpeechSynthesisUtterance(text);
   anatomyUtterance.lang='id-ID';anatomyUtterance.rate=.88;anatomyUtterance.pitch=1.02;
