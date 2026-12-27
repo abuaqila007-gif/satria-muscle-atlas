@@ -51,19 +51,25 @@ function selectAnatomyAt(clientX,clientY){
   const item=structureForObject(hit.object);
   if(item&&item.kind===kind){show(item);focusStructure(item,hit.point,hit.object);return true;}
   if(kind==='joint'&&(item?.kind==='bone'||hit.object.userData?.anatomyKind==='base')){
-    const box=new THREE.Box3().setFromObject(root3d),height=Math.max(.001,box.max.y-box.min.y),y=(hit.point.y-box.min.y)/height;
-    let targetId;
-    if(y>.91)targetId='atlanto_occipital_joint';
-    else if(y>.86)targetId='atlanto_axial_joint';
-    else if(y>.76)targetId='shoulder_joint';
-    else if(y>.70)targetId='acromioclavicular_joint';
-    else if(y>.60)targetId='elbow_joint';
-    else if(y>.53)targetId='wrist_joint';
-    else if(y>.39)targetId='hip_joint';
-    else if(y>.25)targetId='knee_joint';
-    else if(y>.13)targetId='ankle_joint';
-    else targetId='subtalar_joint';
-    const target=data.find(x=>x.kind==='joint'&&x.id===targetId);
+    // Resolve the joint from BOTH vertical level and distance from the body's
+    // centerline. A height-only lookup mislabels a forearm tap as a hip joint
+    // whenever the model is zoomed/rotated or the tap lands on a lateral limb.
+    const box=new THREE.Box3().setFromObject(root3d),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+    const y=(hit.point.y-box.min.y)/Math.max(.001,size.y);
+    const nx=Math.abs((hit.point.x-center.x)/Math.max(.001,size.x*.5));
+    let targetId=null;
+    if(y>.94)targetId='temporomandibular_joint';
+    else if(y>.88)targetId='atlanto_occipital_joint';
+    else if(y>.83)targetId='atlanto_axial_joint';
+    else if(y>.72&&nx>.18)targetId=nx>.38?'acromioclavicular_joint':'shoulder_joint';
+    else if(y>.65&&nx>.28)targetId='elbow_joint';
+    else if(y>.55&&nx>.30)targetId='wrist_joint';
+    else if(y>.38&&y<.55&&nx<.42)targetId='hip_joint';
+    else if(y>.25&&y<=.38&&nx<.34)targetId='knee_joint';
+    else if(y>.12&&y<=.25&&nx<.34)targetId='ankle_joint';
+    else if(y<=.12&&nx<.34)targetId='subtalar_joint';
+    // Do not guess a joint for a tap that is clearly on another structure.
+    const target=targetId&&data.find(x=>x.kind==='joint'&&x.id===targetId);
     if(target){show(target);focusStructure(target,hit.point,hit.object);return true;}
   }
   if(kind==='joint'&&item?.kind==='ligament'){
