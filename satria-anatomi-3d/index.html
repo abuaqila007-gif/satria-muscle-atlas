@@ -49,12 +49,28 @@ function selectAnatomyAt(clientX,clientY){
  const hits=raycaster.intersectObject(root3d,true);
  for(const hit of hits){
   const item=structureForObject(hit.object);
-  if(item&&item.kind===kind){show(item);focusStructure(item);return true;}
+  if(item&&item.kind===kind){show(item);focusStructure(item,hit.point,hit.object);return true;}
   if(kind==='joint'&&(item?.kind==='bone'||hit.object.userData?.anatomyKind==='base')){
     const box=new THREE.Box3().setFromObject(root3d),height=Math.max(.001,box.max.y-box.min.y),y=(hit.point.y-box.min.y)/height;
-    let targetId=y>.88?'atlanto_occipital_joint':y>.78?(Math.abs(hit.point.x)>.0?'shoulder_joint':'sternoclavicular_joint'):y>.62?'elbow_joint':y>.52?'wrist_joint':y>.39?'hip_joint':y>.23?'knee_joint':'ankle_joint';
+    let targetId;
+    if(y>.91)targetId='atlanto_occipital_joint';
+    else if(y>.86)targetId='atlanto_axial_joint';
+    else if(y>.76)targetId='shoulder_joint';
+    else if(y>.70)targetId='acromioclavicular_joint';
+    else if(y>.60)targetId='elbow_joint';
+    else if(y>.53)targetId='wrist_joint';
+    else if(y>.39)targetId='hip_joint';
+    else if(y>.25)targetId='knee_joint';
+    else if(y>.13)targetId='ankle_joint';
+    else targetId='subtalar_joint';
     const target=data.find(x=>x.kind==='joint'&&x.id===targetId);
-    if(target){show(target);focusStructure(target);return true;}
+    if(target){show(target);focusStructure(target,hit.point,hit.object);return true;}
+  }
+  if(kind==='joint'&&item?.kind==='ligament'){
+    const n=(item.id+' '+(item.en||'')).toLowerCase();
+    const jointId=/cruciate|collateral|patellar|genus/.test(n)?'knee_joint':/iliofemoral|pubofemoral|ischiofemoral|cox/.test(n)?'hip_joint':/talofibular|calcaneofibular|deltoid/.test(n)?'ankle_joint':/glenohumeral|coracohumeral/.test(n)?'shoulder_joint':null;
+    const target=data.find(x=>x.kind==='joint'&&x.id===jointId);
+    if(target){show(target);focusStructure(target,hit.point,hit.object);return true;}
   }
  }
  return false;
@@ -116,7 +132,7 @@ function functionDescription(x){
 function show(x){selected=x;const english=x.en||idName(x);const latin=x.la||'Nama Latin belum tersedia';const desc=functionDescription(x);document.querySelector('#type').textContent=x.kind==='muscle'?'OTOT':x.kind==='bone'?'TULANG':x.kind==='nerve'?'SARAF':x.kind==='ligament'?'LIGAMEN':'SENDI';document.querySelector('#name').textContent=idName(x);document.querySelector('#latin').textContent=latin;document.querySelector('#region').textContent=regionName(x.region);document.querySelector('#desc').textContent=desc;document.querySelector('#picked-en').textContent=english;document.querySelector('#picked-la').textContent=latin;document.querySelector('#picked-id').textContent=idName(x);document.querySelector('#picked-latin-detail').textContent=latin;document.querySelector('#picked-region').textContent=regionName(x.region)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'');document.querySelector('#picked-description').textContent=desc;document.querySelector('#picked-name').hidden=false;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-name').setAttribute('aria-expanded','false');}
 function clearHighlight(){if(!root3d)return;root3d.traverse(o=>{if(o.isMesh&&originalMaterials.has(o.uuid))o.material=originalMaterials.get(o.uuid);});}
 function normMeshName(v=''){return String(v).toLowerCase().replace(/[._-][lr]$/,'').replace(/[^a-z0-9]+/g,'').trim();}
-function focusStructure(x){
+function focusStructure(x,hitPoint=null,hitObject=null){
   const note=document.querySelector('#focus-note');
   if(!root3d){if(note)note.textContent='Model 3D masih dimuat. Sorotan akan diterapkan setelah model siap.';return;}
   clearHighlight();
@@ -145,6 +161,13 @@ function focusStructure(x){
       const token=jointTokens[x.id];
       const name=String(o.name||'')+' '+String(resolved?.id||'')+' '+String(resolved?.en||'');
       isMatch=!!token&&token.test(name);
+    }
+    // In joint mode, also tint the exact bone mesh the user touched.
+    // This keeps selection visible even when the source model has no dedicated joint mesh.
+    if(!isMatch&&x.kind==='joint'&&hitObject&&o===hitObject)isMatch=true;
+    if(!isMatch&&x.kind==='joint'&&hitPoint&&o.userData.anatomyKind==='base'){
+      const b=new THREE.Box3().setFromObject(o);
+      if(b.distanceToPoint(hitPoint)<0.075)isMatch=true;
     }
     if(!isMatch)return;
     matched.push(o);
