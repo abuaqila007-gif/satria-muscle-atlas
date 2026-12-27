@@ -3,7 +3,6 @@
   "name": "satria-anatomi-3d",
   "compatibility_date": "2026-12-27",
   "assets": {
-    "directory": "./satria-anatomi-3d",
-    "binding": "ASSETS"
+    "directory": "./satria-anatomi-3d"
   }
 }
