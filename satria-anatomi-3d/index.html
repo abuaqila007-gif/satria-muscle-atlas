@@ -453,7 +453,19 @@ function anatomyMeshLabel(o){
  return parts.join(' ').toLowerCase();
 }
 const deepMusclesUnder={
- trapezius:[/rhomboid major/i,/rhomboid minor/i,/levator scapulae/i,/splenius capitis/i,/splenius cervicis/i,/splenius colli/i,/semispinalis capitis/i,/semispinalis cervicis/i],
+ // Names below are matched against the actual Écorché GLB node name only.
+ // Do not match catalogue aliases or parent-group labels: they caused unrelated
+ // lower-back meshes to be painted yellow.
+ trapezius:[
+  /rhomboid major/i,/rhomboid minor/i,/levator scapulae/i,
+  /splenius capitis/i,/splenius cervicis/i,/splenius colli/i,
+  /semispinalis capitis/i,/semispinalis cervicis/i,/semispinalis colli/i,/semispinalis thoracis/i,
+  /multifidus cervicis/i,/multifidus colli/i,/multifidus thoracis/i,
+  /longissimus capitis/i,/longissimus cervicis/i,/longissimus colli/i,
+  /iliocostalis cervicis/i,/iliocostalis colli/i,
+  /obliquus capitis inferior/i,/obliquus capitis superior/i,
+  /rectus capitis posterior major/i,/rectus capitis posterior minor/i
+ ],
  pectoralis_major:[/pectoralis minor/i,/subclavius/i,/serratus anterior/i,/external intercostal/i],
  deltoid:[/supraspinatus/i,/infraspinatus/i,/teres minor/i,/teres major/i,/subscapularis/i],
  rectus_femoris:[/vastus intermedius/i,/vastus lateralis/i,/vastus medialis/i],
@@ -492,23 +504,26 @@ function applyViewMode(){
  root3d.traverse(o=>{
   if(!o.isMesh)return;
   const item=structureForObject(o);
-  const taggedMuscle=o.userData.ecorcheLayer==='superficial muscles'||o.userData.ecorcheLayer==='deep muscles';
-  const isMuscle=item?.kind==='muscle'||taggedMuscle;
+  const rawMeshName=String(o.userData?.name||o.name||'').replace(/[_-]+/g,' ').toLowerCase();
+  const taggedLayer=String(o.userData?.ecorcheLayer||o.userData?.layer||'').toLowerCase();
+  const taggedMuscle=taggedLayer==='superficial muscles'||taggedLayer==='deep muscles';
+  const isMuscle=taggedMuscle||item?.kind==='muscle';
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
    const depth=muscleDepthForMesh(o,item);
-   const label=[o.name,o.userData?.name,o.userData?.originalName,item?.id,item?.mesh,item?.en,item?.la].filter(Boolean).join(' ').toLowerCase().replace(/[_-]+/g,' ');
-   const isRelatedInner=!!(focusedDeep&&isMuscle&&depth===2&&deepPatterns.some(pattern=>pattern.test(label)));
+   // Exact source-node name only. Never include catalogue aliases or ancestor names.
+   const isRelatedInner=!!(focusedDeep&&isMuscle&&deepPatterns.some(pattern=>pattern.test(rawMeshName)));
    const inRegion=region==='all'||(item&&regionName(item.region)===region);
-   // Layer 2 is a real deep-muscle view: remove the superficial meshes instead
-   // of leaving the blue outer muscle covering the yellow anatomy underneath.
    const visibleMuscle=muscleLayer==='all'?isMuscle:
     muscleLayer==='1'?(isMuscle&&depth===1):
     focusedDeep?isRelatedInner:(isMuscle&&depth===2);
    o.visible=!!(visibleMuscle&&(focusedDeep?true:inRegion));
    o.renderOrder=0;
-   if(o.visible&&base&&muscleLayer!=='all')o.material=muscleLayerMaterial(base,depth,false);
+   if(o.visible&&base&&muscleLayer!=='all'){
+    const highlightDepth=focusedDeep?2:depth;
+    o.material=muscleLayerMaterial(base,highlightDepth,false);
+   }
   }else if(kind==='bone'){
    o.visible=item?.kind==='bone'||o.userData.anatomyKind==='bone';
    o.renderOrder=0;
