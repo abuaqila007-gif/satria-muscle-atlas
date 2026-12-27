@@ -438,7 +438,7 @@ function applyViewMode(){
    // Margin cukup untuk menampilkan otot tepat di bawahnya tanpa membuka
    // struktur dari dada/punggung atau anggota gerak yang berjauhan.
    localArea.expandByVector(new THREE.Vector3(
-    Math.max(size.x*.52,.12),Math.max(size.y*.52,.12),Math.max(size.z*.52,.12)
+    Math.max(size.x*.22,.055),Math.max(size.y*.22,.055),Math.max(size.z*.22,.055)
    ));
   }
  }
@@ -458,7 +458,9 @@ function applyViewMode(){
    const layerNumber=Number.isFinite(mappedLayer)&&mappedLayer>0?mappedLayer:
     o.userData.ecorcheLayer==='superficial muscles'?1:
     o.userData.ecorcheLayer==='deep muscles'?3:NaN;
-   const atOrBelow=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber>=Number(muscleLayer));
+   // Tiap tombol menampilkan lapisan yang dipilih saja, bukan menumpuk
+   // seluruh lapisan di bawahnya dari seluruh tubuh.
+   const atOrBelow=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber===Number(muscleLayer));
    const inSelectedArea=!localArea||localArea.intersectsBox(new THREE.Box3().setFromObject(o));
    o.visible=!!(isMuscle&&inRegion&&atOrBelow&&inSelectedArea);
    o.renderOrder=0;
