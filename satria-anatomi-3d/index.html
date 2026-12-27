@@ -142,10 +142,11 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     // Use the same mesh-to-anatomy resolver as tapping, so every selectable bone
     // receives the exact same highlight mapping as the name shown to the user.
     const resolved=structureForObject(o);
-    let isMatch=!!resolved&&resolved.kind===x.kind&&resolved.id===x.id&&(!x.side||resolved.side===x.side);
-    // Joint catalogue entries do not always have a one-to-one mesh name in the source GLB.
-    // In that case, highlight the anatomically related ligament meshes around the selected joint.
-    if(!isMatch&&x.kind==='joint'&&o.userData.anatomyKind==='ligament'){
+    // In joint mode, never reuse a generic bone match: the catalogue resolver can
+    // associate broad parent mesh names with an unrelated joint. Only highlight
+    // dedicated ligament meshes whose names identify the selected joint.
+    let isMatch=x.kind!=='joint'&&!!resolved&&resolved.kind===x.kind&&resolved.id===x.id&&(!x.side||resolved.side===x.side);
+    if(x.kind==='joint'&&o.userData.anatomyKind==='ligament'){
       const jointTokens={
        hip_joint:/iliofemoral|pubofemoral|ischiofemoral|cox/i,
        knee_joint:/cruciate|collateral|patellar|genus/i,
@@ -156,18 +157,12 @@ function focusStructure(x,hitPoint=null,hitObject=null){
        wrist_joint:/radiocarpal|ulnar.?collateral|radioulnar/i,
        ankle_joint:/talofibular|calcaneofibular|deltoid|talocrural/i,
        atlanto_occipital_joint:/atlanto.?occipital|transverse.?atlantal/i,
-       atlanto_axial_joint:/transverse.?atlantal|alar/i
+       atlanto_axial_joint:/transverse.?atlantal|alar/i,
+       sacroiliac_joint:/sacroiliac|sacrotuberous|sacrospinous/i
       };
       const token=jointTokens[x.id];
-      const name=String(o.name||'')+' '+String(resolved?.id||'')+' '+String(resolved?.en||'');
+      const name=String(o.name||'')+' '+String(resolved?.id||'')+' '+String(resolved?.en||'')+' '+String(resolved?.la||'');
       isMatch=!!token&&token.test(name);
-    }
-    // In joint mode, also tint the exact bone mesh the user touched.
-    // This keeps selection visible even when the source model has no dedicated joint mesh.
-    if(!isMatch&&x.kind==='joint'&&hitObject&&o===hitObject)isMatch=true;
-    if(!isMatch&&x.kind==='joint'&&hitPoint&&o.userData.anatomyKind==='base'){
-      const b=new THREE.Box3().setFromObject(o);
-      if(b.distanceToPoint(hitPoint)<0.075)isMatch=true;
     }
     if(!isMatch)return;
     matched.push(o);
