@@ -638,21 +638,56 @@ document.querySelector('#enter').onclick=()=>document.querySelector('#splash').c
  }
  function stopAnatomySpeech(){if('speechSynthesis'in window)window.speechSynthesis.cancel();anatomyUtterance=null;document.querySelector('#voice-pause').textContent='Jeda';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;document.querySelector('#voice-status').textContent='Audio dihentikan.';}
  function playAnatomySpeech(item=selected){
-  if(!('speechSynthesis'in window)){document.querySelector('#voice-status').textContent='Fitur suara tidak didukung browser ini.';return;}
+  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   document.querySelector('#voice-status').textContent='Suara otomatis tidak didukung WebView ini. Perlu mengaktifkan mesin TTS Android.';
+   return;
+  }
   const kind=item?.kind||'muscle';
   const label=kind==='bone'?'tulang':kind==='nerve'?'saraf':kind==='ligament'?'ligamen':kind==='joint'?'sendi':'otot';
-  const prefix=kind==='bone'?'Nama tulang. ':kind==='nerve'?'Nama saraf. ':kind==='ligament'?'Nama ligamen. ':kind==='joint'?'Nama sendi. ':'Nama otot. ';
   const text=anatomySpeechText(item);
-  window.speechSynthesis.cancel();
+  if(!text||text==='.')return;
+  const synth=window.speechSynthesis;
+  // Batalkan suara sebelumnya, lalu mulai pada ketukan yang sama agar
+  // Android WebView tetap mengenali tindakan pengguna sebagai pemicu audio.
+  synth.cancel();
+  synth.resume();
   anatomyUtterance=new SpeechSynthesisUtterance(text);
-  anatomyUtterance.lang='id-ID';anatomyUtterance.rate=.88;anatomyUtterance.pitch=1.02;
-  const voices=window.speechSynthesis.getVoices();const indo=voices.find(v=>/^id(-|$)/i.test(v.lang));if(indo)anatomyUtterance.voice=indo;
-  anatomyUtterance.onstart=()=>{document.querySelector('#voice-status').textContent='Sedang membacakan nama '+label+' dan keterangannya…';document.querySelector('#voice-pause').disabled=false;document.querySelector('#voice-stop').disabled=false;};
-  anatomyUtterance.onend=()=>{document.querySelector('#voice-status').textContent='Penjelasan selesai.';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;document.querySelector('#voice-pause').textContent='Jeda';};
-  anatomyUtterance.onerror=()=>{document.querySelector('#voice-status').textContent='Audio belum dapat diputar. Tekan Dengarkan penjelasan sekali untuk mengaktifkan suara.';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;};
-  // Android WebView/Chrome can drop an utterance when speak() follows cancel()
-  // in the same task; queue it after cancellation has completed.
-  window.setTimeout(()=>{if(anatomyUtterance)window.speechSynthesis.speak(anatomyUtterance);},120);
+  anatomyUtterance.lang='id-ID';
+  anatomyUtterance.rate=.88;
+  anatomyUtterance.pitch=1.02;
+  const chooseIndonesianVoice=()=>{
+   const voices=synth.getVoices?synth.getVoices():[];
+   const indo=voices.find(v=>/^id(-|$)/i.test(v.lang));
+   if(indo&&anatomyUtterance)anatomyUtterance.voice=indo;
+  };
+  chooseIndonesianVoice();
+  anatomyUtterance.onstart=()=>{
+   document.querySelector('#voice-status').textContent='Sedang membacakan nama '+label+' dan keterangannya…';
+   document.querySelector('#voice-pause').disabled=false;
+   document.querySelector('#voice-stop').disabled=false;
+  };
+  anatomyUtterance.onend=()=>{
+   document.querySelector('#voice-status').textContent='Penjelasan selesai.';
+   document.querySelector('#voice-pause').disabled=true;
+   document.querySelector('#voice-stop').disabled=true;
+   document.querySelector('#voice-pause').textContent='Jeda';
+  };
+  anatomyUtterance.onerror=(event)=>{
+   document.querySelector('#voice-status').textContent='Suara gagal diputar ('+(event?.error||'tidak diketahui')+'). Periksa mesin Text-to-Speech Android.';
+   document.querySelector('#voice-pause').disabled=true;
+   document.querySelector('#voice-stop').disabled=true;
+  };
+  // Panggil speak secara langsung, bukan lewat setTimeout, supaya kompatibel
+  // dengan pembatasan audio otomatis pada Android WebView.
+  try{
+   synth.speak(anatomyUtterance);
+   if(synth.getVoices&&synth.getVoices().length===0){
+    synth.onvoiceschanged=()=>{chooseIndonesianVoice();};
+   }
+   document.querySelector('#voice-status').textContent='Menyiapkan suara Bahasa Indonesia…';
+  }catch(error){
+   document.querySelector('#voice-status').textContent='Tidak dapat memulai suara. Periksa Text-to-Speech Android.';
+  }
  }
  document.querySelector('#voice-play').onclick=playAnatomySpeech;
  document.querySelector('#voice-pause').onclick=()=>{if(!('speechSynthesis'in window))return;if(window.speechSynthesis.paused){window.speechSynthesis.resume();document.querySelector('#voice-pause').textContent='Jeda';document.querySelector('#voice-status').textContent='Melanjutkan penjelasan…';}else{window.speechSynthesis.pause();document.querySelector('#voice-pause').textContent='Lanjutkan';document.querySelector('#voice-status').textContent='Penjelasan dijeda.';}};
