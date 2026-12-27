@@ -519,6 +519,7 @@
 #atlas3d canvas{width:100%;height:100%;display:block;touch-action:none}
 #atlas3d .a3d-hint{position:absolute;top:10px;left:10px;background:#111c;color:#ddd;border:1px solid #444;border-radius:9px;padding:7px 10px;font-size:11px;pointer-events:none}
 #atlas3d .a3d-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+#atlas3d .a3d-muscle-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0 12px}#atlas3d .a3d-muscle-actions button{background:#242424;color:#eee;border:1px solid #555;border-radius:8px;padding:10px 3px;font-size:10px;font-weight:800;line-height:1.2}#atlas3d .a3d-muscle-actions button.active{background:#b5122b;border-color:#e6c45c;color:#fff}#atlas3d .a3d-muscle-actions button:disabled{opacity:.4}
 #atlas3d .a3d-tools button{flex:1 1 auto}
 #atlas3d .a3d-columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:12px;margin-top:12px}
 #atlas3d .a3d-panel{background:#1b1b1b;border:1px solid #393939;border-radius:13px;padding:12px;min-width:0}
@@ -535,7 +536,7 @@
 #atlas3d .a3d-layer-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#atlas3d .a3d-layer-modes button{background:#262626;color:#eee;border:1px solid #555;border-radius:10px;padding:10px 5px;font-size:12px;font-weight:800}#atlas3d .a3d-layer-modes button.active{background:#b5122b;border-color:#e6c45c;color:#fff}#atlas3d #a3d-layer-note{margin:7px 0 0}
 #atlas3d .a3d-status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;color:#ddd;font-size:13px;pointer-events:none}
 #atlas3d .a3d-small{font-size:11px;color:#aaa;line-height:1.5}
-@media(max-width:680px){#atlas3d .a3d-columns{grid-template-columns:1fr}#atlas3d .a3d-stage{height:58vh;min-height:360px}#atlas3d .a3d-regions button{font-size:11px;padding:10px 2px}}
+@media(max-width:680px){#atlas3d .a3d-muscle-actions{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#atlas3d .a3d-muscle-actions button{font-size:9px;padding:9px 1px}#atlas3d .a3d-columns{grid-template-columns:1fr}#atlas3d .a3d-stage{height:58vh;min-height:360px}#atlas3d .a3d-regions button{font-size:11px;padding:10px 2px}}
 </style>
 <div class="a3d-shell">
 <h2 style="color:#fff">SATRIA 3D MUSCLE & BONE ATLAS</h2>
@@ -548,6 +549,7 @@
 <div class="a3d-tools">
 <button id="a3d-reset">⟳ Reset tampilan</button><button id="a3d-front">Depan</button><button id="a3d-back">Belakang</button><button id="a3d-isolate">Isolasi pilihan</button><button id="a3d-showall">Tampilkan semua</button>
 </div>
+<div class="a3d-muscle-actions" id="a3d-muscle-actions"><button type="button" data-muscle-action="fade">FADE</button><button type="button" data-muscle-action="hide">HIDE</button><button type="button" data-muscle-action="fadeOthers">FADE OTHERS</button><button type="button" data-muscle-action="hideOthers">HIDE OTHERS</button><button type="button" data-muscle-action="isolate">ISOLATE</button></div>
 <div class="a3d-columns">
 <div class="a3d-panel">
 <h3>Daftar struktur anatomi</h3>
@@ -687,7 +689,7 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
  scene.add(new THREE.HemisphereLight(0xffffff,0x4b3b36,2.1));
  const key=new THREE.DirectionalLight(0xffffff,2.7);key.position.set(3,5,5);scene.add(key);
  const fill=new THREE.DirectionalLight(0xb8c9ff,1.15);fill.position.set(-4,1,-3);scene.add(fill);
- let structures=[],meshByName=new Map(),selected=null,activeRegion='head',activeKind='muscle',isolated=false,opacity=1,layerMode='all';
+ let structures=[],meshByName=new Map(),selected=null,activeRegion='head',activeKind='muscle',isolated=false,opacity=1,layerMode='all',muscleAction='normal';
  const regionMatch={
   head:r=>/Cranial part|Cervical part|Cranium|Extracranial bones of head|Auditory ossicles|Teeth|Nasal cartilages|Laryngeal cartilages|nervous system of head|ligaments of head/i.test(r),
   trunk:r=>/Dorsal part|Thoracic part|Abdominal part|Pelvic part|Vertebral column|Thoracic skeleton|Muscles of back|nervous system of trunk|ligaments of trunk/i.test(r),
@@ -730,11 +732,12 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
    model.traverse(o=>{if(o.isMesh)o.visible=!extraOnly;});
    const items=visibleItems();count.textContent=items.length+' struktur tersedia · '+({all:'semua sistem',muscle:'otot',bone:'tulang',nerve:'saraf',joint:'sendi & ligamen'}[activeKind]||activeKind);
    list.innerHTML='';items.slice(0,500).forEach(x=>{const b=document.createElement('button');b.className='a3d-item'+(selected?.mesh===x.mesh?' active':'');b.innerHTML='<span></span><small></small>';b.querySelector('span').textContent=x.en+(x.side==='r'?' · kanan':x.side==='l'?' · kiri':'');b.querySelector('small').textContent=({muscle:'OTOT',bone:'TULANG',nerve:'SARAF',joint:'SENDI'}[x.kind]||x.kind.toUpperCase())+' · '+(x.la||'Anatomi 3D');b.addEventListener('click',()=>select(x));list.append(b)});
-   for(const [mesh,o] of meshByName){const x=o.userData.atlas;const regionOk=(activeKind==='nerve'||activeKind==='joint')||regionMatch[activeRegion](x.region),kindOk=activeKind==='all'||x.kind===activeKind,layerOk=x.kind!=='muscle'||layerMode==='all'||(layerMode==='outer'&&x.layer===1)||(layerMode==='inner'&&(x.layer>=2||x.layer===1));o.visible=regionOk&&kindOk&&layerOk&&(!isolated||!selected||x.mesh===selected.mesh);setLayerAppearance(o,x);setHighlight(o,selected?.mesh===x.mesh)}
+   for(const [mesh,o] of meshByName){const x=o.userData.atlas,chosen=!!selected&&x.mesh===selected.mesh,regionOk=(activeKind==='nerve'||activeKind==='joint')||regionMatch[activeRegion](x.region),kindOk=activeKind==='all'||x.kind===activeKind,layerOk=x.kind!=='muscle'||layerMode==='all'||(layerMode==='outer'&&x.layer===1)||(layerMode==='inner'&&(x.layer>=2||x.layer===1));let actionVisible=true;if(muscleAction==='hide'&&chosen)actionVisible=false;if(muscleAction==='hideOthers'&&x.kind==='muscle'&&!chosen)actionVisible=false;if(muscleAction==='isolate'&&!chosen)actionVisible=false;o.visible=regionOk&&kindOk&&layerOk&&actionVisible&&(!isolated||!selected||chosen);setOpacity(o,opacity);setLayerAppearance(o,x);setActionAppearance(o,x,chosen);setHighlight(o,chosen)}
    /* Final guard: base atlas must never leak into nerve/joint-only views. */
    model.visible=!extraOnly;
   }
   function setLayerAppearance(o,x){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(!m.userData.satriaOriginal){m.userData.satriaOriginal={color:m.color?.clone(),emissive:m.emissive?.clone(),emissiveIntensity:m.emissiveIntensity,opacity:m.opacity??1,transparent:m.transparent,depthWrite:m.depthWrite};}const base=m.userData.satriaOriginal;if(x.kind==='muscle'&&layerMode==='inner'&&x.layer===1){if(m.color)m.color.setHex(0x168cff);if(m.emissive)m.emissive.setHex(0x07509a);m.emissiveIntensity=.22;m.transparent=true;m.opacity=.14;m.depthWrite=false;}else if(x.kind==='muscle'&&layerMode==='inner'&&x.layer>=2){if(m.color)m.color.setHex(0xffd21a);if(m.emissive)m.emissive.setHex(0x9b7100);m.emissiveIntensity=.28;m.transparent=false;m.opacity=1;m.depthWrite=true;}else{if(m.color&&base.color)m.color.copy(base.color);if(m.emissive&&base.emissive)m.emissive.copy(base.emissive);m.emissiveIntensity=base.emissiveIntensity;m.transparent=base.transparent;m.opacity=base.opacity;m.depthWrite=base.depthWrite;}})}
+  function setActionAppearance(o,x,chosen){const mats=Array.isArray(o.material)?o.material:[o.material];let factor=1;if(muscleAction==='fade'&&chosen)factor=.18;if(muscleAction==='fadeOthers'&&x.kind==='muscle'&&!chosen)factor=.13;mats.forEach(m=>{m.opacity=Math.max(.03,(m.opacity??1)*factor);m.transparent=factor<1||m.transparent;m.depthWrite=factor>=.9&&m.depthWrite})}
   function setOpacity(o,v){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.transparent=v<.999;m.opacity=v;m.depthWrite=v>.85})}
   function setHighlight(o,on){const mats=Array.isArray(o.material)?o.material:[o.material],depth=o.userData.atlas?.layer??1,highlightColor=depth===1?0x168cff:0xffcf00;mats.forEach(m=>{if(!m.emissive)return;m.emissive.setHex(on?highlightColor:0x000000);m.emissiveIntensity=on?0.95:0})}
   function select(x){selected=x;const obj=meshByName.get(x.mesh);if(obj){const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3());controls.target.copy(c);if(isolated)refresh();else refresh()}
@@ -749,9 +752,10 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
   search.addEventListener('input',refresh);
   document.getElementById('a3d-opacity').addEventListener('input',e=>{opacity=Number(e.target.value)/100;refresh()});
   document.querySelectorAll('#a3d-layer-modes button').forEach(b=>b.addEventListener('click',()=>{layerMode=b.dataset.layerMode;document.querySelectorAll('#a3d-layer-modes button').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('a3d-layer-note').textContent=layerMode==='all'?'Semua lapisan otot ditampilkan.':layerMode==='outer'?'Hanya otot lapisan permukaan (lapisan 1) yang ditampilkan.':'Otot permukaan disembunyikan; lapisan lebih dalam (2–4) ditampilkan.';refresh()}));
+  document.querySelectorAll('#a3d-muscle-actions button').forEach(b=>b.addEventListener('click',()=>{if(!selected||selected.kind!=='muscle'){info.textContent='Pilih satu otot pada model atau daftar terlebih dahulu.';return}muscleAction=b.dataset.muscleAction;isolated=false;document.querySelectorAll('#a3d-muscle-actions button').forEach(x=>x.classList.toggle('active',x===b));refresh()}));
   document.getElementById('a3d-isolate').addEventListener('click',()=>{if(!selected){info.textContent='Pilih satu struktur terlebih dahulu.';return}isolated=true;refresh()});
-  document.getElementById('a3d-showall').addEventListener('click',()=>{isolated=false;refresh()});
-  document.getElementById('a3d-reset').addEventListener('click',()=>{isolated=false;opacity=1;layer=4;document.getElementById('a3d-opacity').value=100;layerMode='all';document.querySelectorAll('#a3d-layer-modes button').forEach(b=>b.classList.toggle('active',b.dataset.layerMode==='all'));document.getElementById('a3d-layer-note').textContent='Semua lapisan otot ditampilkan.';camera.position.set(0,maxDim*.08,maxDim*2.2);controls.target.set(0,0,0);controls.update();refresh()});
+  document.getElementById('a3d-showall').addEventListener('click',()=>{isolated=false;muscleAction='normal';document.querySelectorAll('#a3d-muscle-actions button').forEach(b=>b.classList.remove('active'));refresh()});
+  document.getElementById('a3d-reset').addEventListener('click',()=>{isolated=false;muscleAction='normal';document.querySelectorAll('#a3d-muscle-actions button').forEach(b=>b.classList.remove('active'));opacity=1;document.getElementById('a3d-opacity').value=100;layerMode='all';document.querySelectorAll('#a3d-layer-modes button').forEach(b=>b.classList.toggle('active',b.dataset.layerMode==='all'));document.getElementById('a3d-layer-note').textContent='Semua lapisan otot ditampilkan.';camera.position.set(0,maxDim*.08,maxDim*2.2);controls.target.set(0,0,0);controls.update();refresh()});
   document.getElementById('a3d-front').addEventListener('click',()=>{camera.position.set(0,0,maxDim*2.2);controls.target.set(0,0,0);controls.update()});
   document.getElementById('a3d-back').addEventListener('click',()=>{camera.position.set(0,0,-maxDim*2.2);controls.target.set(0,0,0);controls.update()});
   refresh();
