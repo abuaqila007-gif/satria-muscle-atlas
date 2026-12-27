@@ -248,7 +248,7 @@ function list(){let q=document.querySelector('#search').value.toLowerCase();let 
  if(ligamentCatalog){
   const source=a;
   const unique=source.filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id&&y.side===x.side)===i);
-  cat.innerHTML='<h3>'+(deepCatalog?'OTOT LAPISAN DALAM · PILIH NAMA UNTUK SOROTAN KUNING':'DAFTAR NAMA LIGAMEN · PILIH UNTUK DETAIL')+'</h3>'+unique.map((x,i)=>'<button data-catalog-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+' · '+regionName(x.region)+'</small></button>').join('');
+  cat.innerHTML='<h3>DAFTAR NAMA LIGAMEN · PILIH UNTUK DETAIL</h3>'+unique.map((x,i)=>'<button data-catalog-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+' · '+regionName(x.region)+'</small></button>').join('');
   cat.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(unique[i]);focusStructure(unique[i]);cat.querySelectorAll('button').forEach(z=>z.style.borderColor='#46515d');b.style.borderColor='#e8bd45';});
  }
 }}
