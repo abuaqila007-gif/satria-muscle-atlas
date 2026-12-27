@@ -321,25 +321,32 @@ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const loadGLB=url=>new Promise((resolve,reject)=>loader.load(url,g=>resolve(g.scene),undefined,reject));
 (async()=>{
  try{
-  const [baseScene,nerveScene,jointScene]=await Promise.all([
-   loadGLB(root+'atlas.glb'),
-   loadGLB('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb'),
-   loadGLB('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb')
-  ]);
+  // Muat rangka/otot utama lebih dahulu. Kegagalan aset saraf atau ligamen
+  // eksternal tidak boleh membuat seluruh kanvas anatomi menjadi kosong.
+  const baseScene=await loadGLB(root+'atlas.glb');
   root3d=new THREE.Group();root3d.name='SATRIA_ANATOMY_COMPLETE';
   const baseBox=new THREE.Box3().setFromObject(baseScene),baseSize=baseBox.getSize(new THREE.Vector3()),baseCenter=baseBox.getCenter(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z),sharedScale=5.0/baseMax;
   if(!Number.isFinite(sharedScale)||sharedScale<=0)throw new Error('Ukuran model anatomi dasar tidak valid');
   const addAligned=(group,kind)=>{
-   // Semua aset Marrow memakai koordinat tubuh yang sama; gunakan satu transformasi
-   // agar saraf dan ligamen tepat bertumpuk pada model tubuh, bukan diskalakan sendiri.
    group.position.sub(baseCenter);group.scale.setScalar(sharedScale);group.userData.anatomyKind=kind;root3d.add(group);
    group.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);o.userData.anatomyKind=kind;meshByName.set(o.uuid,o);const material=anatomicalMaterial(o.material,item||{kind},o);originalMaterials.set(o.uuid,material);o.material=material;o.castShadow=true;o.receiveShadow=true;});
   };
-  addAligned(baseScene,'base');addAligned(nerveScene,'nerve');addAligned(jointScene,'ligament');
-  scene.add(root3d);applyViewMode();document.querySelector('#status').remove();
+  addAligned(baseScene,'base');
+  scene.add(root3d);
+  // Aset tambahan dimuat terpisah; model dasar tetap tampil bila server aset tambahan gagal.
+  const extras=await Promise.allSettled([
+   loadGLB('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb'),
+   loadGLB('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb')
+  ]);
+  if(extras[0].status==='fulfilled')addAligned(extras[0].value,'nerve');
+  else console.warn('SATRIA: model saraf tambahan tidak tersedia',extras[0].reason);
+  if(extras[1].status==='fulfilled')addAligned(extras[1].value,'ligament');
+  else console.warn('SATRIA: model ligamen tambahan tidak tersedia',extras[1].reason);
+  applyViewMode();
+  const status=document.querySelector('#status');if(status)status.remove();
  }catch(error){
-  console.error('SATRIA anatomy model loading:',error);
-  const status=document.querySelector('#status');if(status)status.textContent='Model saraf/sendinya belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+  console.error('SATRIA anatomy base model loading:',error);
+  const status=document.querySelector('#status');if(status)status.textContent='Model anatomi utama belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.';
  }
 })();
 
