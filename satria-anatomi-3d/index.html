@@ -461,6 +461,7 @@ function applyViewMode(){
   const item=structureForObject(o);
   const isEcorcheMuscle=o.userData.ecorcheLayer==='superficial muscles'||o.userData.ecorcheLayer==='deep muscles';
   const isMuscle=item?.kind==='muscle'||isEcorcheMuscle;
+  const inRegion=region==='all'||(item&&regionName(item.region)===region);
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
@@ -469,7 +470,7 @@ function applyViewMode(){
    const visibleMuscle=muscleLayer==='all'?isMuscle:
     muscleLayer==='1'?(isMuscle&&depth===1):
     focusedDeep?isMappedDeep:(isMuscle&&depth===2);
-   o.visible=!!visibleMuscle;
+   o.visible=!!(visibleMuscle&&inRegion);
    o.renderOrder=0;
    if(o.visible&&focusedDeep&&isMappedDeep&&base){
     const yellow=m=>{const c=m.clone();c.color.set('#ffd21f');if(c.emissive){c.emissive.set('#7b5b00');c.emissiveIntensity=.18;}c.roughness=.66;c.needsUpdate=true;return c;};
