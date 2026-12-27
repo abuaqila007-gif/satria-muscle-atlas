@@ -320,9 +320,9 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     const tint=()=>{
       // A solid blue selection avoids beige texture maps masking the highlight.
       return new THREE.MeshStandardMaterial({
-        color:new THREE.Color((x.kind==='joint'||x.kind==='bone')?'#168BFF':'#D6A34A'),
-        emissive:new THREE.Color((x.kind==='joint'||x.kind==='bone')?'#0756C9':'#6B3E12'),
-        emissiveIntensity:(x.kind==='joint'||x.kind==='bone')?.9:.45,
+        color:new THREE.Color('#168BFF'),
+        emissive:new THREE.Color('#0756C9'),
+        emissiveIntensity:.9,
         roughness:.62,
         metalness:0,
         side:THREE.DoubleSide
