@@ -400,7 +400,7 @@ function frameVisibleAnatomy(){
  const fov=THREE.MathUtils.degToRad(camera.fov);
  const fitHeight=size.y/(2*Math.tan(fov/2));
  const fitWidth=size.x/(2*Math.tan(fov/2)*camera.aspect);
- const distance=Math.max(.65,fitHeight,fitWidth)*1.28;
+ const mobileFrame=window.matchMedia('(max-width: 800px)').matches;const distance=Math.max(.65,fitHeight,fitWidth)*(mobileFrame?1.58:1.28);
  const direction=camera.position.clone().sub(controls.target);
  if(direction.lengthSq()<.001)direction.set(0,0,1);
  direction.normalize();
@@ -579,7 +579,7 @@ const loadGLB=url=>new Promise((resolve,reject)=>loader.load(url,g=>resolve(g.sc
   else console.warn('SATRIA: model saraf tambahan tidak tersedia',extras[0].reason);
   if(extras[1].status==='fulfilled')addAligned(extras[1].value,'ligament');
   else console.warn('SATRIA: model ligamen tambahan tidak tersedia',extras[1].reason);
-  applyViewMode();toggleJointAtlas();
+  applyViewMode();toggleJointAtlas();frameVisibleAnatomy();
   const status=document.querySelector('#status');if(status)status.remove();
  }catch(error){
   console.error('SATRIA anatomy base model loading:',error);
