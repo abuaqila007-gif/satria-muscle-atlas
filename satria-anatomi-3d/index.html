@@ -164,6 +164,11 @@ function focusStructure(x,hitPoint=null,hitObject=null){
       const name=String(o.name||'')+' '+String(resolved?.id||'')+' '+String(resolved?.en||'')+' '+String(resolved?.la||'');
       isMatch=!!token&&token.test(name);
     }
+    // A joint tap often lands on the adjacent bone surface because the source
+    // model has no separate mesh for every articular surface. Always highlight
+    // the exact mesh under the user's pointer in blue, so the visual feedback
+    // matches the selected joint instead of leaving the model unchanged.
+    if(!isMatch&&x.kind==='joint'&&hitObject&&o===hitObject)isMatch=true;
     if(!isMatch)return;
     matched.push(o);
     const base=originalMaterials.get(o.uuid)||o.material;
