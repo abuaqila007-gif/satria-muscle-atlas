@@ -618,7 +618,7 @@ document.querySelector('#enter').onclick=()=>document.querySelector('#splash').c
   const kind=item?.kind||'muscle';
   const label=kind==='bone'?'tulang':kind==='nerve'?'saraf':kind==='ligament'?'ligamen':kind==='joint'?'sendi':'otot';
   const prefix=kind==='bone'?'Nama tulang. ':kind==='nerve'?'Nama saraf. ':kind==='ligament'?'Nama ligamen. ':kind==='joint'?'Nama sendi. ':'Nama otot. ';
-  const text=prefix+anatomySpeechText().replace(/^Penjelasan anatomi\\. /,'');
+  const text=prefix+anatomySpeechText().replace('Penjelasan anatomi. ','');
   window.speechSynthesis.cancel();
   anatomyUtterance=new SpeechSynthesisUtterance(text);
   anatomyUtterance.lang='id-ID';anatomyUtterance.rate=.88;anatomyUtterance.pitch=1.02;
