@@ -422,8 +422,10 @@ function applyViewMode(){
    localArea=new THREE.Box3();
    targets.forEach(mesh=>localArea.expandByObject(mesh));
    const size=localArea.getSize(new THREE.Vector3());
+   // Perluas area diseksi agar otot yang terletak di bawah/berdekatan
+   // tetap masuk, misalnya pectoralis minor di bawah pectoralis major.
    localArea.expandByVector(new THREE.Vector3(
-    Math.max(size.x*.85,.12),Math.max(size.y*.85,.12),Math.max(size.z*.85,.12)
+    Math.max(size.x*1.65,.28),Math.max(size.y*1.65,.28),Math.max(size.z*1.65,.28)
    ));
   }
  }
