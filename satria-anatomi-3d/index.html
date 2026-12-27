@@ -479,9 +479,18 @@ const deepMusclesUnder={
  triceps_brachii:[/anconeus/i,/brachialis/i]
 };
 function isDeepUnderSelected(o,item,x){
+ // Universal fallback for every superficial muscle: show every deeper
+ // catalogue muscle in the same anatomical region, keeping the selected side
+ // when the structure is paired. This prevents the deep layer from becoming
+ // a text-only list just because a muscle has no hand-written pattern.
+ if(item?.kind==='muscle'&&muscleDepthForMesh(o,item)>1&&x?.region&&item.region===x.region){
+  return !x.side||!item.side||item.side===x.side;
+ }
+ // Keep the curated exact-name map as a fallback for model nodes that do not
+ // resolve to a catalogue entry.
  const patterns=deepMusclesUnder[x?.id];
- if(!patterns)return muscleDepthForMesh(o,item)===2;
- const label=anatomyMeshLabel(o);
+ if(!patterns)return false;
+ const label=anatomyMeshLabel(o)+' '+String(item?.id||'')+' '+String(item?.en||'')+' '+String(item?.la||'');
  return patterns.some(pattern=>pattern.test(label));
 }
 function muscleLayerMaterial(base,depth,context=false){
