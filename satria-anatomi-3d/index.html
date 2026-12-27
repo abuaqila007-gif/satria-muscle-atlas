@@ -33,7 +33,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let tapStart=n
 function meshKey(v=''){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
 function itemForMesh(obj){const raw=String(obj?.name||'');let item=data.find(x=>x.mesh===raw);if(item)return item;const key=meshKey(raw);item=data.find(x=>meshKey(x.mesh)===key);if(item)return item;let parent=obj?.parent;while(parent){const pk=meshKey(parent.name);item=data.find(x=>meshKey(x.mesh)===pk);if(item)return item;parent=parent.parent;}return null}
 renderer.domElement.addEventListener('pointerdown',ev=>{tapStart={x:ev.clientX,y:ev.clientY,id:ev.pointerId}});
-renderer.domElement.addEventListener('pointerup',ev=>{if(!root3d||!tapStart||tapStart.id!==ev.pointerId)return;const moved=Math.hypot(ev.clientX-tapStart.x,ev.clientY-tapStart.y);tapStart=null;if(moved>9)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObject(root3d,true);for(const hit of hits){const item=structureForObject(hit.object);if(item){show(item);focusStructure(item);return;}}});
+renderer.domElement.addEventListener('pointerup',ev=>{if(!root3d||!tapStart||tapStart.id!==ev.pointerId)return;const moved=Math.hypot(ev.clientX-tapStart.x,ev.clientY-tapStart.y);tapStart=null;if(moved>9)return;const r=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObject(root3d,true);for(const hit of hits){let item=structureForObject(hit.object);if(item&&item.kind===kind){show(item);focusStructure(item);return;}}});
 renderer.domElement.addEventListener('pointercancel',()=>tapStart=null);
 function resize(){let w=viewer.clientWidth,h=viewer.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewer);resize();
 function list(){let q=document.querySelector('#search').value.toLowerCase();let seen=new Set();let a=data.filter(x=>x.kind===kind&&(region==='all'||regionName(x.region)===region)&&((idName(x)+' '+(x.en||'')+' '+(x.la||'')).toLowerCase().includes(q))).filter(x=>{let k=x.kind+':'+x.id;if(seen.has(k))return false;seen.add(k);return true;});document.querySelector('#count').textContent=a.length+' anatomi ditemukan';document.querySelector('#items').innerHTML=a.slice(0,250).map((x,i)=>'<button data-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+'</small></button>').join('');document.querySelectorAll('#items button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('#items button').forEach(z=>z.classList.remove('selected'));b.classList.add('selected');show(a[i]);focusStructure(a[i])})}
@@ -77,8 +77,8 @@ function focusStructure(x){
     controls.update();
   }
 }
-function applyViewMode(){if(!root3d)return;root3d.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);const nm=meshKey(o.name);const bone=item?.kind==='bone'||/(bone|vertebra|scapula|humerus|femur|tibia|fibula|clavicle|sternum|rib|mandible|pelvis|carpal|tarsal|phalanx|metacarpal|metatarsal|patella|sacrum|coccyx)/i.test(nm);o.visible=kind!=='bone'||bone;});}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kind=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));clearHighlight();applyViewMode();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#focus-note').textContent=kind==='bone'?'Mode tulang aktif. Ketuk tulang pada model untuk melihat nama dan keterangannya.':'Mode otot aktif. Ketuk otot pada model untuk melihat nama dan keterangannya.';list();});
+function applyViewMode(){if(!root3d)return;root3d.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);o.visible=kind==='bone'?(item?.kind==='bone'):(kind==='muscle'?(item?.kind==='muscle'||!item):true);});}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{kind=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x.dataset.kind===kind));clearHighlight();applyViewMode();selected=null;document.querySelector('#picked-name').hidden=true;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-en').textContent=kind==='bone'?'Ketuk tulang pada model':'Ketuk otot pada model';document.querySelector('#picked-la').textContent='Nama anatomi akan tampil di sini';document.querySelector('#focus-note').textContent=kind==='bone'?'Mode tulang aktif. Ketuk tulang pada model untuk melihat nama dan keterangannya.':'Mode otot aktif. Ketuk otot pada model untuk melihat nama dan keterangannya.';list();});
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===kind));applyViewMode();list()});
 document.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{region=b.dataset.region;list()});document.querySelector('#search').oninput=list;
 document.querySelector('#enter').onclick=()=>document.querySelector('#splash').classList.add('hide');
@@ -86,11 +86,19 @@ document.querySelector('#picked-name').onclick=()=>{const box=document.querySele
 document.querySelector('#front').onclick=()=>{camera.position.set(0,0,8);controls.target.set(0,0,0);controls.update()};document.querySelector('#back').onclick=()=>{camera.position.set(0,0,-8);controls.target.set(0,0,0);controls.update()};document.querySelector('#reset').onclick=()=>{camera.position.set(0,0,8);controls.reset()};
 try{data=await fetch(root+'structures.json').then(r=>r.json());data.push(...[{kind:'joint',en:'Sendi bahu',la:'Articulatio glenohumeralis',region:'Upper',description:'Sendi peluru bahu.'},{kind:'joint',en:'Sendi siku',la:'Articulatio cubiti',region:'Upper',description:'Kompleks sendi siku.'},{kind:'joint',en:'Sendi panggul',la:'Articulatio coxae',region:'Lower',description:'Sendi peluru panggul.'},{kind:'joint',en:'Sendi lutut',la:'Articulatio genus',region:'Lower',description:'Sendi lutut.'},{kind:'joint',en:'Sendi pergelangan kaki',la:'Articulatio talocruralis',region:'Lower',description:'Sendi engsel pergelangan kaki.'}]);list()}catch(e){document.querySelector('#count').textContent='Data belum dapat dimuat'}
 function structureForObject(o){
- const names=[o.name,o.parent?.name,o.userData?.name].filter(Boolean).map(meshKey);
- let item=data.find(x=>names.includes(meshKey(x.mesh)));
- if(item)return item;
- item=data.find(x=>names.some(n=>n.length>5&&n.includes(meshKey(x.id))));
- return item||null;
+ let node=o;
+ while(node&&node!==root3d.parent){
+  const raw=[node.name,node.userData?.name,node.userData?.originalName].filter(Boolean);
+  const keys=raw.map(meshKey).filter(Boolean);
+  let item=data.find(x=>keys.includes(meshKey(x.mesh)));
+  if(item)return item;
+  item=data.find(x=>keys.some(n=>n.length>5&&meshKey(x.mesh).includes(n)));
+  if(item)return item;
+  item=data.find(x=>keys.some(n=>n.length>7&&n.includes(meshKey(x.id))&&(!x.side||n.endsWith(x.side))));
+  if(item)return item;
+  node=node.parent;
+ }
+ return null;
 }
 function anatomicalMaterial(source,item,o){
  const name=meshKey(o?.name||'');
