@@ -636,16 +636,21 @@ document.querySelector('#enter').onclick=()=>document.querySelector('#splash').c
   }
   return parts.join('. ')+'.';
  }
- function stopAnatomySpeech(){if('speechSynthesis'in window)window.speechSynthesis.cancel();anatomyUtterance=null;document.querySelector('#voice-pause').textContent='Jeda';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;document.querySelector('#voice-status').textContent='Audio dihentikan.';}
+ function stopAnatomySpeech(){if(window.SatriaTTS&&typeof window.SatriaTTS.stop==='function'){window.SatriaTTS.stop();}if('speechSynthesis'in window)window.speechSynthesis.cancel();anatomyUtterance=null;document.querySelector('#voice-pause').textContent='Jeda';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=true;document.querySelector('#voice-status').textContent='Audio dihentikan.';}
+ window.onSatriaTtsStatus=function(status){const label=document.querySelector('#voice-status'),pause=document.querySelector('#voice-pause'),stop=document.querySelector('#voice-stop');if(!label)return;if(status==='preparing'){label.textContent='Menyiapkan suara Bahasa Indonesia…';pause.disabled=true;stop.disabled=false;}else if(status==='started'){label.textContent='Sedang membacakan nama dan keterangan…';pause.disabled=true;stop.disabled=false;}else if(status==='finished'){label.textContent='Penjelasan selesai.';pause.disabled=true;stop.disabled=true;}else if(status==='stopped'){label.textContent='Audio dihentikan.';pause.disabled=true;stop.disabled=true;}else if(status==='missing-language'){label.textContent='Data suara Bahasa Indonesia belum terpasang. Pasang data suara Indonesia di pengaturan Text-to-Speech Android.';pause.disabled=true;stop.disabled=true;}else if(status==='unsupported-language'){label.textContent='Mesin suara Android tidak mendukung Bahasa Indonesia. Pilih mesin TTS yang menyediakan suara Indonesia.';pause.disabled=true;stop.disabled=true;}else if(status==='error'){label.textContent='Suara Android gagal diputar. Periksa mesin Text-to-Speech dan data suara Bahasa Indonesia.';pause.disabled=true;stop.disabled=true;}};
  function playAnatomySpeech(item=selected){
-  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
-   document.querySelector('#voice-status').textContent='Suara otomatis tidak didukung WebView ini. Perlu mengaktifkan mesin TTS Android.';
-   return;
-  }
   const kind=item?.kind||'muscle';
   const label=kind==='bone'?'tulang':kind==='nerve'?'saraf':kind==='ligament'?'ligamen':kind==='joint'?'sendi':'otot';
   const text=anatomySpeechText(item);
   if(!text||text==='.')return;
+  // Gunakan mesin Text-to-Speech native Android pada APK; browser tetap memakai Web Speech API.
+  if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+   try{if('speechSynthesis'in window)window.speechSynthesis.cancel();document.querySelector('#voice-status').textContent='Menyiapkan suara Bahasa Indonesia…';document.querySelector('#voice-pause').disabled=true;document.querySelector('#voice-stop').disabled=false;window.SatriaTTS.speak(text);return;}catch(error){document.querySelector('#voice-status').textContent='Tidak dapat memulai suara Android. Periksa Text-to-Speech.';return;}
+  }
+  if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined'){
+   document.querySelector('#voice-status').textContent='Suara otomatis tidak didukung browser ini. Perlu mengaktifkan mesin TTS Android.';
+   return;
+  }
   const synth=window.speechSynthesis;
   // Batalkan suara sebelumnya, lalu mulai pada ketukan yang sama agar
   // Android WebView tetap mengenali tindakan pengguna sebagai pemicu audio.
