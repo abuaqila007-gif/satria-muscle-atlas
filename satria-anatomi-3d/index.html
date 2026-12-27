@@ -483,25 +483,30 @@ function muscleLayerMaterial(base,depth,context=false){
 function applyViewMode(){
  if(!root3d)return;
  const focusedDeep=kind==='muscle'&&muscleLayer==='2'&&selected?.kind==='muscle';
+ const deepPatterns=focusedDeep?(deepMusclesUnder[selected.id]||[]):[];
  root3d.traverse(o=>{
   if(!o.isMesh)return;
   const item=structureForObject(o);
   const isEcorcheMuscle=o.userData.ecorcheLayer==='superficial muscles'||o.userData.ecorcheLayer==='deep muscles';
   const isMuscle=item?.kind==='muscle'||isEcorcheMuscle;
-  const inRegion=region==='all'||(item&&regionName(item.region)===region);
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
    const depth=muscleDepthForMesh(o,item);
-   const sameFocusRegion=!focusedDeep||!item||item.region===selected.region;
+   const label=[o.name,item?.id,item?.mesh,item?.en,item?.la].filter(Boolean).join(' ');
+   const isSelectedOuter=!!(focusedDeep&&item?.id===selected.id&&depth===1);
+   const isRelatedInner=!!(focusedDeep&&isMuscle&&depth===2&&deepPatterns.some(pattern=>pattern.test(label)));
+   const inRegion=region==='all'||(item&&regionName(item.region)===region);
    const visibleMuscle=muscleLayer==='all'?isMuscle:
     muscleLayer==='1'?(isMuscle&&depth===1):
-    (isMuscle&&sameFocusRegion&&(depth===1||depth===2));
-   o.visible=!!(visibleMuscle&&inRegion);
-   o.renderOrder=depth===1&&focusedDeep?2:0;
+    focusedDeep?(isSelectedOuter||isRelatedInner):
+    (isMuscle&&depth===2);
+   o.visible=!!(visibleMuscle&&(focusedDeep?true:inRegion));
+   o.renderOrder=isSelectedOuter?2:0;
    if(o.visible&&base&&muscleLayer!=='all'){
-    const context=muscleLayer==='2'&&depth===1;
-    o.material=muscleLayerMaterial(base,depth,context);
+    if(focusedDeep&&isRelatedInner)o.material=muscleLayerMaterial(base,2,false);
+    else if(focusedDeep&&isSelectedOuter)o.material=muscleLayerMaterial(base,1,true);
+    else o.material=muscleLayerMaterial(base,depth,false);
    }
   }else if(kind==='bone'){
    o.visible=item?.kind==='bone'||o.userData.anatomyKind==='bone';
