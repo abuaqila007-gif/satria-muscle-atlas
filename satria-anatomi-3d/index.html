@@ -240,7 +240,7 @@ renderer.domElement.addEventListener('pointerup',ev=>{
 },true);
 renderer.domElement.addEventListener('pointercancel',()=>tapStart=null,true);
 function resize(){let w=viewer.clientWidth,h=viewer.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewer);resize();
-function list(){let q=document.querySelector('#search').value.toLowerCase();let seen=new Set();let a=data.filter(x=>x.kind===kind&&(kind!=='muscle'||muscleLayer==='all'||Number(x.layer)===Number(muscleLayer))&&(region==='all'||regionName(x.region)===region)&&((idName(x)+' '+(x.en||'')+' '+(x.la||'')).toLowerCase().includes(q))).filter(x=>{let k=x.kind+':'+x.id;if(seen.has(k))return false;seen.add(k);return true;});document.querySelector('#count').textContent=a.length+' anatomi ditemukan';document.querySelector('#items').innerHTML=a.slice(0,250).map((x,i)=>'<button data-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+'</small></button>').join('');document.querySelectorAll('#items button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('#items button').forEach(z=>z.classList.remove('selected'));b.classList.add('selected');show(a[i]);focusStructure(a[i])});const cat=document.querySelector('#viewer-catalog');if(cat){cat.classList.toggle('visible',kind==='ligament');if(kind==='ligament'){cat.innerHTML='<h3>DAFTAR NAMA LIGAMEN · PILIH UNTUK DETAIL</h3>'+a.map((x,i)=>'<button data-catalog-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+' · '+regionName(x.region)+'</small></button>').join('');cat.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(a[i]);focusStructure(a[i]);cat.querySelectorAll('button').forEach(z=>z.style.borderColor='#46515d');b.style.borderColor='#e8bd45';cat.classList.remove('visible');});}}}
+function list(){let q=document.querySelector('#search').value.toLowerCase();let seen=new Set();let a=data.filter(x=>x.kind===kind&&(kind!=='muscle'||muscleLayer==='all'||(Number(x.layer)>1?2:1)===Number(muscleLayer))&&(region==='all'||regionName(x.region)===region)&&((idName(x)+' '+(x.en||'')+' '+(x.la||'')).toLowerCase().includes(q))).filter(x=>{let k=x.kind+':'+x.id;if(seen.has(k))return false;seen.add(k);return true;});document.querySelector('#count').textContent=a.length+' anatomi ditemukan';document.querySelector('#items').innerHTML=a.slice(0,250).map((x,i)=>'<button data-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+'</small></button>').join('');document.querySelectorAll('#items button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('#items button').forEach(z=>z.classList.remove('selected'));b.classList.add('selected');show(a[i]);focusStructure(a[i])});const cat=document.querySelector('#viewer-catalog');if(cat){cat.classList.toggle('visible',kind==='ligament');if(kind==='ligament'){cat.innerHTML='<h3>DAFTAR NAMA LIGAMEN · PILIH UNTUK DETAIL</h3>'+a.map((x,i)=>'<button data-catalog-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+' · '+regionName(x.region)+'</small></button>').join('');cat.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(a[i]);focusStructure(a[i]);cat.querySelectorAll('button').forEach(z=>z.style.borderColor='#46515d');b.style.borderColor='#e8bd45';cat.classList.remove('visible');});}}}
 function boneDescription(x){const notes={frontal_bone:'Membentuk dahi dan bagian atap rongga mata serta melindungi bagian depan otak.',parietal_bone:'Membentuk sisi atas tengkorak dan melindungi bagian atas otak.',temporal_bone:'Membentuk sisi bawah tengkorak; menjadi tempat struktur telinga dan membantu melindungi organ pendengaran.',occipital_bone:'Membentuk bagian belakang dan dasar tengkorak serta memiliki lubang tempat batang otak berlanjut ke sumsum tulang belakang.',sphenoid_bone:'Tulang berbentuk baji di dasar tengkorak yang menghubungkan beberapa tulang tengkorak.',ethmoid_bone:'Membentuk bagian rongga hidung dan dinding medial rongga mata.',mandible:'Tulang rahang bawah yang bergerak saat mengunyah dan berbicara.',maxilla:'Tulang rahang atas yang menopang gigi atas dan membentuk bagian langit-langit mulut serta rongga mata.',clavicle:'Tulang selangka yang menghubungkan tulang dada dengan bahu dan membantu menjaga posisi bahu.',scapula:'Tulang belikat di punggung atas yang menjadi tempat melekat banyak otot bahu.',sternum:'Tulang dada di tengah dada yang menjadi tempat melekat tulang rusuk bagian depan.',rib:'Tulang rusuk yang membentuk rongga dada dan membantu melindungi jantung serta paru-paru.',humerus:'Tulang lengan atas yang membentuk sendi bahu dan siku.',radius:'Tulang pengumpil di sisi ibu jari lengan bawah; membantu gerakan memutar lengan bawah.',ulna:'Tulang hasta di sisi kelingking lengan bawah yang berperan penting dalam membentuk sendi siku.',vertebra:'Ruas tulang belakang yang menopang tubuh, melindungi sumsum tulang belakang, dan memungkinkan gerak batang tubuh.',sacrum:'Tulang kelangkang di dasar tulang belakang yang menghubungkan tulang belakang dengan panggul.',coccyx:'Tulang ekor di ujung bawah tulang belakang dan menjadi tempat melekat sejumlah jaringan penyangga dasar panggul.',pelvis:'Rangka panggul yang menopang berat tubuh, melindungi organ di rongga panggul, dan menghubungkan batang tubuh dengan tungkai.',femur:'Tulang paha; tulang panjang terbesar yang menyalurkan beban tubuh antara panggul dan lutut.',patella:'Tempurung lutut yang melindungi bagian depan sendi lutut dan membantu kerja otot paha.',tibia:'Tulang kering yang menanggung sebagian besar beban tubuh pada tungkai bawah.',fibula:'Tulang betis yang membantu menstabilkan pergelangan kaki dan menjadi tempat melekat otot.',carpal:'Kelompok tulang kecil pergelangan tangan yang memungkinkan gerakan tangan.',metacarpal:'Tulang telapak tangan yang menghubungkan pergelangan tangan dengan jari.',phalanx:'Tulang jari tangan atau kaki yang membantu gerakan dan fungsi genggam atau pijakan.',tarsal:'Kelompok tulang pergelangan kaki yang membentuk bagian belakang kaki dan membantu menopang beban.',metatarsal:'Tulang telapak kaki yang membantu menopang berat tubuh dan menjaga keseimbangan saat berjalan.'};return notes[x.id]||('Bagian dari rangka pada wilayah '+regionName(x.region).toLowerCase()+'. Tulang ini membantu menopang dan membentuk tubuh, menjadi tempat melekat jaringan, serta melindungi struktur di sekitarnya.');}
 function functionDescription(x){
  const id=x.id||'', en=(x.en||'').toLowerCase();
@@ -288,7 +288,13 @@ function functionDescription(x){
 }
 function show(x){selected=x;selectionDisplayMode='highlight';const tools=document.querySelector('#muscle-display-tools');if(tools)tools.hidden=x.kind!=='muscle';document.querySelectorAll('[data-muscle-display]').forEach(b=>b.classList.toggle('active',b.dataset.muscleDisplay==='highlight'));const english=x.en||idName(x);const latin=x.la||'Nama Latin belum tersedia';const desc=functionDescription(x);document.querySelector('#type').textContent=x.kind==='muscle'?'OTOT':x.kind==='bone'?'TULANG':x.kind==='nerve'?'SARAF':x.kind==='ligament'?'LIGAMEN':'SENDI';document.querySelector('#name').textContent=idName(x);document.querySelector('#latin').textContent=latin;document.querySelector('#region').textContent=regionName(x.region);document.querySelector('#desc').textContent=desc;document.querySelector('#picked-en').textContent=english;document.querySelector('#picked-la').textContent=latin;document.querySelector('#picked-id').textContent=idName(x);document.querySelector('#picked-latin-detail').textContent=latin;document.querySelector('#picked-region').textContent=regionName(x.region)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'');document.querySelector('#picked-description').textContent=desc;document.querySelector('#picked-name').hidden=false;document.querySelector('#picked-detail').hidden=true;document.querySelector('#picked-name').setAttribute('aria-expanded','false');}
 function clearHighlight(){if(!root3d)return;root3d.traverse(o=>{if(o.isMesh&&originalMaterials.has(o.uuid))o.material=originalMaterials.get(o.uuid);});applyViewMode();}
-function muscleDepthForMesh(o,item=structureForObject(o)){if(o?.userData?.ecorcheLayer==='superficial muscles')return 1;if(o?.userData?.ecorcheLayer==='deep muscles')return 2;const n=Number(item?.layer);return Number.isFinite(n)&&n>0?(n<=1?1:2):1;}
+function muscleDepthForMesh(o,item=structureForObject(o)){
+ const n=Number(item?.layer);
+ if(Number.isFinite(n)&&n>0)return n<=1?1:2;
+ if(o?.userData?.ecorcheLayer==='superficial muscles')return 1;
+ if(o?.userData?.ecorcheLayer==='deep muscles')return 2;
+ return 1;
+}
 function selectedMuscleMeshes(x){const out=[];if(!root3d||!x)return out;root3d.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);if(item?.kind==='muscle'&&item.id===x.id&&(!x.side||item.side===x.side))out.push(o);});return out;}
 function applyMuscleDisplay(mode){
  if(!selected||selected.kind!=='muscle'||!root3d)return;
@@ -423,74 +429,54 @@ function frameVisibleAnatomy(){
  camera.updateProjectionMatrix();
  controls.update();
 }
+function anatomyMeshLabel(o){
+ const parts=[];let n=o,guard=0;
+ while(n&&n!==root3d.parent&&guard++<8){
+  for(const v of [n.name,n.userData?.name,n.userData?.originalName])if(v)parts.push(String(v));
+  n=n.parent;
+ }
+ return parts.join(' ').toLowerCase();
+}
+const deepMusclesUnder={
+ trapezius:[/rhomboid major/i,/rhomboid minor/i,/levator scapulae/i,/splenius capitis/i,/splenius cervicis/i,/splenius colli/i,/semispinalis capitis/i,/semispinalis cervicis/i],
+ pectoralis_major:[/pectoralis minor/i,/subclavius/i,/serratus anterior/i,/external intercostal/i],
+ deltoid:[/supraspinatus/i,/infraspinatus/i,/teres minor/i,/teres major/i,/subscapularis/i],
+ rectus_femoris:[/vastus intermedius/i,/vastus lateralis/i,/vastus medialis/i],
+ gluteus_maximus:[/gluteus medius/i,/gluteus minimus/i,/piriformis/i,/obturator internus/i],
+ latissimus_dorsi:[/serratus posterior inferior/i,/serratus posterior superior/i,/rhomboid major/i,/rhomboid minor/i],
+ biceps_brachii:[/brachialis/i,/coracobrachialis/i],
+ triceps_brachii:[/anconeus/i,/brachialis/i]
+};
+function isDeepUnderSelected(o,item,x){
+ const patterns=deepMusclesUnder[x?.id];
+ if(!patterns)return muscleDepthForMesh(o,item)===2;
+ const label=anatomyMeshLabel(o);
+ return patterns.some(pattern=>pattern.test(label));
+}
 function applyViewMode(){
  if(!root3d)return;
- activeDissectionArea=null;
- // Saat satu otot dipilih, batasi diseksi pada area anatomi lokal otot itu.
- // Dengan demikian lapisan dalam bahu tidak membuka seluruh tubuh.
- let localArea=null;
- if(kind==='muscle'&&selected?.kind==='muscle'){
-  const targets=selectedMuscleMeshes(selected);
-  if(targets.length){
-   localArea=new THREE.Box3();
-   targets.forEach(mesh=>localArea.expandByObject(mesh));
-   const size=localArea.getSize(new THREE.Vector3());
-   // Perluas area diseksi agar otot yang terletak di bawah/berdekatan
-   // tetap masuk, misalnya pectoralis minor di bawah pectoralis major.
-   // Diseksi lokal mengikuti ukuran otot yang dipilih, bukan seluruh badan.
-   // Margin cukup untuk menampilkan otot tepat di bawahnya tanpa membuka
-   // struktur dari dada/punggung atau anggota gerak yang berjauhan.
-   // Beri ruang lebih besar untuk otot yang berada tepat di bawah
-   // otot terpilih (contoh: vastus intermedius di bawah rectus femoris).
-   localArea.expandByVector(new THREE.Vector3(
-    Math.max(size.x*.32,.08),Math.max(size.y*.32,.08),Math.max(size.z*.32,.08)
-   ));
-   activeDissectionArea=localArea.clone();
-  }
- }
+ const focusedDeep=kind==='muscle'&&muscleLayer==='2'&&selected?.kind==='muscle';
  root3d.traverse(o=>{
   if(!o.isMesh)return;
   const item=structureForObject(o);
-  const inRegion=region==='all'||(item&&regionName(item.region)===region);
   const isEcorcheMuscle=o.userData.ecorcheLayer==='superficial muscles'||o.userData.ecorcheLayer==='deep muscles';
   const isMuscle=item?.kind==='muscle'||isEcorcheMuscle;
   const base=originalMaterials.get(o.uuid);
   if(base)o.material=base;
   if(kind==='muscle'){
-   // Gunakan lapisan katalog bila mesh berhasil dipetakan. Metadata aset
-   // Écorché hanya menjadi fallback karena aset itu sendiri mengelompokkan
-   // otot menjadi superficial/deep, sedangkan katalog SATRIA memiliki 4 level.
-   const mappedLayer=Number(item?.layer);
-   const layerNumber=Number.isFinite(mappedLayer)&&mappedLayer>0?(mappedLayer<=1?1:2):
-    o.userData.ecorcheLayer==='superficial muscles'?1:
-    o.userData.ecorcheLayer==='deep muscles'?2:NaN;
-   // Tampilkan hanya lapisan yang dipilih. Saat memilih DALAM,
-   // lapisan luar disembunyikan agar otot di bawahnya terlihat jelas.
-   const chosenLayer=Number(muscleLayer);
-   const layerAllowed=muscleLayer==='all'||(Number.isFinite(layerNumber)&&layerNumber===chosenLayer);
-   const meshBounds=new THREE.Box3().setFromObject(o);
-   const inSelectedArea=!localArea||localArea.intersectsBox(meshBounds);
-   o.visible=!!(isMuscle&&inRegion&&layerAllowed&&inSelectedArea);
+   const depth=muscleDepthForMesh(o,item);
+   const isMappedDeep=focusedDeep&&isDeepUnderSelected(o,item,selected);
+   const visibleMuscle=muscleLayer==='all'?isMuscle:
+    muscleLayer==='1'?(isMuscle&&depth===1):
+    focusedDeep?isMappedDeep:(isMuscle&&depth===2);
+   o.visible=!!visibleMuscle;
    o.renderOrder=0;
-   // Beberapa aset Écorché menggabungkan seluruh otot dalam satu mesh.
-   // Potong mesh gabungan pada kotak diseksi lokal agar memilih DALAM
-   // tidak menampilkan otot dalam dari seluruh tubuh sekaligus.
-   if(o.visible&&localArea&&!meshBounds.isEmpty()){
-    const clipBox=localArea.clone();
-    const planes=[
-     new THREE.Plane(new THREE.Vector3(1,0,0),-clipBox.min.x),
-     new THREE.Plane(new THREE.Vector3(-1,0,0),clipBox.max.x),
-     new THREE.Plane(new THREE.Vector3(0,1,0),-clipBox.min.y),
-     new THREE.Plane(new THREE.Vector3(0,-1,0),clipBox.max.y),
-     new THREE.Plane(new THREE.Vector3(0,0,1),-clipBox.min.z),
-     new THREE.Plane(new THREE.Vector3(0,0,-1),clipBox.max.z)
-    ];
-    const clipped=m=>{const c=m.clone();c.clippingPlanes=planes;c.clipShadows=true;c.needsUpdate=true;return c;};
-    o.material=Array.isArray(base)?base.map(clipped):clipped(base);
+   if(o.visible&&focusedDeep&&isMappedDeep&&base){
+    const yellow=m=>{const c=m.clone();c.color.set('#ffd21f');if(c.emissive){c.emissive.set('#7b5b00');c.emissiveIntensity=.18;}c.roughness=.66;c.needsUpdate=true;return c;};
+    o.material=Array.isArray(base)?base.map(yellow):yellow(base);
    }
-   
   }else if(kind==='bone'){
-   o.visible=item?.kind==='bone';
+   o.visible=item?.kind==='bone'||o.userData.anatomyKind==='bone';
    o.renderOrder=0;
   }else{
    o.visible=false;
