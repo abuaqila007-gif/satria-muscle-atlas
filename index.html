@@ -411,7 +411,38 @@ function frameVisibleAnatomy(){
  camera.updateProjectionMatrix();
  controls.update();
 }
-function applyViewMode(){if(!root3d)return;root3d.traverse(o=>{if(!o.isMesh)return;const item=structureForObject(o);const inRegion=region==='all'||(item&&regionName(item.region)===region);const muscleVisible=item?.kind==='muscle'&&inRegion&&(muscleLayer==='all'||Number(item.layer)===Number(muscleLayer));o.visible=kind==='bone'?item?.kind==='bone':kind==='muscle'?(muscleVisible||(!item&&o.userData.anatomyKind==='base'&&region==='all')):kind==='nerve'?o.userData.anatomyKind==='nerve'&&(item?.kind==='nerve'||!item):kind==='joint'?o.userData.anatomyKind==='base'&&item?.kind==='bone':kind==='ligament'?false:false;});}
+function applyViewMode(){
+ if(!root3d)return;
+ root3d.traverse(o=>{
+  if(!o.isMesh)return;
+  const item=structureForObject(o);
+  const inRegion=region==='all'||(item&&regionName(item.region)===region);
+  const isMuscle=item?.kind==='muscle';
+  const isSelectedLayer=muscleLayer==='all'||Number(item?.layer)===Number(muscleLayer);
+  if(kind==='muscle'){
+   // Keep the full muscle anatomy as a spatial reference. The chosen layer
+   // remains solid; surrounding layers become translucent instead of vanishing.
+   o.visible=isMuscle&&inRegion;
+   const base=originalMaterials.get(o.uuid);
+   if(base)o.material=base;
+   if(o.visible&&muscleLayer!=='all'&&!isSelectedLayer&&base){
+    const ghost=m=>{const c=m.clone();c.transparent=true;c.opacity=.16;c.depthWrite=false;c.side=THREE.DoubleSide;return c;};
+    o.material=Array.isArray(base)?base.map(ghost):ghost(base);
+    o.renderOrder=1;
+   }else{
+    o.renderOrder=0;
+   }
+  }else if(kind==='bone'){
+   o.visible=item?.kind==='bone';
+   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
+   o.renderOrder=0;
+  }else{
+   o.visible=false;
+   const base=originalMaterials.get(o.uuid);if(base)o.material=base;
+   o.renderOrder=0;
+  }
+ });
+}
 function toggleJointAtlas(){const atlas=document.querySelector('#joint-atlas');const active=kind==='joint';if(atlas){atlas.classList.toggle('visible',active);atlas.setAttribute('aria-hidden',String(!active));}viewer.classList.toggle('joint-static',active);jointZoomHint.style.display=active?'block':'none';posterPointers.clear();if(active)resetJointPosterZoom();else resetJointPosterZoom();document.querySelector('.anatomy-mode').classList.toggle('joint-mode',active);document.querySelector('#picked-name').hidden=active;document.querySelector('#picked-detail').hidden=true;controls.enabled=!active;if(active&&root3d){const box=new THREE.Box3().setFromObject(root3d);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());const fov=THREE.MathUtils.degToRad(camera.fov);const distance=Math.max(size.y/(2*Math.tan(fov/2)),size.x/(2*Math.tan(fov/2)))*1.20;controls.target.copy(center);camera.position.set(center.x,center.y,center.z+distance);camera.near=Math.max(.01,distance/100);camera.far=Math.max(100,distance*20);camera.updateProjectionMatrix();camera.lookAt(center);controls.update();}}
 
 function syncMuscleLayerUI(){const box=document.querySelector('#muscle-layers');if(!box)return;box.classList.toggle('visible',kind==='muscle');const title=box.querySelector('.muscle-layers-title');if(title)title.textContent='LAPISAN OTOT · '+(region==='all'?'SEMUA WILAYAH':region.toUpperCase());box.querySelectorAll('[data-muscle-layer]').forEach(b=>b.classList.toggle('active',b.dataset.muscleLayer===String(muscleLayer)));}
