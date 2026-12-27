@@ -725,7 +725,8 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
   function visibleItems(){return structures.filter(x=>((activeKind==='nerve'||activeKind==='joint')||regionMatch[activeRegion](x.region))&&(activeKind==='all'||x.kind===activeKind)&&(!search.value||label(x).toLowerCase().includes(search.value.toLowerCase())||(x.la||'').toLowerCase().includes(search.value.toLowerCase()))&&(x.kind!=='muscle'||x.layer<=layer))}
   function refresh(){
    const extraOnly=activeKind==='nerve'||activeKind==='joint';
-   model.visible=!extraOnly;
+   model.visible=true;
+   model.traverse(o=>{if(o.isMesh)o.visible=!extraOnly;});
    const items=visibleItems();count.textContent=items.length+' struktur tersedia · '+({all:'semua sistem',muscle:'otot',bone:'tulang',nerve:'saraf',joint:'sendi & ligamen'}[activeKind]||activeKind);
    list.innerHTML='';items.slice(0,500).forEach(x=>{const b=document.createElement('button');b.className='a3d-item'+(selected?.mesh===x.mesh?' active':'');b.innerHTML='<span></span><small></small>';b.querySelector('span').textContent=x.en+(x.side==='r'?' · kanan':x.side==='l'?' · kiri':'');b.querySelector('small').textContent=({muscle:'OTOT',bone:'TULANG',nerve:'SARAF',joint:'SENDI'}[x.kind]||x.kind.toUpperCase())+' · '+(x.la||'Anatomi 3D');b.addEventListener('click',()=>select(x));list.append(b)});
    for(const [mesh,o] of meshByName){const x=o.userData.atlas;const regionOk=(activeKind==='nerve'||activeKind==='joint')||regionMatch[activeRegion](x.region),kindOk=activeKind==='all'||x.kind===activeKind,layerOk=x.kind!=='muscle'||x.layer<=layer;o.visible=regionOk&&kindOk&&layerOk&&(!isolated||!selected||x.mesh===selected.mesh);setOpacity(o,opacity);setHighlight(o,selected?.mesh===x.mesh)}
