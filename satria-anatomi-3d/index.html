@@ -14,13 +14,13 @@
 .ja-stage{position:absolute;z-index:2;top:54px;left:0;right:0;bottom:39%;pointer-events:auto;touch-action:none}
 .ja-pin{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;border:2px solid #fff;background:#a80f28;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 4px #e9c75b66,0 2px 9px #000b;pointer-events:auto;cursor:pointer;padding:0}
 .ja-pin:active,.ja-pin.active{background:#12a9e8;box-shadow:0 0 0 5px #7ce4ff66,0 0 16px #14bfff}
-.ja-drawer{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;height:37%;min-height:190px;max-height:310px;border:1px solid #536071;border-radius:16px;background:rgba(13,19,27,.94);backdrop-filter:blur(12px);box-shadow:0 -8px 26px #0008;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
-.ja-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px 5px;font-size:11px;letter-spacing:1px;color:#f5d77e}
+.ja-drawer{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;height:39%;min-height:190px;max-height:340px;box-sizing:border-box;border:1px solid #536071;border-radius:16px;background:rgba(13,19,27,.97);backdrop-filter:blur(12px);box-shadow:0 -8px 26px #0008;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
+.ja-drawer-head{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;padding:8px 11px 6px;font-size:11px;letter-spacing:1px;color:#f5d77e}
 .ja-drawer-head span{font-size:9px;letter-spacing:0;color:#aab8c8;font-weight:500}
-.ja-selected{margin:0 9px 7px;padding:7px 9px;border-radius:10px;background:#202b38;border-left:3px solid #d9b64e;min-height:42px}
+.ja-selected{flex:0 0 auto;box-sizing:border-box;max-height:78px;overflow-y:auto;margin:0 9px 7px;padding:7px 9px;border-radius:10px;background:#202b38;border-left:3px solid #d9b64e;min-height:42px}
 .ja-selected strong{display:block;font-size:11px;color:#fff}
 .ja-selected small{display:block;font-size:9px;line-height:1.3;color:#c2ccd7;margin-top:2px}
-.ja-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 9px 9px;overflow-y:auto;overscroll-behavior:contain}
+.ja-catalog{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;gap:6px;padding:0 9px 9px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .ja-joint-card{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:6px;min-height:43px;padding:6px 7px;border:1px solid #394757;border-radius:9px;background:#1a2531;color:#fff;cursor:pointer}
 .ja-joint-card>span{grid-row:1/3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#851026;color:#ffe08a;font-size:9px;font-weight:900}
 .ja-joint-card b{font-size:10px;line-height:1.15}
@@ -33,7 +33,7 @@
 .joint-zoom-hint{display:block;position:absolute;z-index:9;right:10px;top:8px;padding:5px 8px;border-radius:14px;background:#101820b8;color:#d9eaff;font-size:9px;pointer-events:none}
 .anatomy-mode.joint-mode{display:none!important}
 .viewer.joint-static .tools,.viewer.joint-static .picked-name,.viewer.joint-static .picked-detail{display:none!important}
-@media(max-width:390px){.ja-drawer{left:6px;right:6px;height:39%;min-height:185px}.ja-joint-card{min-height:40px;padding:5px}.ja-joint-card b{font-size:9px}.ja-joint-card small{font-size:7px}.ja-stage{bottom:41%}.ja-pin{width:22px;height:22px}}
+@media(max-width:390px){.ja-drawer{left:6px;right:6px;height:40%;min-height:190px}.ja-selected{max-height:72px}.ja-joint-card{min-height:40px;padding:5px}.ja-joint-card b{font-size:9px}.ja-joint-card small{font-size:7px}.ja-stage{bottom:42%}.ja-pin{width:22px;height:22px}}
 @media(min-width:900px){.ja-drawer{left:18%;right:18%;height:34%;max-height:340px}.ja-stage{bottom:36%}.ja-joint-card b{font-size:12px}.ja-joint-card small{font-size:10px}.ja-selected strong{font-size:13px}.ja-selected small{font-size:11px}}
 </style></head><body>
 <div id="splash" class="splash"><div class="intro"><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi DiBuat Oleh Satria Recovery Indonesia · Model saraf & ligamen: Marrow, Z-Anatomy, BodyParts3D (CC BY-SA 4.0).</footer></div>
@@ -150,8 +150,7 @@ function showJointAtlasDetail(index){
 }
 document.querySelectorAll('.ja-interactive').forEach(button=>button.addEventListener('click',ev=>{
  ev.stopPropagation();const index=Number(button.dataset.jointIndex);showJointAtlasDetail(index);
- const selectedCard=document.querySelector('.ja-joint-card[data-joint-index="'+index+'"]');
- if(selectedCard)selectedCard.scrollIntoView({block:'nearest',behavior:'smooth'});
+
 }));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();raycaster.params.Line.threshold=.075;raycaster.params.Points.threshold=.075;let tapStart=null;
 function meshKey(v=''){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
