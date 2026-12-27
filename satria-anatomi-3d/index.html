@@ -125,7 +125,6 @@ const jointAtlasNode=document.querySelector('#joint-atlas');
 viewer.insertBefore(jointPoster,renderer.domElement);
 jointPoster.appendChild(renderer.domElement);
 if(jointAtlasNode)jointPoster.appendChild(jointAtlasNode);
-const jointZoomHint=document.createElement('div');jointZoomHint.className='joint-zoom-hint';jointZoomHint.textContent='Cubit untuk zoom · geser untuk melihat';viewer.appendChild(jointZoomHint);
 let posterScale=1,posterX=0,posterY=0,posterPointers=new Map(),pinchStart=0,pinchScale=1,lastTapAt=0,lastTapPoint=null;
 function applyJointPosterTransform(){jointPoster.style.transform='translate3d('+posterX+'px,'+posterY+'px,0) scale('+posterScale+')';}
 function resetJointPosterZoom(){posterScale=1;posterX=0;posterY=0;applyJointPosterTransform();}
