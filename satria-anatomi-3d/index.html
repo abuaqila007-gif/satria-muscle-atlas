@@ -11,15 +11,15 @@
 .ja-eyebrow{font-size:9px;letter-spacing:2px;font-weight:800;color:#e7c46b}
 .ja-title{font-size:clamp(15px,4vw,21px);font-weight:950;letter-spacing:1.4px;color:#fff}
 .ja-subtitle{font-size:10px;color:#d2d9e3;margin-top:3px}
-.ja-stage{position:absolute;z-index:2;top:54px;left:0;right:0;bottom:39%;pointer-events:auto;touch-action:none}
+.ja-stage{position:absolute;z-index:2;top:54px;left:0;right:0;bottom:46%;pointer-events:auto;touch-action:none}
 .ja-pin{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;border:2px solid #fff;background:#a80f28;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 4px #e9c75b66,0 2px 9px #000b;pointer-events:auto;cursor:pointer;padding:0}
 .ja-pin:active,.ja-pin.active{background:#12a9e8;box-shadow:0 0 0 5px #7ce4ff66,0 0 16px #14bfff}
-.ja-drawer{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;height:39%;min-height:190px;max-height:340px;box-sizing:border-box;border:1px solid #536071;border-radius:16px;background:rgba(13,19,27,.97);backdrop-filter:blur(12px);box-shadow:0 -8px 26px #0008;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
+.ja-drawer{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;height:45%;min-height:225px;max-height:440px;box-sizing:border-box;border:1px solid #536071;border-radius:16px;background:rgba(13,19,27,.98);backdrop-filter:blur(12px);box-shadow:0 -8px 26px #0008;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
 .ja-drawer-head{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;padding:8px 11px 6px;font-size:11px;letter-spacing:1px;color:#f5d77e}
 .ja-drawer-head span{font-size:9px;letter-spacing:0;color:#aab8c8;font-weight:500}
-.ja-selected{flex:0 0 auto;box-sizing:border-box;max-height:78px;overflow-y:auto;margin:0 9px 7px;padding:7px 9px;border-radius:10px;background:#202b38;border-left:3px solid #d9b64e;min-height:42px}
-.ja-selected strong{display:block;font-size:11px;color:#fff}
-.ja-selected small{display:block;font-size:9px;line-height:1.3;color:#c2ccd7;margin-top:2px}
+.ja-selected{flex:0 0 auto;box-sizing:border-box;max-height:66px;overflow-y:auto;margin:0 9px 6px;padding:6px 9px;border-radius:10px;background:#202b38;border-left:3px solid #d9b64e;min-height:38px}
+.ja-selected strong{display:block;font-size:11px;color:#fff;line-height:1.2}
+.ja-selected small{display:block;font-size:8.5px;line-height:1.25;color:#c2ccd7;margin-top:2px}
 .ja-catalog{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;gap:6px;padding:0 9px 9px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .ja-joint-card{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:6px;min-height:43px;padding:6px 7px;border:1px solid #394757;border-radius:9px;background:#1a2531;color:#fff;cursor:pointer}
 .ja-joint-card>span{grid-row:1/3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#851026;color:#ffe08a;font-size:9px;font-weight:900}
@@ -33,8 +33,8 @@
 .joint-zoom-hint{display:block;position:absolute;z-index:9;right:10px;top:8px;padding:5px 8px;border-radius:14px;background:#101820b8;color:#d9eaff;font-size:9px;pointer-events:none}
 .anatomy-mode.joint-mode{display:none!important}
 .viewer.joint-static .tools,.viewer.joint-static .picked-name,.viewer.joint-static .picked-detail{display:none!important}
-@media(max-width:390px){.ja-drawer{left:6px;right:6px;height:40%;min-height:190px}.ja-selected{max-height:72px}.ja-joint-card{min-height:40px;padding:5px}.ja-joint-card b{font-size:9px}.ja-joint-card small{font-size:7px}.ja-stage{bottom:42%}.ja-pin{width:22px;height:22px}}
-@media(min-width:900px){.ja-drawer{left:18%;right:18%;height:34%;max-height:340px}.ja-stage{bottom:36%}.ja-joint-card b{font-size:12px}.ja-joint-card small{font-size:10px}.ja-selected strong{font-size:13px}.ja-selected small{font-size:11px}}
+@media(max-width:390px){.ja-drawer{left:6px;right:6px;height:46%;min-height:220px;max-height:430px}.ja-selected{max-height:62px}.ja-joint-card{min-height:39px;padding:5px}.ja-joint-card b{font-size:9px}.ja-joint-card small{font-size:7px}.ja-stage{bottom:47%}.ja-pin{width:22px;height:22px}}
+@media(min-width:900px){.ja-drawer{left:18%;right:18%;height:38%;max-height:390px}.ja-stage{bottom:40%}.ja-joint-card b{font-size:12px}.ja-joint-card small{font-size:10px}.ja-selected strong{font-size:13px}.ja-selected small{font-size:10px}}
 </style></head><body>
 <div id="splash" class="splash"><div class="intro"><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi DiBuat Oleh Satria Recovery Indonesia · Model saraf & ligamen: Marrow, Z-Anatomy, BodyParts3D (CC BY-SA 4.0).</footer></div>
 <header class="top">SATRIA ANATOMI 3D<div class="sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div></header>
@@ -61,6 +61,14 @@
     <button class="ja-pin ja-interactive" data-joint-index="6" style="left:57%;top:80%" aria-label="Sendi lutut kanan">7</button>
     <button class="ja-pin ja-interactive" data-joint-index="7" style="left:43%;top:92%" aria-label="Pergelangan kaki kiri">8</button>
     <button class="ja-pin ja-interactive" data-joint-index="7" style="left:57%;top:92%" aria-label="Pergelangan kaki kanan">8</button>
+    <button class="ja-pin ja-interactive" data-joint-index="8" style="left:46%;top:65%" aria-label="Sendi sakroiliaka kiri">9</button>
+    <button class="ja-pin ja-interactive" data-joint-index="8" style="left:54%;top:65%" aria-label="Sendi sakroiliaka kanan">9</button>
+    <button class="ja-pin ja-interactive" data-joint-index="9" style="left:24%;top:58%" aria-label="Pangkal jari tangan kiri">10</button>
+    <button class="ja-pin ja-interactive" data-joint-index="9" style="left:76%;top:58%" aria-label="Pangkal jari tangan kanan">10</button>
+    <button class="ja-pin ja-interactive" data-joint-index="10" style="left:46%;top:97%" aria-label="Pangkal jari kaki kiri">11</button>
+    <button class="ja-pin ja-interactive" data-joint-index="10" style="left:54%;top:97%" aria-label="Pangkal jari kaki kanan">11</button>
+    <button class="ja-pin ja-interactive" data-joint-index="11" style="left:50%;top:38%" aria-label="Sendi antarruas tulang belakang bagian dada">12</button>
+    <button class="ja-pin ja-interactive" data-joint-index="11" style="left:50%;top:49%" aria-label="Sendi antarruas tulang belakang bagian pinggang">12</button>
   </div>
   <section class="ja-drawer">
     <div class="ja-drawer-head"><b>DAFTAR SENDI</b><span>Ketuk untuk detail</span></div>
@@ -143,10 +151,25 @@ const jointAtlasData=[
 ];
 function showJointAtlasDetail(index){
  const item=jointAtlasData[index];if(!item)return;
- document.querySelectorAll('.ja-joint-card').forEach(b=>b.classList.toggle('active',Number(b.dataset.jointIndex)===index));
- document.querySelectorAll('.ja-pin').forEach(b=>b.classList.toggle('active',Number(b.dataset.jointIndex)===index));
+ const cards=[...document.querySelectorAll('.ja-joint-card')];
+ cards.forEach(b=>b.classList.toggle('active',Number(b.dataset.jointIndex)===index));
+ document.querySelectorAll('.ja-pin').forEach(b=>{
+  const active=Number(b.dataset.jointIndex)===index;
+  b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',String(active));
+ });
  const panel=document.querySelector('#ja-selected');
  panel.innerHTML='<strong>'+item.name+'</strong><small><b>'+item.latin+'</b> · '+item.region+'<br>'+item.type+'<br>'+item.note+'</small>';
+ // Keep the selected row visible by scrolling only the inner catalogue,
+ // never the page or the whole anatomy viewer.
+ const catalog=document.querySelector('.ja-catalog');
+ const card=cards.find(b=>Number(b.dataset.jointIndex)===index);
+ if(catalog&&card){
+  const c=catalog.getBoundingClientRect(),r=card.getBoundingClientRect();
+  if(r.top<c.top||r.bottom>c.bottom){
+   catalog.scrollTop+=r.top-c.top-(catalog.clientHeight-r.height)/2;
+  }
+ }
 }
 document.querySelectorAll('.ja-interactive').forEach(button=>button.addEventListener('click',ev=>{
  ev.stopPropagation();const index=Number(button.dataset.jointIndex);showJointAtlasDetail(index);
