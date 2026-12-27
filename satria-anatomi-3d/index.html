@@ -339,8 +339,7 @@ function applyMuscleDisplay(mode){
   }
   if(o.visible&&base&&muscleLayer!=='all'&&isMuscle)o.material=muscleLayerMaterial(base,depth,muscleLayer==='2'&&depth===1);
   if(o.visible&&isTarget&&mode!=='fade'){
-   const targetDepth=depth;const tint=m=>{const c=m.clone();const color=targetDepth===1?'#168bff':'#ffd21f';c.color.set(color);c.emissive.set(targetDepth===1?'#064b91':'#8a6800');c.emissiveIntensity=.42;c.roughness=.48;return c;};
-   o.material=Array.isArray(o.material)?o.material.map(tint):tint(o.material);
+   o.material=selectedMuscleRedMaterial(o.material||base);
   }
  });
  document.querySelectorAll('[data-muscle-display]').forEach(b=>b.classList.toggle('active',b.dataset.muscleDisplay===mode));
@@ -391,10 +390,9 @@ function focusStructure(x,hitPoint=null,hitObject=null){
     matched.push(o);
     const base=originalMaterials.get(o.uuid)||o.material;
     const tint=()=>{
-      // Otot luar disorot biru; otot dalam disorot kuning.
-      const muscleDepth=x.kind==='muscle'?muscleDepthForMesh(o,resolved):0;
-      const highlightColor=x.kind==='muscle'?(muscleDepth===1?'#168bff':'#ffd21f'):'#D52B3E';
-      const emissiveColor=x.kind==='muscle'?(muscleDepth===1?'#064b91':'#8a6800'):'#6F0717';
+      // Semua otot yang dipilih selalu merah, baik lapisan luar maupun dalam.
+      const highlightColor='#E32636';
+      const emissiveColor='#750B18';
       return new THREE.MeshStandardMaterial({
         color:new THREE.Color(highlightColor),
         emissive:new THREE.Color(emissiveColor),
@@ -498,6 +496,17 @@ function muscleLayerMaterial(base,depth,context=false){
  };
  return Array.isArray(base)?base.map(tint):tint(base);
 }
+function selectedMuscleRedMaterial(base){
+ const tint=m=>{
+  const c=m.clone();
+  c.map=null;c.vertexColors=false;
+  c.color.set('#e32636');
+  if(c.emissive){c.emissive.set('#750b18');c.emissiveIntensity=.78;}
+  c.transparent=false;c.opacity=1;c.depthWrite=true;c.roughness=.58;c.needsUpdate=true;
+  return c;
+ };
+ return Array.isArray(base)?base.map(tint):tint(base);
+}
 function applyViewMode(){
  if(!root3d)return;
  const focusedDeep=kind==='muscle'&&muscleLayer==='2'&&!!(deepLayerParent||selected?.kind==='muscle');
@@ -526,6 +535,10 @@ function applyViewMode(){
     const context=focusedDeep&&depth===1;
     o.material=muscleLayerMaterial(base,depth,context);
    }
+   // The complete superficial body remains blue as the layer context.
+   // Only the currently selected muscle is changed to red.
+   const selectedHere=!!(o.visible&&selected?.kind==='muscle'&&item?.kind==='muscle'&&item.id===selected.id&&(!selected.side||!item.side||item.side===selected.side));
+   if(selectedHere&&base)o.material=selectedMuscleRedMaterial(base);
   }else if(kind==='bone'){
    o.visible=item?.kind==='bone'||o.userData.anatomyKind==='bone';
    o.renderOrder=0;
