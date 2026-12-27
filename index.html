@@ -423,7 +423,7 @@ function applyViewMode(){
   if(kind==='muscle'){
    // Dissection mode: remove superficial layers from view and reveal the
    // selected layer together with all deeper layers. Avoid ghosted overlays.
-   const atOrBelow=muscleLayer==='all'||Number(item?.layer)>=Number(muscleLayer);
+   const atOrBelow=muscleLayer==='all'||Number(item?.layer)===Number(muscleLayer);
    o.visible=!!(isMuscle&&inRegion&&atOrBelow);
    o.renderOrder=0;
   }else if(kind==='bone'){
