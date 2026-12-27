@@ -11,15 +11,15 @@
 .joint-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .joint-arrows path{fill:none;stroke:#f4f7ff;stroke-width:.38;stroke-linecap:round;stroke-linejoin:round;opacity:.96;filter:drop-shadow(0 1px 2px #000)}
 .joint-arrows circle{fill:#16bfff;stroke:#d9f7ff;stroke-width:.55;filter:drop-shadow(0 0 2px #00bfff)}
-.ja-label{position:absolute;width:31%;min-height:0;padding:2px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:10px;line-height:1.2;font-weight:900;text-align:left;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000,1px 0 2px #000,-1px 0 2px #000}
-.ja-label small{display:block;margin-top:3px;color:#ffe08a;font-size:8px;line-height:1.2;font-weight:700;text-shadow:0 2px 3px #000,0 0 5px #000}
+.ja-label{position:absolute;width:30%;min-height:0;padding:2px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:clamp(8px,2.35vw,11px);line-height:1.18;font-weight:900;text-align:left;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000,1px 0 2px #000,-1px 0 2px #000}
+.ja-label small{display:block;margin-top:2px;color:#ffe08a;font-size:clamp(7px,1.9vw,9px);line-height:1.18;font-weight:700;text-shadow:0 2px 3px #000,0 0 5px #000}
 .joint-poster-layer{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;will-change:transform}
 .viewer.joint-static .joint-poster-layer{pointer-events:auto;cursor:grab}
 .viewer.joint-static .joint-poster-layer:active{cursor:grabbing}
 .viewer.joint-static canvas{pointer-events:none;touch-action:none}
 .joint-zoom-hint{display:none;position:absolute;z-index:9;right:10px;top:12px;padding:5px 8px;border-radius:14px;background:#101820b8;color:#d9eaff;font-size:10px;pointer-events:none}
 .ja-label.left{left:2%}.ja-label.right{right:2%}
-.ja1{top:7%}.ja2{top:17%}.ja3{top:27%}.ja4{top:37%}.ja5{top:47%}.ja6{top:57%}
+.ja1{top:7%}.ja2{top:18%}.ja3{top:29%}.ja4{top:40%}.ja5{top:51%}.ja6{top:62%}.ja7{top:73%}
 .anatomy-mode.joint-mode{display:none!important}
 
 .viewer.joint-static .tools,.viewer.joint-static .picked-name,.viewer.joint-static .picked-detail{display:none!important}
@@ -30,47 +30,34 @@
 <main class="layout"><aside class="panel"><b>JENIS ANATOMI</b><div class="tabs"><button class="active" data-kind="muscle">Otot</button><button data-kind="bone">Tulang</button><button data-kind="nerve">Saraf</button><button data-kind="joint">Sendi</button><button data-kind="ligament">Ligamen</button></div><input id="search" class="search" placeholder="Cari nama anatomi..."><b>WILAYAH TUBUH</b><div class="regions"><button data-region="all">Semua</button><button data-region="Kepala">Kepala</button><button data-region="Badan">Badan</button><button data-region="Lengan">Lengan</button><button data-region="Tungkai">Tungkai</button></div><p id="count" class="muted">Memuat data...</p><div id="items" class="items"></div></aside>
 <section class="panel"><b>MODEL ANATOMI 3D</b><div id="viewer" class="viewer"><div id="status" class="muted" style="position:absolute;top:12px;left:12px">Menyiapkan model 3D...</div><div id="viewer-catalog" class="viewer-catalog" aria-live="polite"></div>
 <div class="anatomy-mode" role="group" aria-label="Pilih tampilan anatomi"><button type="button" data-view="muscle" class="active">OTOT</button><button type="button" data-view="bone">TULANG</button><button type="button" data-view="nerve">SARAF</button><button type="button" data-view="joint">SENDI</button><button type="button" data-view="ligament">LIGAMEN</button></div><button id="picked-name" class="picked-name" type="button" aria-expanded="false"><span class="picked-kicker">ANATOMI TERPILIH · KETUK UNTUK DETAIL</span><strong id="picked-en">Ketuk bagian otot pada model</strong><small id="picked-la">Nama Latin akan tampil di sini</small><span class="picked-chevron">⌄</span></button><div id="picked-detail" class="picked-detail" hidden><div><b>Nama Indonesia</b><p id="picked-id">—</p></div><div><b>Nama Latin</b><p id="picked-latin-detail">—</p></div><div><b>Wilayah</b><p id="picked-region">—</p></div><div><b>Keterangan</b><p id="picked-description">Pilih bagian pada model untuk melihat informasi.</p></div><button id="close-picked" type="button">Tutup detail</button></div><div class="tools"><button id="front">Depan</button><button id="back">Belakang</button><button id="reset">Reset</button></div><div id="joint-atlas" aria-hidden="true">
-<div class="joint-atlas-title">ATLAS SENDI · POSISI UTAMA</div>
+<div class="joint-atlas-title">ATLAS SENDI · LOKASI ANATOMI UTAMA</div>
 <svg class="joint-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 <defs><marker id="jointArrowHead" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4 Z" fill="#f4f7ff"/></marker></defs>
-<!-- callout leaders: each line now ends at the matching anatomical landmark -->
-<path d="M32 9 L42 9 L49 10" marker-end="url(#jointArrowHead)"/>
-<path d="M68 9 L59 9 L51 15" marker-end="url(#jointArrowHead)"/>
-<path d="M32 19 L36 19 L39 23" marker-end="url(#jointArrowHead)"/>
-<path d="M68 19 L67 28 L68 38" marker-end="url(#jointArrowHead)"/>
-<path d="M32 29 L29 38 L27 47" marker-end="url(#jointArrowHead)"/>
-<path d="M68 29 L71 40 L72 51" marker-end="url(#jointArrowHead)"/>
-<path d="M32 39 L38 47 L44 55" marker-end="url(#jointArrowHead)"/>
-<path d="M68 39 L62 47 L56 55" marker-end="url(#jointArrowHead)"/>
-<path d="M32 49 L38 61 L44 73" marker-end="url(#jointArrowHead)"/>
-<path d="M68 49 L62 61 L56 73" marker-end="url(#jointArrowHead)"/>
-<path d="M32 59 L39 75 L44 89" marker-end="url(#jointArrowHead)"/>
-<path d="M68 59 L63 77 L59 92" marker-end="url(#jointArrowHead)"/>
-<!-- bilateral location markers -->
-<circle cx="50" cy="10" r="1.05"/><circle cx="50" cy="15" r="1.05"/>
-<circle cx="39" cy="23" r="1.05"/><circle cx="61" cy="23" r="1.05"/>
-<circle cx="32" cy="38" r="1.05"/><circle cx="68" cy="38" r="1.05"/>
-<circle cx="27" cy="47" r="1.05"/><circle cx="73" cy="47" r="1.05"/>
-<circle cx="28" cy="51" r="1.05"/><circle cx="72" cy="51" r="1.05"/>
-<circle cx="44" cy="55" r="1.05"/><circle cx="56" cy="55" r="1.05"/>
-<circle cx="44" cy="73" r="1.05"/><circle cx="56" cy="73" r="1.05"/>
-<circle cx="44" cy="89" r="1.05"/><circle cx="56" cy="89" r="1.05"/>
-<circle cx="41" cy="92" r="1.05"/><circle cx="59" cy="92" r="1.05"/>
+<path d="M31 8 L41 8 L50 10" marker-end="url(#jointArrowHead)"/><path d="M69 8 L59 8 L50 15" marker-end="url(#jointArrowHead)"/>
+<path d="M31 19 L36 19 L39 23" marker-end="url(#jointArrowHead)"/><path d="M69 19 L64 22 L61 24" marker-end="url(#jointArrowHead)"/>
+<path d="M31 30 L29 36 L32 38" marker-end="url(#jointArrowHead)"/><path d="M69 30 L71 36 L68 38" marker-end="url(#jointArrowHead)"/>
+<path d="M31 41 L28 45 L27 47" marker-end="url(#jointArrowHead)"/><path d="M69 41 L72 46 L73 51" marker-end="url(#jointArrowHead)"/>
+<path d="M31 52 L38 54 L44 55" marker-end="url(#jointArrowHead)"/><path d="M69 52 L62 54 L56 55" marker-end="url(#jointArrowHead)"/>
+<path d="M31 63 L38 68 L44 73" marker-end="url(#jointArrowHead)"/><path d="M69 63 L63 76 L59 89" marker-end="url(#jointArrowHead)"/>
+<path d="M31 74 L37 83 L41 92" marker-end="url(#jointArrowHead)"/>
+<circle cx="50" cy="10" r="1.05"/><circle cx="50" cy="15" r="1.05"/><circle cx="39" cy="23" r="1.05"/><circle cx="61" cy="24" r="1.05"/>
+<circle cx="32" cy="38" r="1.05"/><circle cx="68" cy="38" r="1.05"/><circle cx="27" cy="47" r="1.05"/><circle cx="73" cy="51" r="1.05"/>
+<circle cx="44" cy="55" r="1.05"/><circle cx="56" cy="55" r="1.05"/><circle cx="44" cy="73" r="1.05"/><circle cx="56" cy="73" r="1.05"/><circle cx="44" cy="89" r="1.05"/><circle cx="41" cy="92" r="1.05"/>
 </svg>
-<div class="ja-label left ja1">Sendi rahang<small>Temporomandibular · TMJ</small></div>
-<div class="ja-label right ja1">Sendi leher<small>Atlanto-occipital & atlanto-axial</small></div>
-<div class="ja-label left ja2">Sendi bahu<small>Glenohumeral · kanan & kiri</small></div>
-<div class="ja-label right ja2">Sendi siku<small>Humeroulnar · kanan & kiri</small></div>
-<div class="ja-label left ja3">Sendi pergelangan tangan<small>Radiocarpal · kanan & kiri</small></div>
-<div class="ja-label right ja3">Sendi pangkal jari tangan<small>Metacarpophalangeal</small></div>
-<div class="ja-label left ja4">Sendi panggul<small>Coxal / acetabulofemoral</small></div>
-<div class="ja-label right ja4">Sendi panggul<small>Penanda sisi kanan</small></div>
-<div class="ja-label left ja5">Sendi lutut<small>Tibiofemoral & patellofemoral</small></div>
-<div class="ja-label right ja5">Sendi lutut<small>Penanda sisi kanan</small></div>
-<div class="ja-label left ja6">Sendi pergelangan kaki<small>Talocrural</small></div>
-<div class="ja-label right ja6">Sendi pangkal jari kaki<small>Metatarsophalangeal</small></div>
-<div class="ja-label left ja6">Sendi pangkal jari kaki<small>Metatarsophalangeal</small></div>
-</div></div></section>
+<div class="ja-label left ja1">Sendi rahang (TMJ)<small>Articulatio temporomandibularis · engsel termodifikasi + geser</small></div>
+<div class="ja-label right ja1">Sendi atlanto-oksipital<small>Articulatio atlantooccipitalis · kondiloid; angguk kepala</small></div>
+<div class="ja-label left ja2">Sendi bahu<small>Articulatio glenohumeralis · peluru; kanan & kiri</small></div>
+<div class="ja-label right ja2">Sendi skapulotorakal<small>Artikulasi fungsional skapula dengan dinding dada; bukan sendi sinovial sejati</small></div>
+<div class="ja-label left ja3">Sendi siku<small>Articulatio cubiti · engsel; fleksi dan ekstensi</small></div>
+<div class="ja-label right ja3">Kompleks sendi siku<small>Humeroulnar, humeroradial & radioulnar proksimal</small></div>
+<div class="ja-label left ja4">Pergelangan tangan<small>Articulatio radiocarpalis · kondiloid / ellipsoid</small></div>
+<div class="ja-label right ja4">Pangkal jari tangan<small>Articulationes metacarpophalangeae · kondiloid</small></div>
+<div class="ja-label left ja5">Sendi panggul<small>Articulatio coxae · peluru; kanan & kiri</small></div>
+<div class="ja-label right ja5">Sendi sakroiliaka<small>Articulatio sacroiliaca · bidang; gerak sangat terbatas</small></div>
+<div class="ja-label left ja6">Sendi lutut<small>Articulatio genus · engsel termodifikasi</small></div>
+<div class="ja-label right ja6">Pergelangan kaki<small>Articulatio talocruralis · engsel; dorsifleksi & plantarfleksi</small></div>
+<div class="ja-label left ja7">Pangkal jari kaki<small>Articulationes metatarsophalangeae · kondiloid</small></div>
+</div>
 <aside class="panel detail"><div class="muted" id="type">PILIH BAGIAN ANATOMI</div><h2 id="name">Belum ada pilihan</h2><i id="latin" class="muted">Pilih dari daftar</i><hr><b>Wilayah</b><p id="region">—</p><b>Keterangan</b><p id="desc" class="muted">Informasi anatomi akan tampil di sini.</p><p id="focus-note" class="focus-note">Pilih anatomi untuk menyorot bagian tersebut pada model 3D.</p></aside></main>
 <footer class="app-footer">Aplikasi DiBuat Oleh Satria Recovery Indonesia</footer>
 
