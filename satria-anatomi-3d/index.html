@@ -4,59 +4,86 @@
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial;background:#f4f4f6;color:#202127}.splash{position:fixed;inset:0;z-index:9;background:radial-gradient(circle,#3b0b12,#080808 70%);color:white;display:grid;place-items:center;text-align:center;padding:24px}.splash.hide{display:none}.intro{max-width:520px;width:100%}.splash-logo{display:block;width:min(66vw,270px);height:auto;max-height:30vh;object-fit:contain;margin:0 auto 24px}.splash-footer{position:absolute;left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:#bdb4b5;font-size:11px;letter-spacing:.35px}.items button.selected{border-color:#a50f22;background:#fff0f2}.items button small{display:block;color:#777;font-size:11px;margin-top:3px}.focus-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff1f2;border:1px solid #efc4ca;color:#8e1020;font-size:12px;line-height:1.5}.focus-note.ok{background:#edf8f0;border-color:#bfe2c9;color:#23633a}.detail .latin{display:block;margin:6px 0 14px}.viewer{touch-action:pan-y}.viewer-catalog{position:absolute;z-index:8;left:82px;right:12px;top:82px;bottom:190px;display:none;overflow:auto;padding:10px;border:1px solid #4b5663;border-radius:13px;background:rgba(8,13,20,.94);color:#fff;box-shadow:0 8px 24px #0008}.viewer-catalog.visible{display:block}.viewer-catalog h3{margin:0 0 8px;color:#9ecbff;font-size:12px;letter-spacing:1px}.viewer-catalog button{display:block;width:100%;margin:0 0 6px;padding:9px 10px;text-align:left;border:1px solid #46515d;border-radius:8px;background:#202a35;color:#fff;font-size:12px}.viewer-catalog button small{display:block;margin-top:3px;color:#aebdca;font-size:10px}@media(min-width:900px){.viewer-catalog{left:12px;right:12px;top:76px;bottom:90px}}.anatomy-mode{position:absolute;z-index:6;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}.anatomy-mode button{min-width:62px;padding:12px 9px;border:1px solid #555;border-radius:11px;background:rgba(20,20,20,.94);color:#eee;font-size:11px;font-weight:800;letter-spacing:.5px;box-shadow:0 4px 14px #0005}.anatomy-mode button.active{background:#a51020;border-color:#f0c65a;color:#fff}#picked-name[hidden],#picked-detail[hidden]{display:none!important}
 .picked-name{position:absolute;z-index:4;top:10px;left:10px;right:10px;width:calc(100% - 20px);text-align:left;padding:11px 42px 11px 13px;border:1px solid #4b4b4b;border-radius:13px;background:rgba(15,15,15,.94);color:#fff;box-shadow:0 5px 20px #0005;display:none}.picked-name strong,.picked-name small,.picked-kicker{display:block}.picked-name strong{font-size:16px;line-height:1.25}.picked-name small{font-size:11px;color:#bdbdbd;margin-top:3px}.picked-kicker{font-size:9px;letter-spacing:1px;color:#8ebeff;margin-bottom:4px}.anatomy-mode{top:auto;bottom:max(76px,calc(env(safe-area-inset-bottom) + 72px));left:12px;right:12px;transform:none;flex-direction:row;flex-wrap:wrap;gap:7px;z-index:7;max-width:calc(100% - 24px)}.anatomy-mode button{min-width:66px;padding:10px 12px;font-size:11px}.picked-chevron{position:absolute;right:15px;top:24px;font-size:23px}.picked-detail{position:absolute;z-index:5;top:94px;left:10px;right:10px;max-height:48%;overflow:auto;padding:13px;border:1px solid #555;border-radius:13px;background:rgba(13,13,13,.97);color:#fff;box-shadow:0 8px 28px #0008}.picked-detail[hidden]{display:none}.picked-detail div{padding:7px 0;border-bottom:1px solid #383838}.picked-detail b{font-size:11px;color:#8ebeff}.picked-detail p{margin:4px 0 0;font-size:13px;color:#e6e6e6;line-height:1.45}.picked-detail button{margin-top:10px;padding:8px 13px;border-radius:9px;border:1px solid #555;background:#252525;color:white}.intro h1{font-size:clamp(19px,5vw,27px);letter-spacing:2px;line-height:1.35}.tag{color:#f0ca58;font-weight:800;letter-spacing:1.5px}.enter{margin-top:25px;padding:15px 35px;border:1px solid #f0ca58;border-radius:40px;background:#a70e22;color:#fff;font-size:16px;font-weight:800;letter-spacing:2px}.top{background:#a50f22;color:white;padding:15px 18px;font-weight:800;letter-spacing:1px}.sub{font-size:10px;opacity:.8}.layout{display:grid;grid-template-columns:250px 1fr 280px;gap:12px;padding:12px;max-width:1400px;margin:auto}.panel{background:white;border:1px solid #e1e1e5;border-radius:14px;padding:14px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1 1 calc(50% - 6px)}.tabs button,.regions button,.tools button{padding:9px;border:1px solid #ddd;border-radius:9px;background:white}.tabs button.active{background:#fff0f2;color:#a50f22;border-color:#a50f22}.search{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;margin:12px 0}.regions{display:flex;flex-wrap:wrap;gap:5px}.regions button{font-size:12px}.items{display:grid;gap:6px;margin-top:10px;max-height:45vh;overflow:auto}.items button{text-align:left;background:#fff;border:1px solid #eee;padding:10px;border-radius:8px}.viewer{height:78vh;min-height:620px;background:radial-gradient(ellipse at 50% 38%,#252a32 0%,#11151c 58%,#080a0e 100%);border-radius:12px;position:relative;overflow:hidden}.viewer canvas{width:100%;height:100%;display:block;touch-action:none}.tools{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}.tools button{box-shadow:0 2px 8px #0002;background:#fffffff0}.detail h2{margin:8px 0}.muted{color:#777;font-size:12px}@media(max-width:800px){.top{display:none}.layout{display:flex;flex-direction:column;gap:0;padding:0;max-width:none}.layout>section{order:0;border:0;border-radius:0;padding:0;background:#080808;color:#fff}.layout>section>b{display:none}.layout>aside:first-child{order:1;margin:12px;border-radius:14px}.layout>.detail{order:2;margin:0 12px 12px}.viewer{height:100dvh;min-height:100dvh;max-height:none;border-radius:0;background:radial-gradient(ellipse at 50% 38%,#262626 0%,#101010 62%,#050505 100%)}.viewer canvas{touch-action:none}.picked-name{display:block}.tools{left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));justify-content:center}.tools button{padding:10px 13px}.items{max-height:220px}.regions{flex-wrap:nowrap;overflow:auto}.regions button{white-space:nowrap}}
 .app-footer{text-align:center;padding:18px 12px 24px;color:#777;font-size:12px}
-/* Static joint atlas: locked full-body 3D skeleton with labeled callouts */
-#joint-atlas{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;background:linear-gradient(180deg,rgba(5,9,14,.12),rgba(5,9,14,.04))}
+/* Joint atlas: clean 3D stage + compact selectable joint directory */
+#joint-atlas{display:none;position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;background:linear-gradient(180deg,rgba(5,9,14,.08),rgba(5,9,14,.02))}
 #joint-atlas.visible{display:block}
-.joint-atlas-title{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:7px 13px;border:1px solid #e6bd49;border-radius:20px;background:rgba(112,8,22,.94);font-size:11px;font-weight:900;letter-spacing:1px;text-align:center;box-shadow:0 4px 16px #0008}
-.joint-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.joint-arrows path{fill:none;stroke:#f4f7ff;stroke-width:.38;stroke-linecap:round;stroke-linejoin:round;opacity:.96;filter:drop-shadow(0 1px 2px #000)}
-.joint-arrows circle{fill:#16bfff;stroke:#d9f7ff;stroke-width:.55;filter:drop-shadow(0 0 2px #00bfff)}
-.ja-label{position:absolute;width:30%;min-height:0;padding:2px 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:clamp(8px,2.35vw,11px);line-height:1.18;font-weight:900;text-align:left;color:#fff;text-shadow:0 2px 3px #000,0 0 6px #000,1px 0 2px #000,-1px 0 2px #000}
-.ja-label small{display:block;margin-top:2px;color:#ffe08a;font-size:clamp(7px,1.9vw,9px);line-height:1.18;font-weight:700;text-shadow:0 2px 3px #000,0 0 5px #000}
+.ja-heading{position:absolute;z-index:3;top:10px;left:10px;right:10px;text-align:center;pointer-events:none;text-shadow:0 2px 5px #000}
+.ja-eyebrow{font-size:9px;letter-spacing:2px;font-weight:800;color:#e7c46b}
+.ja-title{font-size:clamp(15px,4vw,21px);font-weight:950;letter-spacing:1.4px;color:#fff}
+.ja-subtitle{font-size:10px;color:#d2d9e3;margin-top:3px}
+.ja-stage{position:absolute;z-index:2;top:54px;left:0;right:0;bottom:39%;pointer-events:auto;touch-action:none}
+.ja-pin{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border-radius:50%;border:2px solid #fff;background:#a80f28;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 4px #e9c75b66,0 2px 9px #000b;pointer-events:auto;cursor:pointer;padding:0}
+.ja-pin:active,.ja-pin.active{background:#12a9e8;box-shadow:0 0 0 5px #7ce4ff66,0 0 16px #14bfff}
+.ja-drawer{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;height:37%;min-height:190px;max-height:310px;border:1px solid #536071;border-radius:16px;background:rgba(13,19,27,.94);backdrop-filter:blur(12px);box-shadow:0 -8px 26px #0008;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
+.ja-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px 5px;font-size:11px;letter-spacing:1px;color:#f5d77e}
+.ja-drawer-head span{font-size:9px;letter-spacing:0;color:#aab8c8;font-weight:500}
+.ja-selected{margin:0 9px 7px;padding:7px 9px;border-radius:10px;background:#202b38;border-left:3px solid #d9b64e;min-height:42px}
+.ja-selected strong{display:block;font-size:11px;color:#fff}
+.ja-selected small{display:block;font-size:9px;line-height:1.3;color:#c2ccd7;margin-top:2px}
+.ja-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 9px 9px;overflow-y:auto;overscroll-behavior:contain}
+.ja-joint-card{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:6px;min-height:43px;padding:6px 7px;border:1px solid #394757;border-radius:9px;background:#1a2531;color:#fff;cursor:pointer}
+.ja-joint-card>span{grid-row:1/3;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#851026;color:#ffe08a;font-size:9px;font-weight:900}
+.ja-joint-card b{font-size:10px;line-height:1.15}
+.ja-joint-card small{font-size:8px;color:#aebdca;line-height:1.15;margin-top:2px}
+.ja-joint-card.active{border-color:#e7c45b;background:#30313a}
+.ja-joint-card.active>span{background:#08a7dc;color:#fff}
 .joint-poster-layer{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;transform:translate3d(0,0,0) scale(1);transform-origin:50% 50%;will-change:transform}
-.viewer.joint-static .joint-poster-layer{pointer-events:auto;cursor:grab}
-.viewer.joint-static .joint-poster-layer:active{cursor:grabbing}
+.viewer.joint-static .joint-poster-layer{pointer-events:none}
 .viewer.joint-static canvas{pointer-events:none;touch-action:none}
-.joint-zoom-hint{display:none;position:absolute;z-index:9;right:10px;top:12px;padding:5px 8px;border-radius:14px;background:#101820b8;color:#d9eaff;font-size:10px;pointer-events:none}
-.ja-label.left{left:2%}.ja-label.right{right:2%}
-.ja1{top:7%}.ja2{top:18%}.ja3{top:29%}.ja4{top:40%}.ja5{top:51%}.ja6{top:62%}.ja7{top:73%}
+.joint-zoom-hint{display:block;position:absolute;z-index:9;right:10px;top:8px;padding:5px 8px;border-radius:14px;background:#101820b8;color:#d9eaff;font-size:9px;pointer-events:none}
 .anatomy-mode.joint-mode{display:none!important}
-
 .viewer.joint-static .tools,.viewer.joint-static .picked-name,.viewer.joint-static .picked-detail{display:none!important}
-@media(min-width:900px){.ja-label{width:25%;font-size:13px}.ja-label small{font-size:10px}}
+@media(max-width:390px){.ja-drawer{left:6px;right:6px;height:39%;min-height:185px}.ja-joint-card{min-height:40px;padding:5px}.ja-joint-card b{font-size:9px}.ja-joint-card small{font-size:7px}.ja-stage{bottom:41%}.ja-pin{width:22px;height:22px}}
+@media(min-width:900px){.ja-drawer{left:18%;right:18%;height:34%;max-height:340px}.ja-stage{bottom:36%}.ja-joint-card b{font-size:12px}.ja-joint-card small{font-size:10px}.ja-selected strong{font-size:13px}.ja-selected small{font-size:11px}}
 </style></head><body>
 <div id="splash" class="splash"><div class="intro"><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi DiBuat Oleh Satria Recovery Indonesia · Model saraf & ligamen: Marrow, Z-Anatomy, BodyParts3D (CC BY-SA 4.0).</footer></div>
 <header class="top">SATRIA ANATOMI 3D<div class="sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div></header>
 <main class="layout"><aside class="panel"><b>JENIS ANATOMI</b><div class="tabs"><button class="active" data-kind="muscle">Otot</button><button data-kind="bone">Tulang</button><button data-kind="nerve">Saraf</button><button data-kind="joint">Sendi</button><button data-kind="ligament">Ligamen</button></div><input id="search" class="search" placeholder="Cari nama anatomi..."><b>WILAYAH TUBUH</b><div class="regions"><button data-region="all">Semua</button><button data-region="Kepala">Kepala</button><button data-region="Badan">Badan</button><button data-region="Lengan">Lengan</button><button data-region="Tungkai">Tungkai</button></div><p id="count" class="muted">Memuat data...</p><div id="items" class="items"></div></aside>
 <section class="panel"><b>MODEL ANATOMI 3D</b><div id="viewer" class="viewer"><div id="status" class="muted" style="position:absolute;top:12px;left:12px">Menyiapkan model 3D...</div><div id="viewer-catalog" class="viewer-catalog" aria-live="polite"></div>
 <div class="anatomy-mode" role="group" aria-label="Pilih tampilan anatomi"><button type="button" data-view="muscle" class="active">OTOT</button><button type="button" data-view="bone">TULANG</button><button type="button" data-view="nerve">SARAF</button><button type="button" data-view="joint">SENDI</button><button type="button" data-view="ligament">LIGAMEN</button></div><button id="picked-name" class="picked-name" type="button" aria-expanded="false"><span class="picked-kicker">ANATOMI TERPILIH · KETUK UNTUK DETAIL</span><strong id="picked-en">Ketuk bagian otot pada model</strong><small id="picked-la">Nama Latin akan tampil di sini</small><span class="picked-chevron">⌄</span></button><div id="picked-detail" class="picked-detail" hidden><div><b>Nama Indonesia</b><p id="picked-id">—</p></div><div><b>Nama Latin</b><p id="picked-latin-detail">—</p></div><div><b>Wilayah</b><p id="picked-region">—</p></div><div><b>Keterangan</b><p id="picked-description">Pilih bagian pada model untuk melihat informasi.</p></div><button id="close-picked" type="button">Tutup detail</button></div><div class="tools"><button id="front">Depan</button><button id="back">Belakang</button><button id="reset">Reset</button></div><div id="joint-atlas" aria-hidden="true">
-<div class="joint-atlas-title">ATLAS SENDI · LOKASI ANATOMI UTAMA</div>
-<svg class="joint-arrows" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-<defs><marker id="jointArrowHead" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4 Z" fill="#f4f7ff"/></marker></defs>
-<path d="M31 8 L41 8 L50 10" marker-end="url(#jointArrowHead)"/><path d="M69 8 L59 8 L50 15" marker-end="url(#jointArrowHead)"/>
-<path d="M31 19 L36 19 L39 23" marker-end="url(#jointArrowHead)"/><path d="M69 19 L64 22 L61 24" marker-end="url(#jointArrowHead)"/>
-<path d="M31 30 L29 36 L32 38" marker-end="url(#jointArrowHead)"/><path d="M69 30 L71 36 L68 38" marker-end="url(#jointArrowHead)"/>
-<path d="M31 41 L28 45 L27 47" marker-end="url(#jointArrowHead)"/><path d="M69 41 L72 46 L73 51" marker-end="url(#jointArrowHead)"/>
-<path d="M31 52 L38 54 L44 55" marker-end="url(#jointArrowHead)"/><path d="M69 52 L62 54 L56 55" marker-end="url(#jointArrowHead)"/>
-<path d="M31 63 L38 68 L44 73" marker-end="url(#jointArrowHead)"/><path d="M69 63 L63 76 L59 89" marker-end="url(#jointArrowHead)"/>
-<path d="M31 74 L37 83 L41 92" marker-end="url(#jointArrowHead)"/>
-<circle cx="50" cy="10" r="1.05"/><circle cx="50" cy="15" r="1.05"/><circle cx="39" cy="23" r="1.05"/><circle cx="61" cy="24" r="1.05"/>
-<circle cx="32" cy="38" r="1.05"/><circle cx="68" cy="38" r="1.05"/><circle cx="27" cy="47" r="1.05"/><circle cx="73" cy="51" r="1.05"/>
-<circle cx="44" cy="55" r="1.05"/><circle cx="56" cy="55" r="1.05"/><circle cx="44" cy="73" r="1.05"/><circle cx="56" cy="73" r="1.05"/><circle cx="44" cy="89" r="1.05"/><circle cx="41" cy="92" r="1.05"/>
-</svg>
-<div class="ja-label left ja1">Sendi rahang (TMJ)<small>Articulatio temporomandibularis · engsel termodifikasi + geser</small></div>
-<div class="ja-label right ja1">Sendi atlanto-oksipital<small>Articulatio atlantooccipitalis · kondiloid; angguk kepala</small></div>
-<div class="ja-label left ja2">Sendi bahu<small>Articulatio glenohumeralis · peluru; kanan & kiri</small></div>
-<div class="ja-label right ja2">Sendi skapulotorakal<small>Artikulasi fungsional skapula dengan dinding dada; bukan sendi sinovial sejati</small></div>
-<div class="ja-label left ja3">Sendi siku<small>Articulatio cubiti · engsel; fleksi dan ekstensi</small></div>
-<div class="ja-label right ja3">Kompleks sendi siku<small>Humeroulnar, humeroradial & radioulnar proksimal</small></div>
-<div class="ja-label left ja4">Pergelangan tangan<small>Articulatio radiocarpalis · kondiloid / ellipsoid</small></div>
-<div class="ja-label right ja4">Pangkal jari tangan<small>Articulationes metacarpophalangeae · kondiloid</small></div>
-<div class="ja-label left ja5">Sendi panggul<small>Articulatio coxae · peluru; kanan & kiri</small></div>
-<div class="ja-label right ja5">Sendi sakroiliaka<small>Articulatio sacroiliaca · bidang; gerak sangat terbatas</small></div>
-<div class="ja-label left ja6">Sendi lutut<small>Articulatio genus · engsel termodifikasi</small></div>
-<div class="ja-label right ja6">Pergelangan kaki<small>Articulatio talocruralis · engsel; dorsifleksi & plantarfleksi</small></div>
-<div class="ja-label left ja7">Pangkal jari kaki<small>Articulationes metatarsophalangeae · kondiloid</small></div>
+  <div class="ja-heading">
+    <div class="ja-eyebrow">SATRIA ANATOMI 3D</div>
+    <div class="ja-title">ATLAS SENDI MANUSIA</div>
+    <div class="ja-subtitle">Pilih titik pada rangka atau nama sendi di daftar</div>
+  </div>
+  <div class="ja-stage" aria-label="Model rangka dengan penanda lokasi sendi">
+    <button class="ja-pin ja-interactive" data-joint-index="0" style="left:50%;top:13%" aria-label="Sendi rahang">1</button>
+    <button class="ja-pin ja-interactive" data-joint-index="1" style="left:50%;top:18%" aria-label="Sendi leher">2</button>
+    <button class="ja-pin ja-interactive" data-joint-index="2" style="left:42%;top:28%" aria-label="Sendi bahu kiri">3</button>
+    <button class="ja-pin ja-interactive" data-joint-index="2" style="left:58%;top:28%" aria-label="Sendi bahu kanan">3</button>
+    <button class="ja-pin ja-interactive" data-joint-index="3" style="left:31%;top:43%" aria-label="Sendi siku kiri">4</button>
+    <button class="ja-pin ja-interactive" data-joint-index="3" style="left:69%;top:43%" aria-label="Sendi siku kanan">4</button>
+    <button class="ja-pin ja-interactive" data-joint-index="4" style="left:25%;top:54%" aria-label="Pergelangan tangan kiri">5</button>
+    <button class="ja-pin ja-interactive" data-joint-index="4" style="left:75%;top:54%" aria-label="Pergelangan tangan kanan">5</button>
+    <button class="ja-pin ja-interactive" data-joint-index="5" style="left:43%;top:64%" aria-label="Sendi panggul kiri">6</button>
+    <button class="ja-pin ja-interactive" data-joint-index="5" style="left:57%;top:64%" aria-label="Sendi panggul kanan">6</button>
+    <button class="ja-pin ja-interactive" data-joint-index="6" style="left:43%;top:80%" aria-label="Sendi lutut kiri">7</button>
+    <button class="ja-pin ja-interactive" data-joint-index="6" style="left:57%;top:80%" aria-label="Sendi lutut kanan">7</button>
+    <button class="ja-pin ja-interactive" data-joint-index="7" style="left:43%;top:92%" aria-label="Pergelangan kaki kiri">8</button>
+    <button class="ja-pin ja-interactive" data-joint-index="7" style="left:57%;top:92%" aria-label="Pergelangan kaki kanan">8</button>
+  </div>
+  <section class="ja-drawer">
+    <div class="ja-drawer-head"><b>DAFTAR SENDI</b><span>Ketuk untuk detail</span></div>
+    <div class="ja-selected" id="ja-selected" aria-live="polite">
+      <strong>Pilih salah satu sendi</strong>
+      <small>Nama Indonesia, Latin, jenis, lokasi dan gerak akan ditampilkan di sini.</small>
+    </div>
+    <div class="ja-catalog">
+      <button class="ja-joint-card ja-interactive" data-joint-index="0"><span>01</span><b>Rahang</b><small>Temporomandibular</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="1"><span>02</span><b>Leher atas</b><small>Atlanto-oksipital & aksial</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="2"><span>03</span><b>Bahu</b><small>Glenohumeral</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="3"><span>04</span><b>Siku</b><small>Humeroulnar & radioulnar</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="4"><span>05</span><b>Pergelangan tangan</b><small>Radiocarpal</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="5"><span>06</span><b>Panggul</b><small>Coxofemoral</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="6"><span>07</span><b>Lutut</b><small>Tibiofemoral & patellofemoral</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="7"><span>08</span><b>Pergelangan kaki</b><small>Talocrural</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="8"><span>09</span><b>Sakroiliaka</b><small>Sacroiliac</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="9"><span>10</span><b>Pangkal jari tangan</b><small>Metacarpophalangeal</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="10"><span>11</span><b>Pangkal jari kaki</b><small>Metatarsophalangeal</small></button>
+      <button class="ja-joint-card ja-interactive" data-joint-index="11"><span>12</span><b>Antarruas tulang belakang</b><small>Facet & diskus intervertebralis</small></button>
+    </div>
+  </section>
+</div>
 </div>
 <aside class="panel detail"><div class="muted" id="type">PILIH BAGIAN ANATOMI</div><h2 id="name">Belum ada pilihan</h2><i id="latin" class="muted">Pilih dari daftar</i><hr><b>Wilayah</b><p id="region">—</p><b>Keterangan</b><p id="desc" class="muted">Informasi anatomi akan tampil di sini.</p><p id="focus-note" class="focus-note">Pilih anatomi untuk menyorot bagian tersebut pada model 3D.</p></aside></main>
 <footer class="app-footer">Aplikasi DiBuat Oleh Satria Recovery Indonesia</footer>
@@ -94,12 +121,38 @@ const jointZoomHint=document.createElement('div');jointZoomHint.className='joint
 let posterScale=1,posterX=0,posterY=0,posterPointers=new Map(),pinchStart=0,pinchScale=1,lastTapAt=0,lastTapPoint=null;
 function applyJointPosterTransform(){jointPoster.style.transform='translate3d('+posterX+'px,'+posterY+'px,0) scale('+posterScale+')';}
 function resetJointPosterZoom(){posterScale=1;posterX=0;posterY=0;applyJointPosterTransform();}
-function jointPointerDown(ev){if(kind!=='joint')return;ev.preventDefault();jointPoster.setPointerCapture?.(ev.pointerId);posterPointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(posterPointers.size===2){const p=[...posterPointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchScale=posterScale;}else if(posterPointers.size===1){const now=Date.now();if(now-lastTapAt<320){posterScale=posterScale>1.05?1:2.15;posterX=0;posterY=0;applyJointPosterTransform();lastTapAt=0;}else{lastTapAt=now;lastTapPoint={x:ev.clientX,y:ev.clientY};}}}
+function jointPointerDown(ev){if(kind!=='joint'||ev.target.closest('.ja-interactive'))return;ev.preventDefault();jointPoster.setPointerCapture?.(ev.pointerId);posterPointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(posterPointers.size===2){const p=[...posterPointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);pinchScale=posterScale;}else if(posterPointers.size===1){const now=Date.now();if(now-lastTapAt<320){posterScale=posterScale>1.05?1:2.15;posterX=0;posterY=0;applyJointPosterTransform();lastTapAt=0;}else{lastTapAt=now;lastTapPoint={x:ev.clientX,y:ev.clientY};}}}
 function jointPointerMove(ev){if(kind!=='joint'||!posterPointers.has(ev.pointerId))return;ev.preventDefault();const old=posterPointers.get(ev.pointerId);posterPointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(posterPointers.size>=2){const p=[...posterPointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinchStart>0)posterScale=Math.max(1,Math.min(3.8,pinchScale*d/pinchStart));}else{posterX+=ev.clientX-old.x;posterY+=ev.clientY-old.y;}applyJointPosterTransform();}
 function jointPointerUp(ev){posterPointers.delete(ev.pointerId);if(posterPointers.size<2)pinchStart=0;}
 jointPoster.addEventListener('pointerdown',jointPointerDown,{passive:false});jointPoster.addEventListener('pointermove',jointPointerMove,{passive:false});jointPoster.addEventListener('pointerup',jointPointerUp);jointPoster.addEventListener('pointercancel',jointPointerUp);
 jointPoster.addEventListener('wheel',ev=>{if(kind!=='joint')return;ev.preventDefault();posterScale=Math.max(1,Math.min(3.8,posterScale*(ev.deltaY<0?1.12:.89)));applyJointPosterTransform();},{passive:false});
 
+const jointAtlasData=[
+{name:'Sendi rahang',latin:'Articulatio temporomandibularis',type:'Sinovial engsel termodifikasi dengan gerak geser',region:'Kepala',note:'Menghubungkan kondilus mandibula dengan fossa mandibularis tulang temporal. Memungkinkan membuka-menutup mulut serta gerak maju, mundur dan ke samping.'},
+{name:'Sendi leher atas',latin:'Articulatio atlantooccipitalis & atlantoaxialis',type:'Kondiloid dan putar',region:'Leher',note:'Atlanto-oksipital terutama memungkinkan gerak mengangguk. Atlanto-aksial memungkinkan rotasi kepala ke kanan dan kiri.'},
+{name:'Sendi bahu',latin:'Articulatio glenohumeralis',type:'Sinovial peluru',region:'Bahu',note:'Dibentuk kepala humerus dan rongga glenoid skapula. Memungkinkan gerak luas ke berbagai arah; distabilkan oleh kapsul, labrum dan otot rotator cuff.'},
+{name:'Kompleks sendi siku',latin:'Articulatio cubiti; articulatio radioulnaris proximalis',type:'Engsel dan putar',region:'Lengan',note:'Kompleks humeroulnar dan humeroradial membantu fleksi-ekstensi. Radioulnar proksimal memungkinkan pronasi dan supinasi lengan bawah.'},
+{name:'Sendi pergelangan tangan',latin:'Articulatio radiocarpalis',type:'Sinovial kondiloid (ellipsoid)',region:'Pergelangan tangan',note:'Menghubungkan radius distal dengan baris proksimal tulang karpal. Memungkinkan fleksi, ekstensi, deviasi radial dan ulnar.'},
+{name:'Sendi panggul',latin:'Articulatio coxae',type:'Sinovial peluru',region:'Panggul',note:'Dibentuk kepala femur dan acetabulum. Memungkinkan fleksi, ekstensi, abduksi, adduksi serta rotasi; stabil oleh labrum dan ligamen panggul.'},
+{name:'Sendi lutut',latin:'Articulatio genus',type:'Sinovial engsel termodifikasi',region:'Lutut',note:'Meliputi kompartemen tibiofemoral dan patellofemoral. Gerak utama fleksi-ekstensi dengan rotasi kecil saat lutut menekuk.'},
+{name:'Sendi pergelangan kaki',latin:'Articulatio talocruralis',type:'Sinovial engsel',region:'Pergelangan kaki',note:'Dibentuk mortise tibia-fibula dan trochlea talus. Gerak utama dorsifleksi dan plantarfleksi.'},
+{name:'Sendi sakroiliaka',latin:'Articulatio sacroiliaca',type:'Sinovial bidang dengan gerak terbatas',region:'Panggul belakang',note:'Menghubungkan permukaan aurikular sakrum dan ilium. Meneruskan beban tubuh antara tulang belakang dan gelang panggul.'},
+{name:'Sendi pangkal jari tangan',latin:'Articulationes metacarpophalangeae',type:'Sinovial kondiloid',region:'Tangan',note:'Menghubungkan kepala metakarpal dengan basis falang proksimal. Memungkinkan fleksi-ekstensi dan abduksi-adduksi.'},
+{name:'Sendi pangkal jari kaki',latin:'Articulationes metatarsophalangeae',type:'Sinovial kondiloid',region:'Kaki',note:'Menghubungkan kepala metatarsal dengan falang proksimal. Berperan dalam gerak jari dan fase tolakan saat berjalan.'},
+{name:'Sendi antarruas tulang belakang',latin:'Articulationes zygapophysiales; symphyses intervertebrales',type:'Sinovial bidang dan simfisis kartilaginosa',region:'Tulang belakang',note:'Sendi facet berpasangan mengarahkan gerak antarvertebra. Diskus intervertebralis menghubungkan badan vertebra dan membantu menyerap beban.'}
+];
+function showJointAtlasDetail(index){
+ const item=jointAtlasData[index];if(!item)return;
+ document.querySelectorAll('.ja-joint-card').forEach(b=>b.classList.toggle('active',Number(b.dataset.jointIndex)===index));
+ document.querySelectorAll('.ja-pin').forEach(b=>b.classList.toggle('active',Number(b.dataset.jointIndex)===index));
+ const panel=document.querySelector('#ja-selected');
+ panel.innerHTML='<strong>'+item.name+'</strong><small><b>'+item.latin+'</b> · '+item.region+'<br>'+item.type+'<br>'+item.note+'</small>';
+}
+document.querySelectorAll('.ja-interactive').forEach(button=>button.addEventListener('click',ev=>{
+ ev.stopPropagation();const index=Number(button.dataset.jointIndex);showJointAtlasDetail(index);
+ const selectedCard=document.querySelector('.ja-joint-card[data-joint-index="'+index+'"]');
+ if(selectedCard)selectedCard.scrollIntoView({block:'nearest',behavior:'smooth'});
+}));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();raycaster.params.Line.threshold=.075;raycaster.params.Points.threshold=.075;let tapStart=null;
 function meshKey(v=''){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
 function itemForMesh(obj){const raw=String(obj?.name||'');let item=data.find(x=>x.mesh===raw);if(item)return item;const key=meshKey(raw);item=data.find(x=>meshKey(x.mesh)===key);if(item)return item;let parent=obj?.parent;while(parent){const pk=meshKey(parent.name);item=data.find(x=>meshKey(x.mesh)===pk);if(item)return item;parent=parent.parent;}return null}
