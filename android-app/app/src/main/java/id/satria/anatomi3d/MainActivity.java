@@ -3,7 +3,7 @@ package id.satria.anatomi3d;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
-import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -11,11 +11,18 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.content.Intent;
 import android.net.Uri;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.widget.FrameLayout;
+
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://satria-anatomi-3d.ungaranrc007.workers.dev/";
     private WebView webView;
+    private TextToSpeech textToSpeech;
+    private boolean ttsReady = false;
+    private String pendingSpeech = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +55,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
+        webView.addJavascriptInterface(new AndroidSpeechBridge(), "SatriaTTS");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -61,10 +69,84 @@ public class MainActivity extends Activity {
             }
         });
 
+        initializeTextToSpeech();
         if (savedInstanceState == null) {
             webView.loadUrl(APP_URL);
         } else {
             webView.restoreState(savedInstanceState);
+        }
+    }
+
+    private void initializeTextToSpeech() {
+        textToSpeech = new TextToSpeech(this, status -> {
+            if (status != TextToSpeech.SUCCESS || textToSpeech == null) {
+                notifyWeb("error");
+                return;
+            }
+            int languageStatus = textToSpeech.setLanguage(new Locale("id", "ID"));
+            if (languageStatus == TextToSpeech.LANG_MISSING_DATA) {
+                notifyWeb("missing-language");
+                return;
+            }
+            if (languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
+                notifyWeb("unsupported-language");
+                return;
+            }
+            textToSpeech.setSpeechRate(0.88f);
+            textToSpeech.setPitch(1.02f);
+            textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                @Override public void onStart(String utteranceId) { notifyWeb("started"); }
+                @Override public void onDone(String utteranceId) { notifyWeb("finished"); }
+                @Override public void onError(String utteranceId) { notifyWeb("error"); }
+                @Override public void onError(String utteranceId, int errorCode) { notifyWeb("error"); }
+            });
+            ttsReady = true;
+            if (pendingSpeech != null) {
+                String text = pendingSpeech;
+                pendingSpeech = null;
+                speakNow(text);
+            }
+        });
+    }
+
+    private void speakNow(String text) {
+        if (textToSpeech == null || !ttsReady || text == null || text.trim().isEmpty()) {
+            notifyWeb("error");
+            return;
+        }
+        int result = textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "satria-anatomy-" + System.currentTimeMillis());
+        if (result == TextToSpeech.ERROR) notifyWeb("error");
+    }
+
+    private void notifyWeb(String status) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                    "if(window.onSatriaTtsStatus){window.onSatriaTtsStatus('" + status + "')}", null);
+            }
+        });
+    }
+
+    private class AndroidSpeechBridge {
+        @JavascriptInterface
+        public void speak(String text) {
+            runOnUiThread(() -> {
+                if (!ttsReady) {
+                    pendingSpeech = text;
+                    notifyWeb("preparing");
+                } else {
+                    speakNow(text);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(() -> {
+                pendingSpeech = null;
+                if (textToSpeech != null) textToSpeech.stop();
+                notifyWeb("stopped");
+            });
         }
     }
 
@@ -93,6 +175,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
