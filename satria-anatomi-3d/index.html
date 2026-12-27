@@ -52,10 +52,10 @@ function focusStructure(x){
     if(!isMatch)return;
     matched.push(o);
     const base=originalMaterials.get(o.uuid)||o.material;
-    const tint=m=>{const copy=m.clone();if(copy.color)copy.color.set('#ff5548');if(copy.emissive){copy.emissive.set('#a51d18');copy.emissiveIntensity=.72;}if('metalness' in copy)copy.metalness=0;if('roughness' in copy)copy.roughness=0.72;return copy;};
+    const tint=m=>{const copy=m.clone();if(copy.color)copy.color.set('#168BFF');if(copy.emissive){copy.emissive.set('#073B91');copy.emissiveIntensity=.72;}if('metalness' in copy)copy.metalness=0;if('roughness' in copy)copy.roughness=0.72;return copy;};
     o.material=Array.isArray(base)?base.map(tint):tint(base);
   });
-  if(note){note.classList.toggle('ok',matched.length>0);note.textContent=matched.length?('Tersorot merah pada model 3D: '+matched.length+' bagian anatomi. Model otomatis mendekat ke area pilihan.'):'Nama mesh belum cocok dengan model 3D. Bagian belum dapat disorot.';}
+  if(note){note.classList.toggle('ok',matched.length>0);note.textContent=matched.length?('Tersorot biru pada model 3D: '+matched.length+' bagian anatomi. Model otomatis mendekat ke area pilihan.'):'Nama mesh belum cocok dengan model 3D. Bagian belum dapat disorot.';}
   if(matched.length){
     const bounds=new THREE.Box3();
     matched.forEach(o=>bounds.expandByObject(o));
