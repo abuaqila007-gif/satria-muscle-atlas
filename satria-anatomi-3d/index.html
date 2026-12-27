@@ -108,7 +108,7 @@
 </div>
 </div>
 <aside class="panel detail"><div class="muted" id="type">PILIH BAGIAN ANATOMI</div><h2 id="name">Belum ada pilihan</h2><i id="latin" class="muted">Pilih dari daftar</i><hr><b>Wilayah</b><p id="region">—</p><b>Keterangan</b><p id="desc" class="muted">Informasi anatomi akan tampil di sini.</p><p id="focus-note" class="focus-note">Pilih anatomi untuk menyorot bagian tersebut pada model 3D.</p></aside></main>
-<footer class="app-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer>
+<footer class="app-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong><br><small>Model anatomi Écorché · CC BY-SA 4.0 · Based on BodyParts3D &amp; Z-Anatomy</small></footer>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -569,7 +569,7 @@ function structureForObject(o){
   if(partial.length){const found=partial.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
   const ecLayer=node.userData?.layer;
   if(ecLayer&&node.userData?.name){
-   const rawName=String(node.userData.name).replace(/^(Left|Right)\\s+/i,'');
+   const rawName=String(node.userData.name).replace(/^(Left|Right)\s+/i,'');
    const fallback={id:meshKey(rawName),mesh:meshKey(rawName),kind:ecLayer==='skeleton'?'bone':'muscle',side:node.userData.side==='left'?'l':node.userData.side==='right'?'r':'',en:rawName,la:'',layer:ecLayer==='superficial muscles'?1:ecLayer==='deep muscles'?3:0,region:'Full body'};
    structureCache.set(o,fallback);return fallback;
   }
