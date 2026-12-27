@@ -714,12 +714,18 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
   function jointRegion(s){if(/head|cranial/i.test(s))return 'ligaments of head';if(/shoulder|arm|elbow|wrist|hand|clavicle/i.test(s))return 'ligaments of upper limb';if(/hip|pelvis|knee|ankle|foot|leg|femur|tibia/i.test(s))return 'ligaments of lower limb';return 'ligaments of trunk'}
   if(nerveGltf)attachExtra(nerveGltf,'nerve');if(jointGltf)attachExtra(jointGltf,'joint');
   model.traverse(o=>{
-   if(!o.isMesh)return;
    const item=structures.find(x=>x.mesh===o.name);
    if(!item)return;
    o.userData.atlas=item;meshByName.set(o.name,o);
-   o.material=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;o.userData.baseOpacity=m.opacity??1;return c});
-   if(o.material.length===1)o.material=o.material[0];
+   o.traverse(part=>{
+    if(!part.isMesh)return;
+    part.material=(Array.isArray(part.material)?part.material:[part.material]).map(m=>{
+     const c=m.clone();
+     c.userData.satriaOriginal={color:c.color?.clone(),emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity,opacity:c.opacity??1,transparent:c.transparent,depthWrite:c.depthWrite};
+     c.transparent=true;c.depthWrite=true;return c;
+    });
+    if(part.material.length===1)part.material=part.material[0];
+   });
   });
   const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   model.position.sub(center);const maxDim=Math.max(size.x,size.y,size.z);camera.position.set(0,maxDim*.08,maxDim*2.2);camera.near=maxDim/1000;camera.far=maxDim*20;camera.updateProjectionMatrix();controls.target.set(0,0,0);controls.minDistance=maxDim*.65;controls.maxDistance=maxDim*6;
@@ -736,10 +742,10 @@ import { MeshoptDecoder } from 'https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.
    /* Final guard: base atlas must never leak into nerve/joint-only views. */
    model.visible=!extraOnly;
   }
-  function setLayerAppearance(o,x){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(!m.userData.satriaOriginal){m.userData.satriaOriginal={color:m.color?.clone(),emissive:m.emissive?.clone(),emissiveIntensity:m.emissiveIntensity,opacity:m.opacity??1,transparent:m.transparent,depthWrite:m.depthWrite};}const base=m.userData.satriaOriginal;if(m.color&&base.color)m.color.copy(base.color);if(m.emissive&&base.emissive)m.emissive.copy(base.emissive);m.emissiveIntensity=base.emissiveIntensity;m.transparent=base.transparent;m.opacity=base.opacity*opacity;m.depthWrite=opacity>.85&&base.depthWrite;if(x.kind==='muscle'&&layerMode==='inner'&&x.layer===1){if(m.color)m.color.setHex(0x168cff);if(m.emissive)m.emissive.setHex(0x07509a);m.emissiveIntensity=.22;m.transparent=true;m.opacity=.14*opacity;m.depthWrite=false;}else if(x.kind==='muscle'&&layerMode==='inner'&&x.layer>=2){if(m.color)m.color.setHex(0xffd21a);if(m.emissive)m.emissive.setHex(0x9b7100);m.emissiveIntensity=.28;m.transparent=opacity<.999;m.opacity=opacity;m.depthWrite=opacity>.85;}})}
-  function setActionAppearance(o,x,chosen){const mats=Array.isArray(o.material)?o.material:[o.material];let factor=1;if(muscleAction==='fade'&&chosen)factor=.18;if(muscleAction==='fadeOthers'&&x.kind==='muscle'&&!chosen)factor=.13;mats.forEach(m=>{const base=m.userData.satriaOriginal;m.opacity=Math.max(.03,(m.opacity??1)*factor);m.transparent=factor<1||m.transparent;m.depthWrite=factor>=.9&&m.depthWrite})}
-  function setOpacity(o,v){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.transparent=v<.999;m.opacity=v;m.depthWrite=v>.85})}
-  function setHighlight(o,on){const mats=Array.isArray(o.material)?o.material:[o.material],depth=o.userData.atlas?.layer??1,highlightColor=depth===1?0x168cff:0xffcf00;mats.forEach(m=>{if(!m.emissive)return;m.emissive.setHex(on?highlightColor:0x000000);m.emissiveIntensity=on?0.95:0})}
+  function setLayerAppearance(o,x){o.traverse(part=>{if(!part.isMesh)return;const mats=Array.isArray(part.material)?part.material:[part.material];mats.forEach(m=>{const base=m.userData.satriaOriginal||{};if(m.color&&base.color)m.color.copy(base.color);if(m.emissive&&base.emissive)m.emissive.copy(base.emissive);m.emissiveIntensity=base.emissiveIntensity??0;m.transparent=opacity<.999||(base.transparent??false);m.opacity=(base.opacity??1)*opacity;m.depthWrite=opacity>.85&&(base.depthWrite??true);if(x.kind==='muscle'&&layerMode==='inner'&&x.layer===1){if(m.color)m.color.setHex(0x168cff);if(m.emissive)m.emissive.setHex(0x07509a);m.emissiveIntensity=.22;m.transparent=true;m.opacity=.14*opacity;m.depthWrite=false;}else if(x.kind==='muscle'&&layerMode==='inner'&&x.layer>=2){if(m.color)m.color.setHex(0xffd21a);if(m.emissive)m.emissive.setHex(0x9b7100);m.emissiveIntensity=.28;m.transparent=opacity<.999;m.opacity=opacity;m.depthWrite=opacity>.85;}})})}
+  function setActionAppearance(o,x,chosen){let factor=1;if(muscleAction==='fade'&&chosen)factor=.18;if(muscleAction==='fadeOthers'&&x.kind==='muscle'&&!chosen)factor=.13;o.traverse(part=>{if(!part.isMesh)return;const mats=Array.isArray(part.material)?part.material:[part.material];mats.forEach(m=>{const base=m.userData.satriaOriginal||{};m.opacity=Math.max(.03,(base.opacity??1)*opacity*factor);m.transparent=factor<1||opacity<.999||(base.transparent??false);m.depthWrite=factor>=.9&&opacity>.85&&(base.depthWrite??true)})})}
+  function setOpacity(o,v){o.traverse(part=>{if(!part.isMesh)return;const mats=Array.isArray(part.material)?part.material:[part.material];mats.forEach(m=>{const base=m.userData.satriaOriginal;m.opacity=(base?.opacity??1)*v;m.transparent=v<.999||(base?.transparent??false);m.depthWrite=v>.85&&(base?.depthWrite??true)})})}
+  function setHighlight(o,on){const depth=o.userData.atlas?.layer??1,highlightColor=depth===1?0x168cff:0xffcf00;o.traverse(part=>{if(!part.isMesh)return;const mats=Array.isArray(part.material)?part.material:[part.material];mats.forEach(m=>{if(!m.emissive)return;const base=m.userData.satriaOriginal||{};if(on){m.emissive.setHex(highlightColor);m.emissiveIntensity=.95}else{if(base.emissive)m.emissive.copy(base.emissive);m.emissiveIntensity=base.emissiveIntensity??0}})})}
   function select(x){selected=x;muscleAction='normal';document.querySelectorAll('#a3d-muscle-actions button').forEach(b=>b.classList.remove('active'));isolated=false;const obj=meshByName.get(x.mesh);if(obj){const b=new THREE.Box3().setFromObject(obj),c=b.getCenter(new THREE.Vector3());controls.target.copy(c);if(isolated)refresh();else refresh()}
    nameEl.textContent=x.en+(x.side==='r'?' · kanan':x.side==='l'?' · kiri':'');
    info.innerHTML='<div class="latin">'+(x.la||'')+'</div><p><strong>Jenis:</strong> '+({muscle:'Otot',bone:'Tulang',nerve:'Saraf',joint:'Sendi / ligamen'}[x.kind]||x.kind)+'</p><p><strong>Wilayah:</strong> '+x.region+'</p><p><strong>Lapisan:</strong> '+(x.layer??'—')+'</p><p><strong>Nama struktur:</strong> '+x.id+'</p>';
