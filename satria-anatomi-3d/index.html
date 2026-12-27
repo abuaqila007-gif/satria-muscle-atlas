@@ -241,13 +241,12 @@ renderer.domElement.addEventListener('pointerup',ev=>{
 renderer.domElement.addEventListener('pointercancel',()=>tapStart=null,true);
 function resize(){let w=viewer.clientWidth,h=viewer.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(viewer);resize();
 function list(){let q=document.querySelector('#search').value.toLowerCase();let seen=new Set();let a=data.filter(x=>x.kind===kind&&(kind!=='muscle'||muscleLayer==='all'||(Number(x.layer)>1?2:1)===Number(muscleLayer))&&(region==='all'||regionName(x.region)===region)&&((idName(x)+' '+(x.en||'')+' '+(x.la||'')).toLowerCase().includes(q))).filter(x=>{let k=x.kind+':'+x.id;if(seen.has(k))return false;seen.add(k);return true;});document.querySelector('#count').textContent=a.length+' anatomi ditemukan';document.querySelector('#items').innerHTML=a.slice(0,250).map((x,i)=>'<button data-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+'</small></button>').join('');document.querySelectorAll('#items button').forEach((b,i)=>b.onclick=()=>{document.querySelectorAll('#items button').forEach(z=>z.classList.remove('selected'));b.classList.add('selected');show(a[i]);focusStructure(a[i])});const cat=document.querySelector('#viewer-catalog');if(cat){
- const deepCatalog=kind==='muscle'&&muscleLayer==='2';
  const ligamentCatalog=kind==='ligament';
- cat.classList.toggle('visible',ligamentCatalog||deepCatalog);
- if(ligamentCatalog||deepCatalog){
-  const deepBase=deepLayerParent||selected;
-  const deepPatterns=deepMusclesUnder[deepBase?.id]||[];
-  const source=deepCatalog?data.filter(x=>x.kind==='muscle'&&Number(x.layer)>1&&deepPatterns.some(pattern=>pattern.test([x.id,x.mesh,x.en,x.la].filter(Boolean).join(' ')))):a;
+ // Never cover the anatomy canvas with a deep-muscle text panel. In muscle
+ // layer 2, users tap the yellow meshes directly and the selected card updates.
+ cat.classList.toggle('visible',ligamentCatalog);
+ if(ligamentCatalog){
+  const source=a;
   const unique=source.filter((x,i,arr)=>arr.findIndex(y=>y.id===x.id&&y.side===x.side)===i);
   cat.innerHTML='<h3>'+(deepCatalog?'OTOT LAPISAN DALAM · PILIH NAMA UNTUK SOROTAN KUNING':'DAFTAR NAMA LIGAMEN · PILIH UNTUK DETAIL')+'</h3>'+unique.map((x,i)=>'<button data-catalog-i="'+i+'">'+idName(x)+'<small>'+ (x.la||x.en)+(x.side?' · '+(x.side==='l'?'Kiri':'Kanan'):'')+' · '+regionName(x.region)+'</small></button>').join('');
   cat.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(unique[i]);focusStructure(unique[i]);cat.querySelectorAll('button').forEach(z=>z.style.borderColor='#46515d');b.style.borderColor='#e8bd45';});
@@ -653,15 +652,22 @@ function structureForObject(o){
  while(node&&node!==root3d.parent){
   const raw=[node.name,node.userData?.name,node.userData?.originalName].filter(Boolean);
   const keys=raw.map(meshKey).filter(Boolean);
-  // GLB nerve/ligament nodes are named in English or Latin; match all catalogue labels,
-  // not only the optional "mesh" field used by the original muscle atlas.
+  const ecLayer=node.userData?.ecorcheLayer||node.userData?.layer;
+  const taggedMuscle=ecLayer==='superficial muscles'||ecLayer==='deep muscles';
+  // Prioritize the nearest Écorché muscle node, so a deep mesh is not mistaken
+  // for a broader superficial muscle on one of its parent groups.
+  if(taggedMuscle&&node.userData?.name){
+   const fullName=String(node.userData.name),rawName=fullName.replace(/^(Left|Right)\s+/i,'');
+   const exact=data.filter(x=>x.kind==='muscle'&&[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>meshKey(v)===meshKey(rawName)));
+   const partial=data.filter(x=>x.kind==='muscle'&&[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>{const k=meshKey(v),n=meshKey(rawName);return k.length>=8&&n.length>=8&&(n.includes(k)||k.includes(n));}));
+   const found=(exact.length?exact:partial).sort((x,y)=>Math.max(...[y.mesh,y.id,y.en,y.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[x.mesh,x.id,x.en,x.la].filter(Boolean).map(v=>meshKey(v).length)))[0];
+   const item=found||{id:meshKey(rawName),mesh:meshKey(rawName),kind:'muscle',side:/^Left\s/i.test(fullName)||node.userData.side==='left'?'l':/^Right\s/i.test(fullName)||node.userData.side==='right'?'r':'',en:rawName,la:'',layer:ecLayer==='superficial muscles'?1:3,region:'Full body'};
+   structureCache.set(o,item);return item;
+  }
   const candidates=data.filter(x=>[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>keys.includes(meshKey(v))));
-  if(candidates.length){const found=candidates.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
-  const partial=data.filter(x=>[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>{
-   const k=meshKey(v);return k.length>=8&&keys.some(n=>n.length>=8&&(n.includes(k)||k.includes(n)));
-  }));
-  if(partial.length){const found=partial.sort((a,b)=>Math.max(...[b.mesh,b.id,b.en,b.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[a.mesh,a.id,a.en,a.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
-  const ecLayer=node.userData?.layer;
+  if(candidates.length){const found=candidates.sort((x,y)=>Math.max(...[y.mesh,y.id,y.en,y.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[x.mesh,x.id,x.en,x.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
+  const partial=data.filter(x=>[x.mesh,x.id,x.en,x.la].filter(Boolean).some(v=>{const k=meshKey(v);return k.length>=8&&keys.some(n=>n.length>=8&&(n.includes(k)||k.includes(n)));}));
+  if(partial.length){const found=partial.sort((x,y)=>Math.max(...[y.mesh,y.id,y.en,y.la].filter(Boolean).map(v=>meshKey(v).length))-Math.max(...[x.mesh,x.id,x.en,x.la].filter(Boolean).map(v=>meshKey(v).length)))[0];structureCache.set(o,found);return found;}
   if(ecLayer&&node.userData?.name){
    const rawName=String(node.userData.name).replace(/^(Left|Right)\s+/i,'');
    const fallback={id:meshKey(rawName),mesh:meshKey(rawName),kind:ecLayer==='skeleton'?'bone':'muscle',side:node.userData.side==='left'?'l':node.userData.side==='right'?'r':'',en:rawName,la:'',layer:ecLayer==='superficial muscles'?1:ecLayer==='deep muscles'?3:0,region:'Full body'};
@@ -669,8 +675,7 @@ function structureForObject(o){
   }
   node=node.parent;
  }
- structureCache.set(o,null);
- return null;
+ structureCache.set(o,null);return null;
 }
 function anatomicalMaterial(source,item,o){
  const name=meshKey(o?.name||'');
