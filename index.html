@@ -71,6 +71,12 @@ body{font-size:16px}
   .picked-detail b,.picked-detail .learning-row b{font-size:13px}
   .voice-controls button{font-size:12px!important}
 }
+
+/* Panel detail: tombol tutup tidak menutupi materi yang sedang dibaca */
+@media(max-width:800px){
+  .viewer>.picked-detail{padding-bottom:18px;scroll-padding-bottom:18px}
+  .viewer>.picked-detail button{background:#292929!important;box-shadow:0 -7px 16px rgba(0,0,0,.88);border-color:#777!important;margin-top:14px!important;min-height:48px}
+}
 </style></head><body>
 <div id="splash" class="splash"><button id="app-refresh" class="splash-update" type="button" onclick="showSatriaUpdateInfo()" aria-label="Informasi pembaruan aplikasi">↻ UPDATE</button><div class="intro"><h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer></div>
 <header class="top"><div class="top-brand">SATRIA ANATOMI 3D<div class="sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div></div></header>
