@@ -129,6 +129,11 @@ public class MainActivity extends Activity {
 
     private class AndroidSpeechBridge {
         @JavascriptInterface
+        public String getAppVersion() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
         public void speak(String text) {
             runOnUiThread(() -> {
                 if (!ttsReady) {
