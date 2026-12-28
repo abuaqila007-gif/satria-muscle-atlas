@@ -990,7 +990,7 @@ async function startBaseModelLoad(){
   const baseScene=await withTimeout(loadGLB(root+'atlas.glb',event=>{
    if(status&&event.total>0){const pct=Math.min(99,Math.round(event.loaded/event.total*100));status.textContent='Mengunduh model anatomi… '+pct+'%';}
    else if(status)status.textContent='Mengunduh model anatomi…';
-  }),15000,'Model anatomi utama');
+  }),90000,'Model anatomi utama');
   if(root3d){scene.remove(root3d);root3d.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});root3d=null;meshByName.clear();originalMaterials.clear();}
   root3d=new THREE.Group();root3d.name='SATRIA_ANATOMY_COMPLETE';
   const baseBox=new THREE.Box3().setFromObject(baseScene),baseSize=baseBox.getSize(new THREE.Vector3()),baseCenter=baseBox.getCenter(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z),sharedScale=5.0/baseMax;
