@@ -112,13 +112,48 @@
 <aside class="panel detail"><div class="muted" id="type">PILIH BAGIAN ANATOMI</div><h2 id="name">Belum ada pilihan</h2><i id="latin" class="muted">Pilih dari daftar</i><hr><b>Wilayah</b><p id="region">—</p><b>Keterangan</b><p id="desc" class="muted">Informasi anatomi akan tampil di sini.</p><p id="focus-note" class="focus-note">Pilih anatomi untuk menyorot bagian tersebut pada model 3D.</p></aside></main>
 <footer class="app-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong><br><small>Model anatomi Écorché · CC BY-SA 4.0 · Based on BodyParts3D &amp; Z-Anatomy</small></footer>
 
+<style>
+#satria-update-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:22px;background:#000b}
+#satria-update-modal.open{display:flex}
+#satria-update-card{width:min(100%,390px);padding:22px;border:1px solid #d9b65b;border-radius:18px;background:linear-gradient(155deg,#2a1015,#111318);color:#fff;box-shadow:0 16px 50px #000b}
+#satria-update-card h2{margin:0 0 5px;color:#f4d88c;font-size:19px}
+#satria-update-card .su-sub{margin:0 0 16px;color:#c9bfc0;font-size:11px}
+#satria-update-card .su-row{padding:10px 0;border-bottom:1px solid #ffffff20;font-size:12px;line-height:1.45}
+#satria-update-card .su-row b{display:block;color:#e8c46c;font-size:10px;letter-spacing:.6px;margin-bottom:3px}
+#satria-update-card .su-actions{display:flex;gap:8px;margin-top:18px}
+#satria-update-card button{flex:1;padding:11px;border-radius:10px;border:1px solid #d9b65b;background:#8e1021;color:white;font-weight:800}
+#satria-update-card button.secondary{background:#25252a;border-color:#666}
+</style>
+<div id="satria-update-modal" role="dialog" aria-modal="true" aria-labelledby="satria-update-title">
+ <div id="satria-update-card">
+  <h2 id="satria-update-title">SATRIA ANATOMI 3D</h2>
+  <p class="su-sub">INFORMASI VERSI APLIKASI</p>
+  <div class="su-row"><b>VERSI APK</b><span id="su-version">1.2.0</span></div>
+  <div class="su-row"><b>TANGGAL PEMBUATAN</b><span id="su-date">28 Desember 2026</span></div>
+  <div class="su-row"><b>DIBUAT OLEH</b><span>Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)</span></div>
+  <div class="su-row"><b>STATUS PEMBARUAN</b><span id="su-status">Memeriksa informasi versi...</span></div>
+  <div class="su-actions"><button class="secondary" type="button" onclick="closeSatriaUpdateInfo()">TUTUP</button><button id="su-download" type="button" disabled>UNDUH APK</button></div>
+ </div>
+</div>
 <script>
-function showSatriaUpdateInfo(){
- const version='1.2.0';
- const buildDate='28 Desember 2026';
- const creator='Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)';
- alert('INFORMASI APLIKASI SATRIA ANATOMI 3D\\n\\nVersi APK: '+version+'\\nTanggal pembuatan: '+buildDate+'\\nDibuat oleh: '+creator+'\\n\\nInformasi pembaruan APK akan ditampilkan di sini saat versi terbaru tersedia.');
+async function showSatriaUpdateInfo(){
+ const modal=document.getElementById('satria-update-modal');
+ modal.classList.add('open');
+ const status=document.getElementById('su-status');
+ const download=document.getElementById('su-download');
+ download.disabled=true;download.onclick=null;
+ status.textContent='Memeriksa informasi versi...';
+ try{
+  const response=await fetch('https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/satria-anatomi-3d/latest.json?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok) throw new Error('manifest unavailable');
+  const info=await response.json();
+  document.getElementById('su-version').textContent=info.versionName||'1.2.0';
+  document.getElementById('su-date').textContent=info.buildDate||'28 Desember 2026';
+  status.textContent=info.apkUrl?'Versi terbaru tersedia untuk diunduh.':'Belum ada file APK pembaruan yang dipublikasikan.';
+  if(info.apkUrl){download.disabled=false;download.onclick=()=>{window.location.href=info.apkUrl;};}
+ }catch(e){status.textContent='Informasi versi belum dapat diperiksa. Silakan coba lagi saat internet tersedia.';}
 }
+function closeSatriaUpdateInfo(){document.getElementById('satria-update-modal').classList.remove('open');}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
