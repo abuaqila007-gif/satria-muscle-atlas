@@ -532,14 +532,14 @@ function muscleLayerMaterial(base,depth,context=false){
   // Bersihkan tekstur asli agar warna lapisan konsisten pada semua mesh.
   c.map=null;c.vertexColors=false;c.depthTest=true;
   if(depth===1){
-   // Otot luar hanya menjadi siluet konteks; jangan mengaburkan otot dalam.
-   c.color.set('#168bff');
-   if(c.emissive){c.emissive.set('#06345f');c.emissiveIntensity=.12;}
-   c.transparent=!!context;c.opacity=context?.10:1;c.depthWrite=!context;
+   // Otot luar: merah kecokelatan alami; saat menjadi konteks dibuat transparan tipis.
+   c.color.set('#b66b5d');
+   if(c.emissive){c.emissive.set('#32120f');c.emissiveIntensity=.035;}
+   c.transparent=!!context;c.opacity=context?.16:1;c.depthWrite=!context;
   }else{
-   // Otot dalam tetap solid, kuning terang, dan mudah dibedakan satu per satu.
-   c.color.set('#ffd21f');
-   if(c.emissive){c.emissive.set('#755500');c.emissiveIntensity=.20;}
+   // Otot dalam: merah tua kecokelatan, tetap solid dan mudah dibedakan.
+   c.color.set('#87483f');
+   if(c.emissive){c.emissive.set('#260b09');c.emissiveIntensity=.045;}
    c.transparent=false;c.opacity=1;c.depthWrite=true;
   }
   c.roughness=.72;c.needsUpdate=true;return c;
@@ -569,13 +569,13 @@ function applyViewMode(){
   if(base)o.material=base;
   if(kind==='muscle'){
    const inRegion=region==='all'||(item&&regionName(item.region)===region);
-   // Layer 2 keeps the superficial body as a translucent blue context,
+   // Layer 2 keeps the superficial body as a translucent reddish-brown context,
    // while every deep muscle remains visible and individually selectable.
    const visibleMuscle=muscleLayer==='all'?isMuscle:
      muscleLayer==='1'?(isMuscle&&depth===1):
      (isMuscle&&(depth===1||depth===2));
    o.visible=!!(visibleMuscle&&inRegion);
-   // Otot kuning solid digambar lebih dahulu; otot luar biru hanya konteks tipis.
+   // Otot dalam merah tua digambar lebih dahulu; otot luar menjadi konteks tipis.
    o.renderOrder=muscleLayer==='2'?(depth===2?1:2):0;
    if(o.visible&&base&&isMuscle){
     const context=muscleLayer==='2'&&depth===1;
