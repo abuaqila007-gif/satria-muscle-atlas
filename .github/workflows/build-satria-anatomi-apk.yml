@@ -16,6 +16,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.SATRIA_KEYSTORE_BASE64 != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,7 +55,7 @@ jobs:
           PY
 
       - name: Prepare permanent signing key
-        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.SATRIA_KEYSTORE_BASE64 }}
         run: |
@@ -69,7 +71,7 @@ jobs:
         run: gradle --no-daemon -p android-app assembleRelease
 
       - name: Build debug APK (temporary fallback)
-        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 == '' }}
+        if: ${{ env.HAS_SIGNING_KEY != 'true' }}
         run: gradle --no-daemon -p android-app assembleDebug
 
       - name: Upload APK
