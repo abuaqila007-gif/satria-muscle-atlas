@@ -187,25 +187,26 @@ function closeSatriaUpdateInfo(){document.getElementById('satria-update-modal').
 <script>
 /* Diagnostik awal WebView: tunjukkan jika modul 3D gagal dimuat sebelum kode anatomi berjalan. */
 window.__satria3dModuleStarted=false;
+window.__satria3dModelLoadStarted=false;
 window.__satria3dShowError=function(message){
  const box=document.getElementById('status');if(!box)return;
  box.style.cssText='position:absolute;z-index:40;left:12px;right:12px;top:12px;padding:13px;border:1px solid #d7a85a;border-radius:12px;background:#17191e;color:#fff;font-size:12px;line-height:1.5';
  box.innerHTML='<b>Mesin 3D belum berhasil dijalankan</b><br>'+String(message||'Komponen 3D belum merespons.')+'<br><button type="button" onclick="location.reload()" style="margin-top:9px;padding:9px 14px;border:1px solid #e8c46c;border-radius:9px;background:#a51020;color:#fff;font-weight:800">MUAT ULANG APLIKASI</button>';
 };
 window.addEventListener('error',function(e){
- if(!window.__satria3dModuleStarted && (e.filename||e.message)){
+ if(!window.__satria3dModelLoadStarted && (e.filename||e.message)){
   window.__satria3dShowError('Gagal memuat pustaka 3D. Periksa koneksi internet atau jaringan CDN. '+(e.message||''));
  }
 });
 window.addEventListener('unhandledrejection',function(e){
- if(!window.__satria3dModuleStarted){
+ if(!window.__satria3dModelLoadStarted){
   const reason=e.reason&&e.reason.message?e.reason.message:String(e.reason||'Kesalahan modul');
   window.__satria3dShowError('Pustaka 3D gagal dimuat: '+reason);
  }
 });
 setTimeout(function(){
- if(!window.__satria3dModuleStarted){
-  window.__satria3dShowError('Pustaka Three.js belum mulai dalam 12 detik. Pastikan internet aktif, lalu muat ulang aplikasi.');
+ if(!window.__satria3dModelLoadStarted){
+  window.__satria3dShowError('Inisialisasi anatomi belum mencapai tahap pemuatan model dalam 12 detik. Kemungkinan ada kesalahan saat menyiapkan tampilan 3D. Muat ulang aplikasi dan kirim pesan ini kepada pengelola.');
  }
 },12000);
 </script>
@@ -977,6 +978,7 @@ function showModelLoadError(message){
  const btn=document.querySelector('#satria-model-retry');if(btn)btn.onclick=()=>startBaseModelLoad();
 }
 async function startBaseModelLoad(){
+ window.__satria3dModelLoadStarted=true;
  const status=document.querySelector('#status');
  if(status){status.style.cssText='position:absolute;z-index:30;left:12px;right:12px;top:12px;padding:10px;border-radius:10px;background:#17191ecc;color:#fff;font-size:12px';status.textContent='Menyiapkan model anatomi 3D… 0%';}
  try{
