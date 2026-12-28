@@ -5,6 +5,8 @@ on:
     branches: [satria-anatomi-3d]
     paths:
       - 'android-app/**'
+      - 'satria-anatomi-3d/**'
+      - 'latest.json'
       - '.github/workflows/build-satria-anatomi-apk.yml'
   workflow_dispatch:
 
