@@ -19,3 +19,5 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+// Build trigger for SATRIA ANATOMI 3D 1.2.0
