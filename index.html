@@ -213,7 +213,7 @@ setTimeout(function(){
    : 'Modul Three.js belum berhasil dijalankan di browser ini. Periksa dukungan WebView dan akses CDN.';
   window.__satria3dShowError(tahap+' Silakan kirim screenshot pesan ini kepada pengelola.');
  }
-},12000);
+},100000);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" onerror="window.__satria3dShowError('Browser tidak dapat mengunduh modul Three.js dari CDN. Periksa jaringan, lalu muat ulang.')">
@@ -1001,8 +1001,7 @@ async function startBaseModelLoad(){
   };
   addAligned(baseScene,'base');scene.add(root3d);applyViewMode();toggleJointAtlas();frameVisibleAnatomy();
    window.__satria3dModelReady=true;
-  if(status)status.textContent='Model anatomi siap. Memuat detail tambahan…';
-  setTimeout(()=>{if(status?.isConnected)status.remove();},1300);
+  if(status){status.textContent='Model anatomi siap.';status.remove();}
   Promise.allSettled([
    withTimeout(loadGLB('https://marrow-atlas.netlify.app/assets/models/nervous.lo.b84fc321b7.glb'),10000,'Model saraf'),
    withTimeout(loadGLB('https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb'),10000,'Model ligamen')
