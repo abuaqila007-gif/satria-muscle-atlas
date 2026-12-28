@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseStoreFile = System.getenv('SATRIA_KEYSTORE_PATH')
+def releaseStorePassword = System.getenv('SATRIA_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('SATRIA_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('SATRIA_KEY_PASSWORD')
+
 android {
     namespace 'id.satria.anatomi3d'
     compileSdk 35
@@ -14,10 +19,28 @@ android {
         versionName '1.2.0'
     }
 
+    signingConfigs {
+        if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
 }
-
-// Build trigger for SATRIA ANATOMI 3D 1.2.0

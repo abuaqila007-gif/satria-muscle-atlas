@@ -52,13 +52,32 @@ jobs:
           print('Icon cropped to square:', Image.open(p).size)
           PY
 
-      - name: Build debug APK
+      - name: Prepare permanent signing key
+        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SATRIA_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/satria-release.jks"
+          echo "SATRIA_KEYSTORE_PATH=$RUNNER_TEMP/satria-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 != '' }}
+        env:
+          SATRIA_KEYSTORE_PASSWORD: ${{ secrets.SATRIA_KEYSTORE_PASSWORD }}
+          SATRIA_KEY_ALIAS: ${{ secrets.SATRIA_KEY_ALIAS }}
+          SATRIA_KEY_PASSWORD: ${{ secrets.SATRIA_KEY_PASSWORD }}
+        run: gradle --no-daemon -p android-app assembleRelease
+
+      - name: Build debug APK (temporary fallback)
+        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 == '' }}
         run: gradle --no-daemon -p android-app assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SATRIA-ANATOMI-3D-APK
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android-app/app/build/outputs/apk/release/app-release.apk
+            android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
