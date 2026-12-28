@@ -63,7 +63,7 @@ jobs:
           echo "SATRIA_KEYSTORE_PATH=$RUNNER_TEMP/satria-release.jks" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
-        if: ${{ secrets.SATRIA_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
         env:
           SATRIA_KEYSTORE_PASSWORD: ${{ secrets.SATRIA_KEYSTORE_PASSWORD }}
           SATRIA_KEY_ALIAS: ${{ secrets.SATRIA_KEY_ALIAS }}
