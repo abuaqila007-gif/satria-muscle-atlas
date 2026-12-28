@@ -147,9 +147,9 @@ async function showSatriaUpdateInfo(){
   const response=await fetch('https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/satria-anatomi-3d/latest.json?ts='+Date.now(),{cache:'no-store'});
   if(!response.ok) throw new Error('manifest unavailable');
   const info=await response.json();
-  document.getElementById('su-version').textContent=info.versionName||'1.2.0';
+  document.getElementById('su-version').textContent=info.versionName||'1.2.1';
   document.getElementById('su-date').textContent=info.buildDate||'28 Desember 2026';
-  status.textContent=info.apkUrl?'Versi terbaru tersedia untuk diunduh.':'Belum ada file APK pembaruan yang dipublikasikan.';
+  status.textContent=info.apkUrl?'Versi terbaru tersedia. Tekan UNDUH APK untuk mengambil file, lalu buka hasil unduhan untuk memasang.':'Belum ada file APK pembaruan yang dipublikasikan.';
   if(info.apkUrl){download.disabled=false;download.onclick=()=>{window.location.href=info.apkUrl;};}
  }catch(e){status.textContent='Informasi versi belum dapat diperiksa. Silakan coba lagi saat internet tersedia.';}
 }

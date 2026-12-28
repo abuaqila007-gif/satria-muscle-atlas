@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -74,12 +74,27 @@ jobs:
         if: ${{ env.HAS_SIGNING_KEY != 'true' }}
         run: gradle --no-daemon -p android-app assembleDebug
 
-      - name: Upload APK
+      - name: Prepare release APK asset
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        run: cp android-app/app/build/outputs/apk/release/app-release.apk SATRIA-ANATOMI-3D-v1.2.1.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SATRIA-ANATOMI-3D-APK
           path: |
-            android-app/app/build/outputs/apk/release/app-release.apk
+            SATRIA-ANATOMI-3D-v1.2.1.apk
             android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK release
+        if: ${{ env.HAS_SIGNING_KEY == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.1
+          name: SATRIA ANATOMI 3D v1.2.1
+          target_commitish: ${{ github.sha }}
+          files: SATRIA-ANATOMI-3D-v1.2.1.apk
+          overwrite_files: true
+          make_latest: true
