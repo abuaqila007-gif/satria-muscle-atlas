@@ -1,6 +1,11 @@
 package id.satria.anatomi3d;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.webkit.JavascriptInterface;
@@ -16,9 +21,15 @@ import android.speech.tts.UtteranceProgressListener;
 import android.widget.FrameLayout;
 
 import java.util.Locale;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://satria-anatomi-3d.ungaranrc007.workers.dev/";
+    private static final String UPDATE_URL = APP_URL + "latest.json";
     private WebView webView;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
@@ -70,11 +81,71 @@ public class MainActivity extends Activity {
         });
 
         initializeTextToSpeech();
+        checkForAppUpdate();
         if (savedInstanceState == null) {
             webView.loadUrl(APP_URL);
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+
+    private void checkForAppUpdate() {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(UPDATE_URL + "?t=" + System.currentTimeMillis());
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(7000);
+                connection.setReadTimeout(7000);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("Cache-Control", "no-cache");
+                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
+
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(connection.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+
+                JSONObject update = new JSONObject(body.toString());
+                int latestCode = update.optInt("versionCode", 0);
+                String latestName = update.optString("versionName", "");
+                String apkUrl = update.optString("apkUrl", "");
+                String notes = update.optString("releaseNotes",
+                        "Penyempurnaan fitur dan materi anatomi.");
+                PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+                int installedCode = installed.versionCode;
+
+                if (latestCode > installedCode && !latestName.isEmpty()
+                        && apkUrl.startsWith("https://")) {
+                    new Handler(Looper.getMainLooper()).post(() -> showUpdateDialog(latestName, notes, apkUrl));
+                }
+            } catch (Exception ignored) {
+                // Update check is optional; never block the anatomy app from opening.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(String versionName, String notes, String apkUrl) {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Pembaruan SATRIA ANATOMI 3D")
+                .setMessage("Versi terbaru " + versionName + " sudah tersedia.\\n\\n"
+                        + notes + "\\n\\nUnduh APK untuk memasang pembaruan.")
+                .setNegativeButton("Nanti saja", (dialog, which) -> dialog.dismiss())
+                .setPositiveButton("Unduh update", (dialog, which) -> {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl));
+                        startActivity(intent);
+                    } catch (Exception ignored) { }
+                })
+                .setCancelable(true)
+                .show();
     }
 
     private void initializeTextToSpeech() {
