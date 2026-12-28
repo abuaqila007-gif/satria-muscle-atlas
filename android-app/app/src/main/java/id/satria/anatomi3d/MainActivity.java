@@ -130,7 +130,11 @@ public class MainActivity extends Activity {
     private class AndroidSpeechBridge {
         @JavascriptInterface
         public String getAppVersion() {
-            return BuildConfig.VERSION_NAME;
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "unknown";
+            }
         }
 
         @JavascriptInterface
