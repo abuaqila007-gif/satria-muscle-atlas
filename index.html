@@ -195,10 +195,11 @@ window.__satria3dShowError=function(message){
  box.innerHTML='<b>Mesin 3D belum berhasil dijalankan</b><br>'+String(message||'Komponen 3D belum merespons.')+'<br><button type="button" onclick="location.reload()" style="margin-top:9px;padding:9px 14px;border:1px solid #e8c46c;border-radius:9px;background:#a51020;color:#fff;font-weight:800">MUAT ULANG APLIKASI</button>';
 };
 window.addEventListener('error',function(e){
- if(!window.__satria3dModelReady && (e.filename||e.message)){
-  window.__satria3dShowError('Gagal memuat pustaka 3D. Periksa koneksi internet atau jaringan CDN. '+(e.message||''));
+ if(!window.__satria3dModelReady && (e.filename||e.message||e.target?.src)){
+  const detail=e.message||e.target?.src||'Kesalahan pemuatan modul';
+  window.__satria3dShowError('Gagal memuat pustaka 3D. Periksa koneksi internet/CDN. '+detail);
  }
-});
+},true);
 window.addEventListener('unhandledrejection',function(e){
  if(!window.__satria3dModelReady){
   const reason=e.reason&&e.reason.message?e.reason.message:String(e.reason||'Kesalahan modul');
@@ -212,7 +213,7 @@ setTimeout(function(){
    : 'Modul Three.js belum berhasil dijalankan di browser ini. Periksa dukungan WebView dan akses CDN.';
   window.__satria3dShowError(tahap+' Silakan kirim screenshot pesan ini kepada pengelola.');
  }
-},22000);
+},12000);
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" onerror="window.__satria3dShowError('Browser tidak dapat mengunduh modul Three.js dari CDN. Periksa jaringan, lalu muat ulang.')">
