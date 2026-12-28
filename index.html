@@ -978,6 +978,8 @@ const loadGLB=(url,onProgress)=>new Promise((resolve,reject)=>loader.load(url,g=
 const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timeout')),ms))]);
 function showModelLoadError(message){
  const status=document.querySelector('#status');if(!status)return;
+ /* Jangan menutupi anatomi bila model dasar sudah berhasil masuk ke scene. */
+ if(window.__satria3dModelReady || (typeof root3d!=='undefined' && root3d && root3d.children.length>0)){status.remove();return;}
  status.style.cssText='position:absolute;z-index:30;left:12px;right:12px;top:12px;padding:13px;border:1px solid #d7a85a;border-radius:12px;background:#17191e;color:#fff;font-size:12px;line-height:1.5';
  status.innerHTML='<b>Model 3D belum berhasil dimuat</b><br>'+message+'<br><button id="satria-model-retry" type="button" style="margin-top:9px;padding:9px 14px;border:1px solid #e8c46c;border-radius:9px;background:#a51020;color:#fff;font-weight:800">COBA MUAT ULANG</button>';
  const btn=document.querySelector('#satria-model-retry');if(btn)btn.onclick=()=>startBaseModelLoad();
