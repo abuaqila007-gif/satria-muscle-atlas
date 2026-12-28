@@ -30,6 +30,26 @@ jobs:
       - name: Show APK version
         run: grep -E 'versionCode|versionName|applicationId' android-app/app/build.gradle
 
+      - name: Crop logo to fill app icon
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          p = 'android-app/app/src/main/res/drawable/ic_launcher.png'
+          im = Image.open(p).convert('RGBA')
+          alpha = im.getchannel('A')
+          bbox = alpha.point(lambda x: 255 if x > 12 else 0).getbbox()
+          if not bbox:
+              raise SystemExit('Logo image has no visible pixels')
+          logo = im.crop(bbox)
+          side = max(logo.size)
+          canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+          canvas.alpha_composite(logo, ((side-logo.width)//2, (side-logo.height)//2))
+          canvas.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+          canvas.save(p, optimize=True)
+          print('Icon cropped to square:', Image.open(p).size)
+          PY
+
       - name: Build debug APK
         run: gradle --no-daemon -p android-app assembleDebug
 
