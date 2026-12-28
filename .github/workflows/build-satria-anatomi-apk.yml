@@ -27,6 +27,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Show APK version
+        run: grep -E 'versionCode|versionName|applicationId' android-app/app/build.gradle
+
       - name: Build debug APK
         run: gradle --no-daemon -p android-app assembleDebug
 
