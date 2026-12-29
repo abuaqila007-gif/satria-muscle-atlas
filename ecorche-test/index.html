@@ -265,10 +265,6 @@ function renderTriggerMenu(){
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
    triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
-   const instruction=document.createElement('p');
-   instruction.className='menuHint zone-zoom-instruction';
-   instruction.textContent='Ketuk gambar untuk melihat ilustrasi Trigger Point. Cubit layar dengan dua jari untuk memperbesar atau memperkecil gambar agar detail titik pemicu dan pola nyeri alih terlihat lebih jelas.';
-   triggerInfo.append(instruction);
    const gallery=document.createElement('div');gallery.className='zone-gallery';
    const availablePages=zone.pages;
    availablePages.forEach(page=>{
@@ -278,7 +274,8 @@ function renderTriggerMenu(){
     card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
    });
    triggerInfo.append(gallery);
-   status.textContent='Ilustrasi untuk '+zone.label+' ditampilkan.';
+   speakSelected('Ilustrasi Trigger Point untuk '+zone.label+'. Ketuk gambar untuk melihat ilustrasi. Cubit layar dengan dua jari untuk memperbesar atau memperkecil gambar agar detail titik pemicu dan pola nyeri alih terlihat lebih jelas.');
+   status.textContent='Narasi petunjuk ilustrasi diputar.';
   };
   triggerList.appendChild(b);
  });
@@ -332,7 +329,7 @@ async function speakSelected(o){
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
- lastNarration=speechText(o);
+ lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
  const controller=new AbortController();
  narrationAbort=controller;
