@@ -123,7 +123,7 @@ function speechText(o){
  if(layer==='bone') role='Fungsi umum tulang adalah membentuk dan menopang rangka, melindungi bagian tubuh tertentu, menjadi tempat melekatnya otot, serta membantu gerakan bersama persendian.';
  else if(layer==='superficial'||layer==='deep'||norm(d.kind).includes('muscle')) role='Sebagai otot rangka, struktur ini membantu menghasilkan gerakan, menjaga postur, dan menstabilkan bagian tubuh serta persendian. Arah gerak khusus otot ini perlu dicocokkan dengan data anatomi asal.';
  else role='Struktur ini merupakan bagian dari sistem gerak tubuh.';
- return 'SATRIA Anatomi. '+name+sideText+'. '+(layer==='bone'?'Termasuk kelompok tulang.':layer==='deep'?'Termasuk kelompok otot dalam.':layer==='superficial'?'Termasuk kelompok otot luar.':'Kelompok struktur lain.')+region+latin+' Fungsi. '+(specific?String(specific):role);
+ return name+sideText+'. '+(layer==='bone'?'Termasuk kelompok tulang.':layer==='deep'?'Termasuk kelompok otot dalam.':layer==='superficial'?'Termasuk kelompok otot luar.':'Kelompok struktur lain.')+region+latin+' Fungsi. '+(specific?String(specific):role);
 }
 function speakSelected(o){
  if(!('speechSynthesis' in window)) {status.textContent='Fitur suara tidak didukung browser ini.';return}
