@@ -1,8 +1,8 @@
 {
-  "versionName": "1.2.8",
-  "versionCode": 11,
+  "versionName": "1.2.9",
+  "versionCode": 12,
   "buildDate": "29 Desember 2026",
-  "createdBy": "Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)",
-  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.2.8/SATRIA-ANATOMI-3D-v1.2.8.apk",
-  "releaseNotes": "Mengembalikan halaman pembuka berlogo SATRIA, menambahkan pratinjau Referensi Anatomi Otot dan Tulang, serta memperbarui footer sesuai permintaan."
+  "createdBy": "Ady007 [Ungaran Reposisi Center]",
+  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.2.9/SATRIA-ANATOMI-3D-v1.2.9.apk",
+  "releaseNotes": "Memperbaiki mode layar penuh pada APK Android dengan dukungan WebChromeClient fullscreen. Mengganti tombol UPDATE pada halaman pembuka menjadi ABOUT yang menampilkan versi terpasang, pembuat, tanggal rilis, status update terbaru, dan catatan versi."
 }

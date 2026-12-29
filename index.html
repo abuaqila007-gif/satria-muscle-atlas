@@ -109,7 +109,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 
 /* Mode layar penuh: fokus pada model anatomi, hanya dua tombol utama yang tersisa */
 html:fullscreen,html:-webkit-full-screen,body:fullscreen,body:-webkit-full-screen{width:100%;height:100%;margin:0;overflow:hidden;background:#050608}
-html:fullscreen main,html:-webkit-full-screen main,body:fullscreen main,body:-webkit-full-screen main{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;display:block!important;overflow:hidden!important}
+html:fullscreen main,html:-webkit-full-screen main,body:fullscreen main,body:-webkit-full-screen main{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;display:block!important;overflow:hidden!important}html:fullscreen #stage,html:-webkit-full-screen #stage,body:fullscreen #stage,body:-webkit-full-screen #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important}html:fullscreen #triggerMenu,html:-webkit-full-screen #triggerMenu,body:fullscreen #triggerMenu,body:-webkit-full-screen #triggerMenu{z-index:30!important}html:fullscreen #zoneImageViewer,html:-webkit-full-screen #zoneImageViewer,body:fullscreen #zoneImageViewer,body:-webkit-full-screen #zoneImageViewer{z-index:40!important}
 html:fullscreen #stage,html:-webkit-full-screen #stage,body:fullscreen #stage,body:-webkit-full-screen #stage{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important}
 html:fullscreen #stage canvas,html:-webkit-full-screen #stage canvas,body:fullscreen #stage canvas,body:-webkit-full-screen #stage canvas{width:100%!important;height:100%!important}
 html:fullscreen aside,html:-webkit-full-screen aside,body:fullscreen aside,body:-webkit-full-screen aside{display:none!important}
@@ -120,7 +120,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satriaSplash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#31080f 0%,#160609 48%,#050505 100%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
 #satriaSplash.hide{display:none}
 #satriaSplash .splash-update{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;padding:10px 18px;border:1px solid #edc85f;border-radius:999px;background:#970f24;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 3px 14px #0008}
-#satriaSplash .splash-inner{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,17px);padding:38px 0 54px}
+#satriaAboutModal{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;padding:20px;background:#000c;backdrop-filter:blur(8px)}#satriaAboutModal.open{display:flex}#satriaAboutModal .about-card{width:min(100%,430px);max-height:82dvh;overflow:auto;padding:20px;border:1px solid #b18a4d;border-radius:18px;background:linear-gradient(150deg,#211217,#0b0b0d);box-shadow:0 18px 50px #000c;text-align:left}#satriaAboutModal h2{margin:0 0 15px;color:#f5d88e;font-size:19px;letter-spacing:1.5px}#satriaAboutModal .about-row{padding:10px 0;border-bottom:1px solid #ffffff20}#satriaAboutModal .about-label{display:block;color:#c6a96b;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}#satriaAboutModal .about-value{display:block;margin-top:4px;color:#fff;font-size:14px;line-height:1.45;overflow-wrap:anywhere}#satriaAboutModal .about-actions{display:flex;gap:8px;margin-top:16px}#satriaAboutModal button,#satriaAboutModal a{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:10px;border:1px solid #d8b65d;border-radius:10px;background:#971027;color:#fff;text-decoration:none;font-size:12px;font-weight:900}#satriaAboutModal .about-close{background:#252a32;border-color:#68717d}#aboutUpdateAction[hidden]{display:none}#satriaSplash .splash-inner{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,17px);padding:38px 0 54px}
 #satriaSplash .splash-heading{margin:0 0 3px;font:700 clamp(19px,5vw,27px) Georgia,'Times New Roman',serif;letter-spacing:.13em;line-height:1.3;color:#f7e7bd;text-shadow:0 2px 12px #d19a3b55}
 #satriaSplash .splash-heading:after{content:'';display:block;width:84px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#e8c46c,transparent)}
 #satriaSplash .splash-logo{display:block;width:min(48vw,230px);height:auto;max-height:23vh;object-fit:contain;margin:0 auto 2px}
@@ -140,7 +140,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 </head>
 <body>
 <div id="satriaSplash" role="dialog" aria-label="Pembuka SATRIA ANATOMI 3D">
- <button class="splash-update" type="button" onclick="location.reload()">↻ UPDATE</button>
+ <button class="splash-update" id="aboutOpen" type="button">ⓘ ABOUT</button>
  <div class="splash-inner">
   <h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2>
   <img class="splash-logo" src="./satria-anatomi-3d/logo-satria.png" alt="Logo SATRIA">
@@ -154,6 +154,19 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
   <button class="enter-app" type="button" onclick="document.getElementById('satriaSplash').classList.add('hide')">MASUK APLIKASI</button>
  </div>
  <footer class="splash-footer">Aplikasi Dibuat Oleh Ady007 [Ungaran Reposisi Center]</footer>
+</div>
+
+<div id="satriaAboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+ <div class="about-card">
+  <h2 id="aboutTitle">TENTANG APLIKASI</h2>
+  <div class="about-row"><span class="about-label">Nama aplikasi</span><span class="about-value">SATRIA ANATOMI 3D — ANATOMI OTOT &amp; TULANG</span></div>
+  <div class="about-row"><span class="about-label">Versi terpasang</span><span class="about-value" id="aboutInstalled">Memeriksa versi…</span></div>
+  <div class="about-row"><span class="about-label">Dibuat oleh</span><span class="about-value">Ady007 [Ungaran Reposisi Center]</span></div>
+  <div class="about-row"><span class="about-label">Tanggal pembuatan / rilis</span><span class="about-value" id="aboutBuildDate">Memuat informasi…</span></div>
+  <div class="about-row"><span class="about-label">Informasi pembaruan</span><span class="about-value" id="aboutUpdateInfo">Memeriksa pembaruan terbaru…</span></div>
+  <div class="about-row"><span class="about-label">Catatan versi terbaru</span><span class="about-value" id="aboutReleaseNotes">—</span></div>
+  <div class="about-actions"><a id="aboutUpdateAction" href="#" target="_blank" rel="noopener" hidden>UNDUH UPDATE</a><button class="about-close" id="aboutClose" type="button">TUTUP</button></div>
+ </div>
 </div>
 
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — ANATOMI OTOT & TULANG</h1><small>Seduluran Terapis Recovery Indonesia • Berkarya, Berbagi, Bersama</small></div></header>
@@ -448,6 +461,45 @@ async function speakSelected(o){
   if(requestId===narrationRequestId)narrationAbort=null;
  }
 }
+
+const aboutModal=document.getElementById('satriaAboutModal');
+const aboutText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+async function openSatriaAbout(){
+ aboutModal.classList.add('open');
+ const closeButton=document.getElementById('aboutClose');if(closeButton)closeButton.focus();
+ let installedName='1.2.8',installedCode=11;
+ try{if(window.SatriaTTS&&typeof window.SatriaTTS.getAppVersion==='function')installedName=window.SatriaTTS.getAppVersion()||installedName;}catch(e){}
+ try{if(window.SatriaTTS&&typeof window.SatriaTTS.getAppVersionCode==='function')installedCode=Number(window.SatriaTTS.getAppVersionCode())||installedCode;}catch(e){}
+ aboutText('aboutInstalled',installedName+(window.SatriaTTS?' (APK Android)':' (Web)'));
+ aboutText('aboutUpdateInfo','Memeriksa pembaruan terbaru…');
+ aboutText('aboutReleaseNotes','—');
+ const action=document.getElementById('aboutUpdateAction');action.hidden=true;action.removeAttribute('href');
+ try{
+  const response=await fetch('./latest.json?about='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const info=await response.json();
+  aboutText('aboutBuildDate',info.buildDate||'Tidak tersedia');
+  const latestCode=Number(info.versionCode)||0;
+  const latestName=info.versionName||'Tidak diketahui';
+  aboutText('aboutReleaseNotes',info.releaseNotes||'Tidak ada catatan pembaruan.');
+  if(latestCode>installedCode){
+   aboutText('aboutUpdateInfo','Pembaruan tersedia: versi '+latestName+'.');
+   if(info.apkUrl&&/^https:\/\//.test(info.apkUrl)){action.href=info.apkUrl;action.hidden=false;}
+  }else if(latestCode===installedCode){
+   aboutText('aboutUpdateInfo','Aplikasi sudah menggunakan versi terbaru ('+latestName+').');
+  }else{
+   aboutText('aboutUpdateInfo','Versi server '+latestName+' lebih lama dari versi terpasang.');
+  }
+ }catch(error){
+  aboutText('aboutBuildDate','29 Desember 2026');
+  aboutText('aboutUpdateInfo','Informasi pembaruan belum dapat diperiksa. Periksa koneksi internet.');
+  aboutText('aboutReleaseNotes','Gagal memuat catatan versi.');
+ }
+}
+document.getElementById('aboutOpen').addEventListener('click',openSatriaAbout);
+document.getElementById('aboutClose').addEventListener('click',()=>aboutModal.classList.remove('open'));
+aboutModal.addEventListener('click',event=>{if(event.target===aboutModal)aboutModal.classList.remove('open');});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')aboutModal.classList.remove('open');});
 
 function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;const layer=layerOf(o),base=Array.isArray(o.material)?o.material:[o.material];const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(layer==='deep'?0xffff00:layer==='bone'?0x7de3ff:layer==='superficial'?0x00b7ff:0xff3030);if(c.emissive){c.emissive.set(layer==='deep'?0x887700:layer==='superficial'?0x0066aa:0x224455);c.emissiveIntensity=layer==='deep'?0.75:layer==='superficial'?0.9:0.35;}return c;});o.material=Array.isArray(o.material)?highlighted:highlighted[0];}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');detail.append(title,p);nameTag.textContent=label(o);nameTag.style.display='block';positionNameTag();speakSelected(o)}
 function positionNameTag(){if(!selected||!model){nameTag.style.display='none';return}const b=new THREE.Box3().setFromObject(selected),p=b.getCenter(new THREE.Vector3()).project(camera),r=renderer.domElement.getBoundingClientRect();if(p.z>1){nameTag.style.display='none';return}nameTag.style.left=Math.max(8,Math.min(r.width-nameTag.offsetWidth-8,(p.x*.5+.5)*r.width-nameTag.offsetWidth/2))+'px';nameTag.style.top=Math.max(68,Math.min(r.height-nameTag.offsetHeight-12,(-p.y*.5+.5)*r.height-32))+'px';}
