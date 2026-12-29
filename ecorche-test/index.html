@@ -110,7 +110,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 <body>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Zones / Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><div id="zoneZoomControls"><button id="zoneZoomOut" type="button" aria-label="Perkecil">−</button><button id="zoneZoomReset" type="button" aria-label="Ukuran normal">100%</button><button id="zoneZoomIn" type="button" aria-label="Perbesar">+</button></div><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Daftar Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><div id="zoneZoomControls"><button id="zoneZoomOut" type="button" aria-label="Perkecil">−</button><button id="zoneZoomReset" type="button" aria-label="Ukuran normal">100%</button><button id="zoneZoomIn" type="button" aria-label="Perbesar">+</button></div><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
  <div class="section"><h2>Tampilan struktur</h2><div class="controls">
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
@@ -260,7 +260,7 @@ function renderTriggerMenu(){
  const rows=triggerZones.filter(z=>!q||norm(z.name+' '+z.label).includes(q));
  rows.forEach(zone=>{
   const b=document.createElement('button');b.type='button';b.className='trigger-row';
-  const label=document.createElement('span');label.textContent=zone.name;
+  const label=document.createElement('span');label.textContent=zone.label;
   b.append(label);
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
@@ -269,12 +269,12 @@ function renderTriggerMenu(){
    const availablePages=zone.pages;
    availablePages.forEach(page=>{
     const card=document.createElement('button');card.type='button';card.className='zone-image-card';
-    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi zona nyeri';img.src='./ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
+    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label;img.src='./ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
     img.onerror=()=>card.remove();
     card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
    });
    triggerInfo.append(gallery);
-   status.textContent='Ilustrasi zona nyeri ditampilkan.';
+   status.textContent='Ilustrasi untuk '+zone.label+' ditampilkan.';
   };
   triggerList.appendChild(b);
  });
