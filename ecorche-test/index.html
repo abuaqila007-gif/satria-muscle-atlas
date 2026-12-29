@@ -116,14 +116,15 @@ function showEmpty(){detail.innerHTML='<strong>Belum ada struktur dipilih</stron
 function speechText(o){
  const d=meta(o),layer=layerOf(o),name=label(o),side=String(d.side||'').toLowerCase();
  const sideText=side==='l'||side==='left'?' sisi kiri':side==='r'||side==='right'?' sisi kanan':'';
- const region=d.region?' Terletak pada wilayah '+d.region+'.':'';
- const latin=d.la?' Nama Latinnya '+d.la+'.':'';
+ const region=d.region?' di area '+d.region:'';
+ const latin=d.la?' Nama Latin: '+d.la+'.':'';
+ const kind=layer==='bone'?'tulang':layer==='deep'?'otot dalam':layer==='superficial'?'otot luar':'struktur tubuh';
  const specific=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions||'';
- let role;
- if(layer==='bone') role='Fungsi umum tulang adalah membentuk dan menopang rangka, melindungi bagian tubuh tertentu, menjadi tempat melekatnya otot, serta membantu gerakan bersama persendian.';
- else if(layer==='superficial'||layer==='deep'||norm(d.kind).includes('muscle')) role='Sebagai otot rangka, struktur ini membantu menghasilkan gerakan, menjaga postur, dan menstabilkan bagian tubuh serta persendian. Arah gerak khusus otot ini perlu dicocokkan dengan data anatomi asal.';
- else role='Struktur ini merupakan bagian dari sistem gerak tubuh.';
- return name+sideText+'. '+(layer==='bone'?'Termasuk kelompok tulang.':layer==='deep'?'Termasuk kelompok otot dalam.':layer==='superficial'?'Termasuk kelompok otot luar.':'Kelompok struktur lain.')+region+latin+' Fungsi. '+(specific?String(specific):role);
+ const role=layer==='bone'
+  ?'Tulang ini menopang tubuh, melindungi bagian tertentu, dan menjadi tempat melekatnya otot untuk membantu gerakan.'
+  :'Otot ini membantu menggerakkan bagian tubuh, menjaga postur, dan menstabilkan persendian.';
+ const functionText=specific?String(specific).replace(/\\s+/g,' ').slice(0,260):role;
+ return name+sideText+'. Termasuk '+kind+region+'.'+latin+' Fungsinya: '+functionText;
 }
 const geminiAudioCache=new Map();
 let currentGeminiAudio=null,currentGeminiUrl=null;
