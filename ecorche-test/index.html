@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SATRIA | Uji Model Anatomi 3D</title>
 <style>
-:root{color-scheme:dark;--bg:#101216;--panel:#1b2028;--line:#303844;--red:#c62828;--muted:#aeb8c5}
+:root{color-scheme:dark;--bg:#e5e9ed;--panel:#1b2028;--line:#303844;--red:#c62828;--muted:#aeb8c5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6f8;font:14px system-ui,Arial;overflow:hidden}
 header{height:58px;padding:9px 14px;background:#171b22;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .mark{width:36px;height:36px;border-radius:10px;background:#b71c1c;display:grid;place-items:center;font-weight:900}
 h1{font-size:15px;margin:0}header small{display:block;color:var(--muted);font-size:11px}
 main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) 310px}
-#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 40%,#303944,#11151b 70%)}
+#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 38%,#f7f9fb 0%,#dce2e8 68%,#c8d0d8 100%)}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;background:#101216d9;color:#fff;text-align:center;padding:20px;z-index:3}
 #loading.hide{display:none}.spin{width:30px;height:30px;border:3px solid #555;border-top-color:#ff5252;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
@@ -49,13 +49,15 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),detail=document.querySelector('#detail'),status=document.querySelector('#status');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x151a21);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe3e8ed);
 const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.2,4.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;stage.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=1;controls.maxDistance=9;
-scene.add(new THREE.HemisphereLight(0xffffff,0x34313a,2));
-const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,5,4);scene.add(key);
-const rim=new THREE.DirectionalLight(0x9bbcff,1.2);rim.position.set(-4,2,-3);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,3.1));
+const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(2,4,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,2.2);fill.position.set(-4,1,3);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffffff,2.0);rim.position.set(-3,3,-4);scene.add(rim);
+const front=new THREE.PointLight(0xffffff,1.1,12);front.position.set(0,1.2,3.5);scene.add(front);
 let model=null,items=[],selected=null,view='all';const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const norm=s=>String(s||'').toLowerCase();
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
