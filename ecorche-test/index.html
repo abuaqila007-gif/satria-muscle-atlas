@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SATRIA | Uji Model Anatomi 3D</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#1b2028;--line:#303844;--red:#c62828;--muted:#aeb8c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f6f8;font:14px system-ui,Arial;overflow:hidden}
+header{height:58px;padding:9px 14px;background:#171b22;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.mark{width:36px;height:36px;border-radius:10px;background:#b71c1c;display:grid;place-items:center;font-weight:900}
+h1{font-size:15px;margin:0}header small{display:block;color:var(--muted);font-size:11px}
+main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) 310px}
+#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 40%,#303944,#11151b 70%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#101216d9;color:#fff;text-align:center;padding:20px;z-index:3}
+#loading.hide{display:none}.spin{width:30px;height:30px;border:3px solid #555;border-top-color:#ff5252;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+#hint{position:absolute;bottom:12px;left:12px;background:#171b22d9;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:#cbd3dc;font-size:11px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:13px;overflow:auto}
+.section{margin-bottom:15px}.section h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c7d0da;margin:0 0 9px}
+button{border:1px solid #414b59;background:#252d38;color:#fff;border-radius:9px;padding:10px 9px;font-weight:600;font-size:12px;cursor:pointer}
+button.active{background:#9f2020;border-color:#f05b5b}button:active{transform:scale(.98)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;color:white;padding:11px;font-size:13px}
+#results{max-height:190px;overflow:auto;margin-top:7px}.result{width:100%;text-align:left;margin:3px 0;background:#202731}
+#detail{padding:11px;border:1px solid var(--line);background:#131820;border-radius:10px;min-height:88px}
+#detail strong{display:block;font-size:14px;margin-bottom:5px}#detail p{margin:4px 0;color:#c0c9d4;font-size:12px;line-height:1.45}
+.note{color:var(--muted);font-size:11px;line-height:1.5}.credit{border-top:1px solid var(--line);padding-top:10px}
+#status{color:#ffc6c6;font-size:11px;min-height:16px;margin-top:7px}
+@media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}aside{border-left:0;border-top:1px solid var(--line);max-height:42dvh;padding:10px 12px}.section{margin-bottom:10px}.controls{grid-template-columns:repeat(4,1fr)}button{padding:9px 5px;font-size:11px}#results{max-height:95px}.credit{display:none}header{height:52px}main{height:calc(100dvh - 52px)}}
+</style>
+</head>
+<body>
+<header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
+<main>
+<section id="stage"><div id="loading"><div><div class="spin"></div><b>Memuat model anatomi 3D…</b><p class="note">Model cukup besar. Tunggu hingga selesai dimuat.</p></div></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<aside>
+ <div class="section"><h2>Tampilan struktur</h2><div class="controls">
+ <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
+ </div></div>
+ <div class="section"><h2>Cari nama otot</h2><input id="search" placeholder="Contoh: trapezius, rhomboid…"><div id="results"></div></div>
+ <div class="section"><h2>Detail pilihan</h2><div id="detail"><strong>Belum ada otot dipilih</strong><p>Ketuk bagian model untuk melihat nama struktur.</p></div><div id="status"></div></div>
+ <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
+</aside>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),detail=document.querySelector('#detail'),status=document.querySelector('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x151a21);
+const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.2,4.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;stage.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=1;controls.maxDistance=9;
+scene.add(new THREE.HemisphereLight(0xffffff,0x34313a,2));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(3,5,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9bbcff,1.2);rim.position.set(-4,2,-3);scene.add(rim);
+let model=null,items=[],selected=null,view='all';const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const norm=s=>String(s||'').toLowerCase();
+function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
+function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';if(l.includes('skeleton')||norm(o.parent?.name).includes('skeleton'))return 'bone';return 'other'}
+function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
+function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));for(const o of items){const l=layerOf(o);o.visible=v==='all'?true:v==='superficial'?l==='superficial':v==='deep'?l==='deep':l==='bone';}if(selected&&!selected.visible){selected=null;showEmpty()} }
+function showEmpty(){detail.innerHTML='<strong>Belum ada otot dipilih</strong><p>Ketuk bagian model untuk melihat nama struktur.</p>'}
+function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;o.material=o.material.clone();if(o.material.color)o.material.color.set(0xff3030)}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');detail.append(title,p)}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();
+renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(items.filter(x=>x.visible),false)[0];if(hit)select(hit.object)});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const search=document.querySelector('#search'),results=document.querySelector('#results');
+search.addEventListener('input',()=>{const q=norm(search.value);results.innerHTML='';if(!q)return;items.filter(o=>o.visible&&norm(label(o)).includes(q)).slice(0,30).forEach(o=>{const b=document.createElement('button');b.className='result';b.textContent=label(o);b.onclick=()=>{select(o);const box=new THREE.Box3().setFromObject(o);const c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+0.3,c.z+2);};results.appendChild(b)})});
+try{const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);const gltf=await loader.loadAsync('https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb');model=gltf.scene;scene.add(model);model.updateMatrixWorld(true);
+const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);camera.position.set(0,size.y*.18,size.y*2.4);controls.target.set(0,0,0);controls.update();
+model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#4b9edb');else if(l==='deep')o.material.color.set('#e5c34e');}}});
+loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
+}catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
