@@ -28,24 +28,24 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #status{color:#ffc6c6;font-size:11px;min-height:16px;margin-top:7px}
 @media(max-width:700px){
  body{overflow:hidden}
- header{position:absolute;z-index:5;top:0;left:0;right:0;height:58px;background:linear-gradient(180deg,rgba(12,15,20,.92),rgba(12,15,20,.42));border:0;padding:8px 12px}
- header .mark{width:34px;height:34px}
+ header{display:none}
  main{display:block;position:fixed;inset:0;height:100dvh;width:100vw}
- #stage{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 42%,#26313d 0%,#151c25 68%,#0b1016 100%)}
- #stage canvas{width:100%;height:100%;touch-action:none}
+ #stage{position:absolute;inset:0;width:100%;height:100%;background:#050608}
+ #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  #hint{display:none}
- aside{position:absolute;z-index:4;left:10px;right:10px;bottom:10px;max-height:31dvh;overflow-y:auto;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(13,16,22,.88);backdrop-filter:blur(14px);padding:10px 11px calc(10px + env(safe-area-inset-bottom));box-shadow:0 8px 30px #0008}
- .section{margin-bottom:9px}
- .section h2{font-size:10px;margin-bottom:6px}
- .controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
- button{padding:9px 3px;font-size:10px;border-radius:8px}
- input{padding:9px;font-size:12px}
- #results{max-height:70px}
- #detail{min-height:0;padding:8px}
- #detail strong{font-size:12px}
- #detail p{font-size:10px}
+ aside{position:absolute;z-index:4;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:23dvh;overflow-y:auto;border:1px solid rgba(255,255,255,.18);border-radius:15px;background:rgba(13,16,22,.82);backdrop-filter:blur(12px);padding:8px 9px;box-shadow:0 6px 22px #0008}
+ .section{margin-bottom:6px}
+ .section h2{font-size:9px;margin-bottom:4px}
+ .controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ button{padding:8px 2px;font-size:10px;border-radius:8px}
+ input{padding:8px;font-size:11px}
+ #results{max-height:52px}
+ #detail{min-height:0;padding:6px}
+ #detail strong{font-size:11px}
+ #detail p{font-size:9px}
  .credit{display:none}
- #status{font-size:9px;min-height:12px}
+ #status{font-size:9px;min-height:10px}
+ #nameTag{font-size:11px;padding:7px 10px}
 }
 </style>
 </head>
@@ -121,8 +121,8 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 const search=document.querySelector('#search'),results=document.querySelector('#results');
 search.addEventListener('input',()=>{const q=norm(search.value);results.innerHTML='';if(!q)return;items.filter(o=>norm(label(o)).includes(q)).slice(0,30).forEach(o=>{const b=document.createElement('button');b.className='result';b.textContent=label(o);b.onclick=()=>{const l=layerOf(o);setView(l==='bone'?'bone':l==='deep'?'deep':l==='superficial'?'superficial':'all');select(o);const box=new THREE.Box3().setFromObject(o);const c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+0.3,c.z+Math.max(.8,box.getSize(new THREE.Vector3()).length()*2));};results.appendChild(b)})});
 try{const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);status.textContent='Menghubungkan ke server model…';loadingMessage.textContent='Menghubungkan ke server model…';const gltf=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Waktu unduh lebih dari 90 detik. Periksa jaringan atau server model.')),90000);loader.load('https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb',g=>{clearTimeout(timer);resolve(g)},e=>{if(e.total){const pct=Math.round(e.loaded/e.total*100);loadingMessage.textContent='Mengunduh model: '+pct+'% ('+(e.loaded/1048576).toFixed(1)+' / '+(e.total/1048576).toFixed(1)+' MB)';status.textContent=loadingMessage.textContent}else{loadingMessage.textContent='Mengunduh model: '+(e.loaded/1048576).toFixed(1)+' MB';status.textContent=loadingMessage.textContent}},err=>{clearTimeout(timer);reject(err instanceof Error?err:new Error('Unduhan model gagal atau diblokir browser.'))})});model=gltf.scene;scene.add(model);model.updateMatrixWorld(true);
-const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);camera.position.set(0,size.y*.18,size.y*2.4);controls.target.set(0,0,0);controls.update();
-model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#4b9edb');else if(l==='deep')o.material.color.set('#e5c34e');}}});
+const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const fitDistance=Math.max(size.y*1.75,(size.y/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.18);camera.position.set(0,size.y*.04,fitDistance);controls.target.set(0,0,0);controls.update();
+model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#a95745');else if(l==='deep')o.material.color.set('#e5c34e');}}});
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
