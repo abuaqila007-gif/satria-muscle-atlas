@@ -59,7 +59,7 @@ const rim=new THREE.DirectionalLight(0x9bbcff,1.2);rim.position.set(-4,2,-3);sce
 let model=null,items=[],selected=null,view='all';const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const norm=s=>String(s||'').toLowerCase();
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
-function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';if(l.includes('skeleton')||norm(o.parent?.name).includes('skeleton'))return 'bone';return 'other'}
+function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';let p=o;while(p&&p!==model){if(norm(p.name).includes('skeleton'))return 'bone';p=p.parent;}if(l.includes('bone')||l.includes('skeleton'))return 'bone';return 'other'}
 function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
 function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));for(const o of items){const l=layerOf(o);o.visible=v==='all'?true:v==='superficial'?l==='superficial':v==='deep'?l==='deep':l==='bone';}if(selected&&!selected.visible){selected=null;showEmpty()} }
 function showEmpty(){detail.innerHTML='<strong>Belum ada otot dipilih</strong><p>Ketuk bagian model untuk melihat nama struktur.</p>'}
