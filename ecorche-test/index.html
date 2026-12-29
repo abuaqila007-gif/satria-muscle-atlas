@@ -187,7 +187,7 @@ zoneImageViewer.addEventListener('click',e=>{if(e.target===zoneImageViewer)zoneI
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
 document.querySelector('#closeTriggerPanel').addEventListener('click',()=>{const panel=document.querySelector('#triggerSection');panel.classList.remove('has-content');document.querySelector('aside').appendChild(panel);triggerInfo.innerHTML='Pilih Zona Nyeri di kiri atas untuk melihat ilustrasi referensi.';});
 const triggerZones=[
- {name:'Abdominal Pain',label:'Nyeri perut',pages:[16,17,18]},
+ {name:'Abdominal Pain',label:'Nyeri perut',pages:[30]},
  {name:'Anterior Ankle',label:'Nyeri pergelangan kaki depan',pages:[23,24,25]},
  {name:'Anterior Arm Pain',label:'Nyeri lengan depan',pages:[11,12,13]},
  {name:'Anterior Cubital Pain',label:'Nyeri siku depan',pages:[12,13]},
