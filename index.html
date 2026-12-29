@@ -77,8 +77,45 @@ body{font-size:16px}
   .viewer>.picked-detail{padding-bottom:18px;scroll-padding-bottom:18px}
   .viewer>.picked-detail button{background:#292929!important;box-shadow:0 -7px 16px rgba(0,0,0,.88);border-color:#777!important;margin-top:14px!important;min-height:48px}
 }
+
+/* SATRIA splash refresh: reuse the live Écorché scene as the anatomical hero.
+   The underlying 3D viewer remains the same; this only changes the opening layer. */
+.splash{background:linear-gradient(180deg,rgba(19,0,3,.91) 0%,rgba(31,0,5,.76) 35%,rgba(12,0,2,.72) 72%,rgba(5,5,6,.96) 100%),radial-gradient(ellipse at 50% 42%,rgba(160,16,32,.3),transparent 68%);padding:clamp(16px,3vh,30px)}
+.intro{position:relative;z-index:2;max-width:680px}
+.splash-heading{font-size:clamp(21px,5.8vw,38px);letter-spacing:.09em;line-height:1.16;margin-bottom:8px;color:#f9df9a;text-shadow:0 3px 18px #d58b32aa}
+.splash-heading-sub{display:block;margin-top:7px;padding:7px 10px;border-top:1px solid #e7bd56;border-bottom:1px solid #e7bd56;background:linear-gradient(90deg,transparent,rgba(135,9,24,.82),transparent);font-family:system-ui,Arial,sans-serif;font-size:clamp(15px,4.2vw,27px);font-weight:950;letter-spacing:.11em;color:#fff;text-shadow:0 2px 8px #000}
+.splash-logo{width:min(42vw,205px);max-height:21vh;margin:12px auto 12px;filter:drop-shadow(0 5px 15px #000b)}
+.splash-anatomy-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:4px auto 12px}
+.splash-anatomy-tags span{padding:7px 10px;border:1px solid #d7ad50;border-radius:9px;background:linear-gradient(145deg,rgba(111,12,23,.9),rgba(22,8,10,.94));color:#ffe7a4;font-size:clamp(9px,2.4vw,12px);font-weight:900;letter-spacing:.07em;box-shadow:0 3px 12px #0008}
+.intro h1{margin:8px 0 5px;font-size:clamp(17px,4.2vw,25px);line-height:1.2;letter-spacing:.11em;text-shadow:0 2px 10px #000}
+.intro .tag{font-size:clamp(11px,2.9vw,16px);margin-top:8px;color:#f4c94f}
+.enter{margin-top:15px;min-width:min(70vw,330px);padding:14px 26px;border:2px solid #f0ce68;background:linear-gradient(180deg,#c3152a,#850d1c);box-shadow:0 5px 22px #0009,0 0 20px #a80f2844;font-size:clamp(15px,4vw,20px)}
+.splash-footer{font-size:clamp(9px,2.5vw,12px);line-height:1.4;color:#d5c9c5;text-shadow:0 2px 5px #000;z-index:2}
+body:has(#splash:not(.hide)) .layout{position:fixed;inset:0;z-index:8;display:block;max-width:none;padding:0;margin:0;background:#050505;pointer-events:none}
+body:has(#splash:not(.hide)) .layout>aside,body:has(#splash:not(.hide)) .layout>.detail,body:has(#splash:not(.hide)) .layout>section>b{display:none!important}
+body:has(#splash:not(.hide)) .layout>section{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:#050505}
+body:has(#splash:not(.hide)) #viewer{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;margin:0;border-radius:0;opacity:.56;filter:saturate(1.12) contrast(1.06);background:#050505}
+body:has(#splash:not(.hide)) #viewer #status,body:has(#splash:not(.hide)) #viewer .tools,body:has(#splash:not(.hide)) #viewer .picked-name,body:has(#splash:not(.hide)) #viewer .picked-detail,body:has(#splash:not(.hide)) #viewer .anatomy-mode,body:has(#splash:not(.hide)) #viewer .muscle-layers,body:has(#splash:not(.hide)) #viewer #joint-atlas{display:none!important}
+@media(max-width:800px){
+ .splash{padding:calc(env(safe-area-inset-top) + 54px) 16px calc(env(safe-area-inset-bottom) + 76px)}
+ .intro{transform:translateY(-1vh)}
+ .splash-heading{font-size:clamp(20px,5.8vw,31px);margin-bottom:5px}
+ .splash-logo{width:min(38vw,175px);max-height:17vh;margin:9px auto}
+ .splash-anatomy-tags{gap:5px;margin:4px auto 8px}
+ .splash-anatomy-tags span{padding:6px 8px;font-size:9px}
+ .intro h1{font-size:clamp(16px,4.3vw,21px);margin-top:6px}
+ .intro .tag{font-size:clamp(10px,2.8vw,13px)}
+ .enter{margin-top:12px;padding:12px 20px;min-height:48px}
+}
+@media(max-height:700px){
+ .splash-logo{width:min(31vw,150px);max-height:14vh;margin:6px auto}
+ .splash-anatomy-tags{margin:3px auto 5px}
+ .intro h1{font-size:17px}
+ .enter{margin-top:8px;padding:10px 20px}
+}
+
 </style></head><body>
-<div id="splash" class="splash"><button id="app-refresh" class="splash-update" type="button" onclick="showSatriaUpdateInfo()" aria-label="Informasi pembaruan aplikasi">↻ UPDATE</button><div class="intro"><h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer></div>
+<div id="splash" class="splash"><button id="app-refresh" class="splash-update" type="button" onclick="showSatriaUpdateInfo()" aria-label="Informasi pembaruan aplikasi">↻ UPDATE</button><div class="intro"><h2 class="splash-heading">ANATOMI OTOT &amp; TULANG<span class="splash-heading-sub">BESERTA TRIGGER POINT</span></h2><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><div class="splash-anatomy-tags"><span>ANATOMI OTOT</span><span>ANATOMI TULANG</span><span>TRIGGER POINT</span></div><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer></div>
 <header class="top"><div class="top-brand">SATRIA ANATOMI 3D<div class="sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div></div></header>
 <main class="layout"><aside class="panel"><b>JENIS ANATOMI</b><div class="tabs anatomy-tabs"><button class="active" data-kind="muscle"><span class="tab-index">01</span><span class="tab-label">OTOT</span><small>Jaringan penggerak</small></button><button data-kind="bone"><span class="tab-index">02</span><span class="tab-label">TULANG</span><small>Rangka tubuh</small></button></div><input id="search" class="search" placeholder="Cari nama anatomi..."><b>WILAYAH TUBUH</b><div class="regions"><button data-region="all">Semua</button><button data-region="Kepala">Kepala</button><button data-region="Badan">Badan</button><button data-region="Lengan">Lengan</button><button data-region="Tungkai">Tungkai</button></div><p id="count" class="muted">Memuat data...</p><div id="items" class="items"></div></aside>
 <section class="panel"><b>MODEL ANATOMI 3D</b><div id="viewer" class="viewer"><div id="status" class="muted" style="position:absolute;top:12px;left:12px">Menyiapkan model 3D...</div><div id="viewer-catalog" class="viewer-catalog" aria-live="polite"></div>
