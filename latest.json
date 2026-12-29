@@ -1,8 +1,8 @@
 {
-  "versionName": "1.2.6",
-  "versionCode": 9,
-  "buildDate": "28 Desember 2026",
+  "versionName": "1.2.7",
+  "versionCode": 10,
+  "buildDate": "29 Desember 2026",
   "createdBy": "Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)",
-  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.2.6/SATRIA-ANATOMI-3D-v1.2.6.apk",
-  "releaseNotes": "Pemberitahuan otomatis saat versi APK terbaru tersedia."
+  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.2.7/SATRIA-ANATOMI-3D-v1.2.7.apk",
+  "releaseNotes": "Perbaikan narasi otomatis menggunakan suara Text-to-Speech Android saat aplikasi dibuka melalui APK. Browser tetap menggunakan layanan narasi web."
 }

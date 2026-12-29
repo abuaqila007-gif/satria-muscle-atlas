@@ -326,8 +326,21 @@ function speechText(o){
 const geminiAudioCache=new Map();
 let currentGeminiAudio=null,currentGeminiUrl=null;
 let narrationRequestId=0,narrationAbort=null;
+window.onSatriaTtsStatus=function(state){
+ const messages={
+  preparing:'Menyiapkan suara Bahasa Indonesia…',
+  started:'Memutar narasi suara Android…',
+  finished:'Narasi selesai.',
+  stopped:'Narasi dihentikan.',
+  'missing-language':'Paket suara Bahasa Indonesia belum tersedia di Android. Pasang data suara Bahasa Indonesia di pengaturan Text-to-Speech.',
+  'unsupported-language':'Mesin suara Android tidak mendukung Bahasa Indonesia.',
+  error:'Suara Android gagal dijalankan. Periksa mesin Text-to-Speech dan volume media.'
+ };
+ status.textContent=messages[state]||'Status suara: '+state;
+};
 function stopGeminiNarration(){
  narrationRequestId++;
+ if(window.SatriaTTS&&typeof window.SatriaTTS.stop==='function'){try{window.SatriaTTS.stop();}catch(e){}}
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
@@ -341,6 +354,12 @@ async function speakSelected(o){
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
  lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
+ // Native Android APK: speak through the TextToSpeech bridge, not browser audio.
+ if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+  status.textContent='Menyiapkan narasi suara Android…';
+  try{window.SatriaTTS.speak(lastNarration);}catch(error){status.textContent='Suara Android gagal: '+error.message;}
+  return;
+ }
  const controller=new AbortController();
  narrationAbort=controller;
  status.textContent='Membuat narasi suara Gemini…';
@@ -397,7 +416,7 @@ function positionNameTag(){if(!selected||!model){nameTag.style.display='none';re
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);document.getElementById('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(document.body.webkitRequestFullscreen)document.body.webkitRequestFullscreen();}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){status.textContent='Mode layar penuh tidak didukung browser ini.'}setTimeout(resize,200)});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Keluar layar penuh':'⛶ Layar penuh';setTimeout(resize,150)});resize();
 renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(items.filter(x=>x.visible),false)[0];if(hit)select(hit.object)});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-document.getElementById('speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected);else if(lastNarration&&'speechSynthesis'in window){const u=new SpeechSynthesisUtterance(lastNarration);u.lang='id-ID';window.speechSynthesis.speak(u)}});
+document.getElementById('speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected);else if(lastNarration){if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function')window.SatriaTTS.speak(lastNarration);else if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(lastNarration);u.lang='id-ID';window.speechSynthesis.speak(u)}}});
 document.getElementById('stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.'});
 
 const search=document.querySelector('#search'),results=document.querySelector('#results');
