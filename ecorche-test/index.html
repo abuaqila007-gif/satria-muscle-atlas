@@ -265,6 +265,10 @@ function renderTriggerMenu(){
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
    triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
+   const instruction=document.createElement('p');
+   instruction.className='menuHint zone-zoom-instruction';
+   instruction.textContent='Ketuk gambar untuk melihat ilustrasi Trigger Point. Cubit layar dengan dua jari untuk memperbesar atau memperkecil gambar agar detail titik pemicu dan pola nyeri alih terlihat lebih jelas.';
+   triggerInfo.append(instruction);
    const gallery=document.createElement('div');gallery.className='zone-gallery';
    const availablePages=zone.pages;
    availablePages.forEach(page=>{
