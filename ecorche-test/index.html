@@ -71,13 +71,13 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 <body>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Trigger Point</button><div id="triggerMenu"><div id="triggerTabs"><button type="button" class="active" data-trigger-tab="muscles">Muscles</button><button type="button" data-trigger-tab="zones">Zones</button></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari otot atau area nyeri..."></div><div id="triggerMenuList"></div><div class="menuHint">Pilih otot untuk melihat titik pemicu dan pola nyeri alih. Gambar atlas asli akan dipasang pada tiap entri.</div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Zones / Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
  <div class="section"><h2>Tampilan struktur</h2><div class="controls">
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
  </div></div>
  <div class="section"><h2>Cari nama otot</h2><input id="search" placeholder="Contoh: trapezius, rhomboid…"><div id="results"></div></div>
- <div class="section" id="triggerSection"><h2>Detail Trigger Point</h2><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Ketuk tombol Trigger Point di kiri atas, lalu pilih otot.</div></div>
+ <div class="section" id="triggerSection"><h2>Detail Zona Nyeri</h2><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Ketuk tombol Zona Nyeri di kiri atas, lalu pilih wilayah keluhan.</div></div>
  <div class="section"><h2>Detail pilihan</h2><div id="detail"><strong>Belum ada struktur dipilih</strong><p>Ketuk otot atau tulang untuk melihat dan mendengarkan penjelasan.</p><div class="voice-controls"><button id="speakAgain" type="button">▶ Ulangi narasi</button><button id="stopVoice" type="button">■ Hentikan suara</button></div></div><div id="status"></div></div>
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
@@ -145,27 +145,80 @@ const triggerMenu=document.querySelector('#triggerMenu'),triggerMenuBtn=document
 const triggerSearchInput=document.querySelector('#triggerSearchInput');
 let triggerTab='muscles';
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
-const triggerZones=[{name:'Nyeri kepala & leher',ids:['trapezius','scm','temporalis','masseter','pterygoid-medial','pterygoid-lateral','digastric','suboccipital','semispinalis','splenius']},{name:'Nyeri bahu & dada',ids:[]},{name:'Nyeri punggung',ids:[]},{name:'Nyeri lengan & tangan',ids:[]},{name:'Nyeri pinggang & panggul',ids:[]},{name:'Nyeri paha & tungkai',ids:[]}];
+const triggerZones=[
+ {name:'Abdominal Pain',label:'Nyeri perut',pages:[16,17,18]},
+ {name:'Anterior Ankle',label:'Nyeri pergelangan kaki depan',pages:[23,24,25]},
+ {name:'Anterior Arm Pain',label:'Nyeri lengan depan',pages:[11,12,13]},
+ {name:'Anterior Cubital Pain',label:'Nyeri siku depan',pages:[12,13]},
+ {name:'Anterior Finger Pain',label:'Nyeri jari tangan depan',pages:[13,14]},
+ {name:'Anterior Forearm Pain',label:'Nyeri lengan bawah depan',pages:[13,14]},
+ {name:'Anterior Knee Pain',label:'Nyeri lutut depan',pages:[20,21,22]},
+ {name:'Anterior Leg Pain',label:'Nyeri tungkai depan',pages:[23,24]},
+ {name:'Anterior Shoulder Pain',label:'Nyeri bahu depan',pages:[7,8,9,10,11]},
+ {name:'Anterior Thigh Pain',label:'Nyeri paha depan',pages:[20,21]},
+ {name:'Anterior Wrist Pain',label:'Nyeri pergelangan tangan depan',pages:[13,14]},
+ {name:'Base of Thumb Pain',label:'Nyeri pangkal ibu jari',pages:[14]},
+ {name:'Big Toe Pain',label:'Nyeri ibu jari kaki',pages:[25]},
+ {name:'Buttock Pain',label:'Nyeri bokong',pages:[19,20]},
+ {name:'Cheek and Jaw Pain',label:'Nyeri pipi dan rahang',pages:[4,5,6]},
+ {name:'Chest Pain',label:'Nyeri dada',pages:[7,8,9,10]},
+ {name:'Dorsal Finger Pain',label:'Nyeri punggung jari',pages:[14]},
+ {name:'Dorsal Forefoot Pain',label:'Nyeri punggung telapak kaki',pages:[24,25]},
+ {name:'Dorsal Toe Pain',label:'Nyeri punggung jari kaki',pages:[25]},
+ {name:'Ear Ache',label:'Nyeri telinga',pages:[4,5]},
+ {name:'Eye Pain',label:'Nyeri mata',pages:[4,5,6]},
+ {name:'Frontal Headache',label:'Sakit kepala bagian depan',pages:[4,5,6]},
+ {name:'Heel Pain',label:'Nyeri tumit',pages:[24,25]},
+ {name:'Inner Thigh Pain',label:'Nyeri paha bagian dalam',pages:[19,20,21]},
+ {name:'Lateral Ankle Pain',label:'Nyeri pergelangan kaki samping',pages:[23,24,25]},
+ {name:'Lateral Forearm Pain',label:'Nyeri lengan bawah samping',pages:[13,14]},
+ {name:'Lateral Knee Pain',label:'Nyeri lutut samping',pages:[20,21,22]},
+ {name:'Lateral Leg Pain',label:'Nyeri tungkai samping',pages:[23,24]},
+ {name:'Lateral Thigh Pain',label:'Nyeri paha samping',pages:[20,21]},
+ {name:'Lower Abdominal Pain',label:'Nyeri perut bawah',pages:[17,18]},
+ {name:'Lower Back Pain',label:'Nyeri pinggang bawah',pages:[15,16,17,18]},
+ {name:'Lower Thoracic Pain',label:'Nyeri punggung tengah bawah',pages:[15,16]},
+ {name:'Medial Knee Pain',label:'Nyeri lutut bagian dalam',pages:[20,21,22]},
+ {name:'Mid Thoracic Pain',label:'Nyeri punggung tengah',pages:[15,16]},
+ {name:'Olecranon Pain',label:'Nyeri siku belakang',pages:[12,13]},
+ {name:'Pelvic Pain',label:'Nyeri panggul',pages:[18,19,20]},
+ {name:'Plantar Foot Pain',label:'Nyeri telapak kaki',pages:[24,25]},
+ {name:'Plantar Toe Pain',label:'Nyeri telapak jari kaki',pages:[25]},
+ {name:'Posterior Arm Pain',label:'Nyeri lengan belakang',pages:[11,12]},
+ {name:'Posterior Forearm Pain',label:'Nyeri lengan bawah belakang',pages:[13,14]},
+ {name:'Posterior Leg Pain',label:'Nyeri tungkai belakang',pages:[23,24,25]},
+ {name:'Posterior Neck Pain',label:'Nyeri tengkuk',pages:[4,5,6]},
+ {name:'Posterior Shoulder Pain',label:'Nyeri bahu belakang',pages:[7,8,9,10,11]},
+ {name:'Posterior Thigh Pain',label:'Nyeri paha belakang',pages:[19,20,21]},
+ {name:'Posterior Wrist Pain',label:'Nyeri pergelangan tangan belakang',pages:[13,14]},
+ {name:'Sacral Pain',label:'Nyeri sakrum',pages:[16,17,18,19]},
+ {name:'Side of Chest Pain',label:'Nyeri sisi dada',pages:[8,9,10]},
+ {name:'Temporal Headache',label:'Sakit kepala area pelipis',pages:[4,5]},
+ {name:'Throat Pain',label:'Nyeri tenggorokan',pages:[4,5,6]},
+ {name:'Upper Back Pain',label:'Nyeri punggung atas',pages:[7,8,9,10,15,16]},
+ {name:'Vertex Pain',label:'Nyeri puncak kepala',pages:[4,5,6]}
+];
 function renderTriggerMenu(){
  triggerList.innerHTML='';
  const q=norm(triggerSearchInput.value);
- let rows=[];
- if(triggerTab==='muscles') rows=triggerAtlas.filter(t=>!q||norm(t.name+' '+t.area).includes(q)).map(t=>({type:'muscle',item:t,name:t.name}));
- else rows=triggerZones.filter(z=>!q||norm(z.name).includes(q)).map(z=>({type:'zone',item:z,name:z.name}));
- rows.forEach(row=>{
+ const rows=triggerZones.filter(z=>!q||norm(z.name+' '+z.label).includes(q));
+ rows.forEach(zone=>{
   const b=document.createElement('button');b.type='button';b.className='trigger-row';
-  const thumb=document.createElement('span');thumb.className='trigger-thumb';thumb.setAttribute('aria-hidden','true');
-  const label=document.createElement('span');label.textContent=row.name;
-  b.append(thumb,label);
+  const label=document.createElement('span');label.textContent=zone.name;
+  b.append(label);
   b.onclick=()=>{
-   if(row.type==='muscle'){showTrigger(row.item);triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');}
-   else{triggerTab='muscles';document.querySelectorAll('[data-trigger-tab]').forEach(x=>x.classList.toggle('active',x.dataset.triggerTab===triggerTab));triggerSearchInput.value='';renderTriggerMenu();}
+   triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
+   triggerInfo.innerHTML='';
+   const h=document.createElement('strong');h.textContent=zone.name+' • '+zone.label;
+   const p=document.createElement('p');p.textContent='Wilayah referensi atlas: halaman '+zone.pages.join(', ')+'.';
+   const p2=document.createElement('p');p2.textContent='Pilih otot yang sesuai pada gambar anatomi 3D untuk melihat struktur dan keterangan atlas. Ilustrasi pola nyeri akan ditampilkan dari halaman PDF yang sesuai setelah pemetaan visual selesai.';
+   triggerInfo.append(h,p,p2);
+   status.textContent='Zona dipilih: '+zone.label;
   };
   triggerList.appendChild(b);
  });
- if(!rows.length){const empty=document.createElement('div');empty.className='menuHint';empty.textContent='Belum ada pilihan yang cocok.';triggerList.appendChild(empty);}
+ if(!rows.length){const empty=document.createElement('div');empty.className='menuHint';empty.textContent='Wilayah nyeri tidak ditemukan.';triggerList.appendChild(empty);}
 }
-document.querySelectorAll('[data-trigger-tab]').forEach(b=>b.addEventListener('click',()=>{triggerTab=b.dataset.triggerTab;document.querySelectorAll('[data-trigger-tab]').forEach(x=>x.classList.toggle('active',x===b));triggerSearchInput.value='';renderTriggerMenu();}));
 triggerSearchInput.addEventListener('input',renderTriggerMenu);
 function showTrigger(t){
  triggerInfo.innerHTML='';
