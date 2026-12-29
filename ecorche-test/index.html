@@ -125,17 +125,39 @@ function speechText(o){
  else role='Struktur ini merupakan bagian dari sistem gerak tubuh.';
  return name+sideText+'. '+(layer==='bone'?'Termasuk kelompok tulang.':layer==='deep'?'Termasuk kelompok otot dalam.':layer==='superficial'?'Termasuk kelompok otot luar.':'Kelompok struktur lain.')+region+latin+' Fungsi. '+(specific?String(specific):role);
 }
-function speakSelected(o){
- if(!('speechSynthesis' in window)) {status.textContent='Fitur suara tidak didukung browser ini.';return}
- lastNarration=speechText(o);window.speechSynthesis.cancel();
- const utter=new SpeechSynthesisUtterance(lastNarration);utter.lang='id-ID';utter.rate=.88;utter.pitch=1.04;
- const voices=window.speechSynthesis.getVoices();const idVoices=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
- const female=idVoices.find(v=>/female|perempuan|gadis|woman/i.test(v.name));
- if(female||idVoices[0])utter.voice=female||idVoices[0];
- utter.onstart=()=>{status.textContent='Sedang membacakan penjelasan…'};
- utter.onend=()=>{status.textContent='Narasi selesai.'};
- utter.onerror=()=>{status.textContent='Suara tidak dapat diputar. Periksa suara/text-to-speech Android.'};
- window.speechSynthesis.speak(utter);
+const geminiAudioCache=new Map();
+let currentGeminiAudio=null,currentGeminiUrl=null;
+async function speakSelected(o){
+ lastNarration=speechText(o);
+ if(!lastNarration)return;
+ if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio=null;}
+ if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
+ status.textContent='Membuat narasi suara Gemini…';
+ try{
+  let blob=geminiAudioCache.get(lastNarration);
+  if(!blob){
+   const response=await fetch('https://satria-gemini-voice.ungaranrc007.workers.dev/',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:lastNarration})
+   });
+   if(!response.ok){
+    let message='Layanan suara gagal ('+response.status+').';
+    try{const data=await response.json();message=data.detail||data.error||message;}catch{}
+    throw new Error(message);
+   }
+   blob=await response.blob();
+   if(!blob.size)throw new Error('Audio Gemini kosong.');
+   geminiAudioCache.set(lastNarration,blob);
+  }
+  currentGeminiUrl=URL.createObjectURL(blob);
+  currentGeminiAudio=new Audio(currentGeminiUrl);
+  currentGeminiAudio.onended=()=>{status.textContent='Narasi selesai.';};
+  currentGeminiAudio.onerror=()=>{status.textContent='Audio tidak dapat diputar pada perangkat ini.';};
+  await currentGeminiAudio.play();
+  status.textContent='Memutar narasi Gemini…';
+ }catch(error){
+  status.textContent='Narasi Gemini gagal: '+error.message;
+ }
 }
 
 function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;const layer=layerOf(o),base=Array.isArray(o.material)?o.material:[o.material];const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(layer==='deep'?0xffff00:layer==='bone'?0x7de3ff:layer==='superficial'?0x00b7ff:0xff3030);if(c.emissive){c.emissive.set(layer==='deep'?0x887700:layer==='superficial'?0x0066aa:0x224455);c.emissiveIntensity=layer==='deep'?0.75:layer==='superficial'?0.9:0.35;}return c;});o.material=Array.isArray(o.material)?highlighted:highlighted[0];}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');detail.append(title,p);nameTag.textContent=label(o);nameTag.style.display='block';positionNameTag();speakSelected(o)}
@@ -144,7 +166,7 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
 renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(items.filter(x=>x.visible),false)[0];if(hit)select(hit.object)});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.getElementById('speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected);else if(lastNarration&&'speechSynthesis'in window){const u=new SpeechSynthesisUtterance(lastNarration);u.lang='id-ID';window.speechSynthesis.speak(u)}});
-document.getElementById('stopVoice').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();status.textContent='Narasi dihentikan.'});
+document.getElementById('stopVoice').addEventListener('click',()=>{if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;}status.textContent='Narasi dihentikan.'});
 
 const search=document.querySelector('#search'),results=document.querySelector('#results');
 search.addEventListener('input',()=>{const q=norm(search.value);results.innerHTML='';if(!q)return;items.filter(o=>norm(label(o)).includes(q)).slice(0,30).forEach(o=>{const b=document.createElement('button');b.className='result';b.textContent=label(o);b.onclick=()=>{const l=layerOf(o);setView(l==='bone'?'bone':l==='deep'?'deep':l==='superficial'?'superficial':'all');select(o);const box=new THREE.Box3().setFromObject(o);const c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+0.3,c.z+Math.max(.8,box.getSize(new THREE.Vector3()).length()*2));};results.appendChild(b)})});
