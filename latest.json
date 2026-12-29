@@ -1,8 +1,8 @@
 {
-  "versionName": "1.3.7",
-  "versionCode": 20,
+  "versionName": "1.3.8",
+  "versionCode": 21,
   "buildDate": "30 Desember 2026",
   "createdBy": "Ady007 [Ungaran Reposisi Center]",
-  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.3.7/SATRIA-ANATOMI-3D-v1.3.7.apk",
-  "releaseNotes": "Menambahkan animasi gerak 3D halus pada dua model anatomi di opening. Model otot dan kerangka bergerak perlahan ke kiri-kanan dengan gerakan rotasi kecil, dirender sekitar 30 fps hanya saat opening tampil. Animasi berhenti saat pengguna masuk ke aplikasi untuk menghemat sumber daya."
+  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.3.8/SATRIA-ANATOMI-3D-v1.3.8.apk",
+  "releaseNotes": "Menaikkan posisi tombol MASUK APLIKASI sekitar 22 piksel agar tidak terlalu dekat atau tertutup bilah navigasi Android."
 }
