@@ -58,6 +58,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
  </div></div>
  <div class="section"><h2>Cari nama otot</h2><input id="search" placeholder="Contoh: trapezius, rhomboid…"><div id="results"></div></div>
+ <div class="section" id="triggerSection"><h2>Trigger Point Atlas • Kepala & Leher</h2><p class="note">Pilih otot untuk melihat ringkasan titik pemicu dan pola nyeri alih dari atlas SATRIA.</p><div id="triggerList" class="controls"></div><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Pilih salah satu otot di atas.</div></div>
  <div class="section"><h2>Detail pilihan</h2><div id="detail"><strong>Belum ada struktur dipilih</strong><p>Ketuk otot atau tulang untuk melihat dan mendengarkan penjelasan.</p><div class="voice-controls"><button id="speakAgain" type="button">▶ Ulangi narasi</button><button id="stopVoice" type="button">■ Hentikan suara</button></div></div><div id="status"></div></div>
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
@@ -108,6 +109,32 @@ const rim=new THREE.DirectionalLight(0xffffff,2.0);rim.position.set(-3,3,-4);sce
 const front=new THREE.PointLight(0xffffff,1.1,12);front.position.set(0,1.2,3.5);scene.add(front);
 let model=null,items=[],selected=null,view='all',lastNarration='';const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const norm=s=>String(s||'').toLowerCase();
+const triggerAtlas=[
+ {id:'trapezius',name:'Trapezius',aliases:['trapezius'],page:4,area:'Kepala, leher, bahu',point:'Titik pemicu pada bagian atas trapezius; atlas juga memetakan titik bagian tengah dan bawah.',pain:'Nyeri alih terutama ke daerah kepala dan leher; titik bagian tengah dan bawah memiliki pola sebaran yang berbeda.',view:'Bagian atas, tengah, dan bawah otot trapezius.'},
+ {id:'scm',name:'Sternocleidomastoideus',aliases:['sternocleidomastoid','sternocleidomastoideus'],page:4,area:'Sisi depan-samping leher',point:'Titik pemicu dibedakan pada bagian sternal (superfisial) dan klavikular (lebih dalam).',pain:'Pola nyeri alih dapat muncul pada area kepala dan wajah sesuai bagian otot yang terlibat.',view:'Bagian sternal dan klavikular.'},
+ {id:'temporalis',name:'Temporalis',aliases:['temporalis'],page:4,area:'Pelipis dan sisi kepala',point:'Titik pemicu pada serabut anterior, tengah, dan posterior.',pain:'Pola nyeri dapat menyebar dari pelipis ke beberapa jalur di daerah kepala.',view:'Serabut anterior, tengah, dan posterior.'},
+ {id:'masseter',name:'Masseter',aliases:['masseter'],page:4,area:'Pipi dan rahang',point:'Titik pemicu pada lapisan superfisial bagian atas, tengah, bawah, serta lapisan dalam.',pain:'Pola nyeri alih berada di sekitar pipi dan rahang; atlas membedakan beberapa lokasi pemicu.',view:'Lapisan superfisial dan dalam.'},
+ {id:'pterygoid-medial',name:'Pterygoideus medialis',aliases:['medial pterygoid','pterygoideus medialis'],page:5,area:'Rahang bagian dalam',point:'Titik pemicu pada otot pterygoideus medialis.',pain:'Atlas membedakan area nyeri yang dapat ditunjuk dari luar dan area nyeri bagian dalam.',view:'Otot rahang bagian dalam.'},
+ {id:'pterygoid-lateral',name:'Pterygoideus lateralis',aliases:['lateral pterygoid','pterygoideus lateralis'],page:5,area:'Rahang dan sekitar sendi rahang',point:'Titik pemicu pada otot pterygoideus lateralis.',pain:'Pola nyeri alih ditampilkan pada area sekitar rahang.',view:'Otot pterygoideus lateralis.'},
+ {id:'digastric',name:'Digastricus',aliases:['digastric','digastricus'],page:5,area:'Bawah rahang',point:'Titik pemicu pada perut posterior dan perut anterior otot digastricus.',pain:'Pola nyeri alih berbeda menurut bagian posterior atau anterior.',view:'Perut posterior dan anterior.'},
+ {id:'suboccipital',name:'Otot suboksipital',aliases:['suboccipital','suboccipitalis'],page:5,area:'Dasar tengkorak dan tengkuk',point:'Titik pemicu pada kelompok otot suboksipital.',pain:'Atlas menunjukkan pola nyeri alih ke daerah kepala bagian belakang.',view:'Kelompok otot kecil di bawah tulang oksipital.'},
+ {id:'semispinalis',name:'Semispinalis capitis & cervicis',aliases:['semispinalis capitis','semispinalis cervicis'],page:6,area:'Leher belakang',point:'Titik pemicu pada semispinalis capitis dan lapisan ketiga semispinalis cervicis.',pain:'Pola nyeri alih dapat muncul di daerah kepala belakang dan kepala bagian atas.',view:'Lapisan otot leher belakang.'},
+ {id:'splenius',name:'Splenius capitis & cervicis',aliases:['splenius capitis','splenius cervicis'],page:6,area:'Tengkuk dan leher belakang',point:'Titik pemicu pada splenius capitis dan titik bagian atas maupun bawah splenius cervicis.',pain:'Pola nyeri dapat mengarah ke daerah oksipital, sekitar mata, atau sudut leher sesuai lokasi pemicu.',view:'Splenius capitis dan splenius cervicis.'}
+];
+const triggerList=document.querySelector('#triggerList'),triggerInfo=document.querySelector('#triggerInfo');
+function showTrigger(t){
+ triggerInfo.innerHTML='';
+ const h=document.createElement('strong');h.textContent=t.name;
+ const p=document.createElement('p');p.textContent='Area: '+t.area+' • Referensi atlas halaman '+t.page+'.';
+ const p2=document.createElement('p');p2.textContent='Lokasi titik pemicu: '+t.point;
+ const p3=document.createElement('p');p3.textContent='Pola nyeri alih: '+t.pain;
+ const p4=document.createElement('p');p4.textContent='Struktur yang dicari: '+t.view;
+ const b=document.createElement('button');b.type='button';b.textContent='Cari & sorot pada model 3D';b.style.marginTop='6px';b.style.width='100%';
+ b.onclick=()=>{const terms=t.aliases.map(norm);const found=items.find(o=>terms.some(a=>norm(label(o)).includes(a)));if(found){const l=layerOf(found);setView(l==='deep'?'deep':l==='superficial'?'superficial':'all');select(found);const box=new THREE.Box3().setFromObject(found),c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+.25,c.z+Math.max(.9,box.getSize(new THREE.Vector3()).length()*2));}else{status.textContent='Nama otot belum ditemukan sebagai mesh terpisah pada model 3D. Ringkasan atlas tetap tersedia.';}};
+ triggerInfo.append(h,p,p2,p3,p4,b);
+}
+triggerAtlas.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.name;b.style.textAlign='left';b.onclick=()=>showTrigger(t);triggerList.appendChild(b)});
+
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
 function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';let p=o;while(p&&p!==model){if(norm(p.name).includes('skeleton'))return 'bone';p=p.parent;}if(l.includes('bone')||l.includes('skeleton'))return 'bone';return 'other'}
 function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
