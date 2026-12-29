@@ -105,6 +105,15 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #triggerSection.has-content .zone-image-card img{max-height:52dvh;border-radius:5px}
 #triggerSection:not(.has-content) #closeTriggerPanel{display:none}
 @media(max-width:700px){#triggerSection.has-content{top:78px;max-height:58dvh;padding:7px}#triggerSection.has-content .zone-image-card img{max-height:52dvh}}
+
+/* Mode layar penuh: fokus pada model anatomi, hanya dua tombol utama yang tersisa */
+html:fullscreen,html:-webkit-full-screen,body:fullscreen,body:-webkit-full-screen{width:100%;height:100%;margin:0;overflow:hidden;background:#050608}
+html:fullscreen main,html:-webkit-full-screen main,body:fullscreen main,body:-webkit-full-screen main{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;display:block!important;overflow:hidden!important}
+html:fullscreen #stage,html:-webkit-full-screen #stage,body:fullscreen #stage,body:-webkit-full-screen #stage{position:absolute!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important}
+html:fullscreen #stage canvas,html:-webkit-full-screen #stage canvas,body:fullscreen #stage canvas,body:-webkit-full-screen #stage canvas{width:100%!important;height:100%!important}
+html:fullscreen aside,html:-webkit-full-screen aside,body:fullscreen aside,body:-webkit-full-screen aside{display:none!important}
+html:fullscreen #triggerMenuBtn,html:-webkit-full-screen #triggerMenuBtn,body:fullscreen #triggerMenuBtn,body:-webkit-full-screen #triggerMenuBtn{display:block!important;z-index:25}
+html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:fullscreen #fullscreenBtn,body:-webkit-full-screen #fullscreenBtn{display:block!important;z-index:25}
 </style>
 </head>
 <body>
