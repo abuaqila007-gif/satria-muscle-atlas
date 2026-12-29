@@ -79,12 +79,22 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #triggerMenuList .trigger-row:active{background:#242a33;transform:none}
 #triggerMenu .menuHint{padding:12px;color:#b7c0cc}
 @media(max-width:700px){#triggerMenu{top:calc(58px + env(safe-area-inset-top));left:10px;width:min(340px,calc(100vw - 20px));max-height:72dvh}#triggerMenuList .trigger-row{min-height:55px;padding:13px 14px;font-size:15px}}
+
+#triggerInfo .zone-caption{font-size:12px;color:#d5dce5;margin:8px 0}
+.zone-gallery{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.zone-image-card{display:block;width:100%;padding:7px;background:#10151d;border:1px solid #596271;border-radius:10px;text-align:left}
+.zone-image-card img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#fff;border-radius:5px}
+.zone-image-card span{display:block;padding:7px 3px 1px;color:#e5eaf0;font-size:11px}
+.zone-disclaimer{font-size:10px;color:#aeb8c5;line-height:1.45;margin-top:10px}
+#zoneImageViewer{display:none;position:fixed;inset:0;z-index:30;background:#000f;align-items:center;justify-content:center;padding:12px}
+#zoneImageViewer.open{display:flex}#zoneImageViewer img{max-width:100%;max-height:88dvh;object-fit:contain;background:#fff;border-radius:6px}
+#zoneImageViewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;padding:11px 15px;background:#242a33}
 </style>
 </head>
 <body>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Zones / Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Zones / Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
  <div class="section"><h2>Tampilan struktur</h2><div class="controls">
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
@@ -156,6 +166,11 @@ const triggerAtlas=[
 const triggerList=document.querySelector('#triggerMenuList'),triggerInfo=document.querySelector('#triggerInfo');
 const triggerMenu=document.querySelector('#triggerMenu'),triggerMenuBtn=document.querySelector('#triggerMenuBtn');
 const triggerSearchInput=document.querySelector('#triggerSearchInput');
+const zoneImageViewer=document.querySelector('#zoneImageViewer'),zoneImageLarge=document.querySelector('#zoneImageLarge');
+function openZoneImage(src,alt){zoneImageLarge.src=src;zoneImageLarge.alt=alt;zoneImageViewer.classList.add('open');}
+document.querySelector('#closeZoneImage').addEventListener('click',()=>zoneImageViewer.classList.remove('open'));
+zoneImageViewer.addEventListener('click',e=>{if(e.target===zoneImageViewer)zoneImageViewer.classList.remove('open')});
+
 
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
 const triggerZones=[
@@ -223,10 +238,19 @@ function renderTriggerMenu(){
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
    triggerInfo.innerHTML='';
    const h=document.createElement('strong');h.textContent=zone.name+' • '+zone.label;
-   const p=document.createElement('p');p.textContent='Wilayah referensi atlas: halaman '+zone.pages.join(', ')+'.';
-   const p2=document.createElement('p');p2.textContent='Pilih otot yang sesuai pada gambar anatomi 3D untuk melihat struktur dan keterangan atlas. Ilustrasi pola nyeri akan ditampilkan dari halaman PDF yang sesuai setelah pemetaan visual selesai.';
-   triggerInfo.append(h,p,p2);
-   status.textContent='Zona dipilih: '+zone.label;
+   const p=document.createElement('p');p.className='zone-caption';p.textContent='Ilustrasi referensi SATRIA Atlas Trigger Point • halaman '+zone.pages.join(', ')+'. Ketuk gambar untuk memperbesar.';
+   triggerInfo.append(h,p);
+   const gallery=document.createElement('div');gallery.className='zone-gallery';
+   zone.pages.forEach(page=>{
+    const card=document.createElement('button');card.type='button';card.className='zone-image-card';
+    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi zona nyeri '+zone.label+' halaman '+page;img.src='./trigger-pages/page-'+page+'.jpg';
+    const cap=document.createElement('span');cap.textContent='Halaman '+page+' • Buka gambar';
+    card.append(img,cap);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
+   });
+   triggerInfo.append(gallery);
+   const p2=document.createElement('p');p2.className='zone-disclaimer';p2.textContent='Peta ini untuk pembelajaran. Pola nyeri dapat berbeda pada setiap orang dan bukan alat diagnosis.';
+   triggerInfo.append(p2);
+   status.textContent='Zona dipilih: '+zone.label+' • '+zone.pages.length+' ilustrasi referensi.';
   };
   triggerList.appendChild(b);
  });
