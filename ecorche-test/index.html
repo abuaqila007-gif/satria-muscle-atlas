@@ -62,6 +62,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
 </main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 /* Watchdog terpisah: tetap bekerja meski import module/CDN gagal sebelum kode utama berjalan. */
 (function(){
@@ -70,7 +71,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  window.addEventListener('error',function(e){
    if(title && !document.getElementById('loading').classList.contains('hide')){
      title.textContent='Komponen 3D gagal dijalankan';
-     msg.textContent='Gagal memuat pustaka: '+(e.message||'periksa koneksi CDN').slice(0,180);
+     msg.textContent='Gagal memuat pustaka: '+(e.message||'periksa koneksi CDN').slice(0,140)+(e.filename?' • '+e.filename.split('/').pop():'')+(e.lineno?' • baris '+e.lineno:'');
      if(status)status.textContent='Kesalahan JavaScript atau CDN.';
    }
  });
@@ -91,7 +92,6 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  },25000);
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
