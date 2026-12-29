@@ -50,7 +50,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 </style>
 </head>
 <body>
-<header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
+<header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
 <section id="stage"><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
@@ -62,7 +62,6 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 /* Watchdog terpisah: tetap bekerja meski import module/CDN gagal sebelum kode utama berjalan. */
 (function(){
@@ -93,10 +92,10 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 })();
 </script>
 <script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),detail=document.querySelector('#detail'),status=document.querySelector('#status'),nameTag=document.querySelector('#nameTag'),loadingMessage=document.querySelector('#loadingMessage'),loadingTitle=document.querySelector('#loadingTitle');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x050608);
 const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.2,4.5);
