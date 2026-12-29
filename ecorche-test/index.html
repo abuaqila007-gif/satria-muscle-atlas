@@ -14,6 +14,21 @@ main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr)
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #fullscreenBtn{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;background:#101722df;border:1px solid #ffffff55;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px #0008}#loading{position:absolute;inset:0;display:grid;place-items:center;background:#050608f2;color:#fff;text-align:center;padding:20px;z-index:3}
 #loading.hide{display:none}.spin{width:30px;height:30px;border:3px solid #555;border-top-color:#ff5252;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+#triggerMenu{position:absolute;z-index:8;top:calc(62px + env(safe-area-inset-top));left:10px;width:min(340px,calc(100vw - 20px));max-height:min(68dvh,650px);overflow:hidden;padding:0;background:#050608f7;border:1px solid #ffffff55;border-radius:14px;box-shadow:0 14px 34px #000c;display:none;backdrop-filter:blur(14px)}
+#triggerMenu.open{display:flex;flex-direction:column}
+#triggerTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 8px;background:#090c11}
+#triggerTabs button{background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent;font-size:14px;padding:8px 5px}
+#triggerTabs button.active{color:#fff;border-bottom-color:#fff;background:transparent}
+#triggerSearch{padding:8px 12px 10px;background:#090c11}
+#triggerSearch input{background:#f7f8fa;color:#171a20;border:0;border-radius:8px;font-size:14px;padding:11px}
+#triggerMenuList{overflow:auto;min-height:0;display:block}
+.trigger-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid #ffffff30;border-radius:0;background:#050608;font-size:14px;font-weight:500}
+.trigger-thumb{flex:0 0 56px;width:56px;height:66px;border-radius:3px;background:linear-gradient(145deg,#333b45,#111820 55%,#4b2429);border:1px solid #68717c;display:grid;place-items:center;position:relative;overflow:hidden}
+.trigger-thumb:before{content:'';width:18px;height:50px;border-radius:45% 45% 35% 35%;background:linear-gradient(90deg,#d2d0c9 0 22%,#7f3034 23% 70%,#d2d0c9 71%);opacity:.85;filter:drop-shadow(0 0 3px #000)}
+.trigger-thumb:after{content:'×';position:absolute;color:#ff3838;font-weight:900;font-size:20px;left:29px;top:20px;text-shadow:0 1px 2px #000}
+.trigger-row span:last-child{line-height:1.25}
+#triggerMenu .menuHint{font-size:10px;color:#b7c0cc;padding:9px 12px;border-top:1px solid #ffffff25;line-height:1.4}
+@media(max-width:700px){#triggerMenu{top:calc(62px + env(safe-area-inset-top));left:10px;width:min(340px,calc(100vw - 20px));max-height:68dvh}#triggerTabs button{font-size:13px}.trigger-row{font-size:13px;padding:8px 10px}.trigger-thumb{flex-basis:52px;width:52px;height:62px}}
 #triggerMenuBtn{position:absolute;z-index:7;top:calc(10px + env(safe-area-inset-top));left:10px;background:#101722ed;border:1px solid #ffffff66;border-radius:11px;padding:10px 13px;font-size:13px;box-shadow:0 5px 18px #0009}
 #triggerMenu{position:absolute;z-index:8;top:calc(58px + env(safe-area-inset-top));left:10px;width:min(270px,calc(100vw - 32px));max-height:min(58dvh,520px);overflow:auto;padding:11px;background:rgba(13,17,24,.97);border:1px solid #ffffff45;border-radius:13px;box-shadow:0 12px 30px #000b;display:none;backdrop-filter:blur(12px)}
 #triggerMenu.open{display:block}#triggerMenu strong{display:block;font-size:13px;margin:0 0 8px}#triggerMenuList{display:grid;grid-template-columns:1fr 1fr;gap:6px}#triggerMenuList button{text-align:left;font-size:11px;padding:9px 7px}
@@ -56,7 +71,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 <body>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Trigger Point</button><div id="triggerMenu"><strong>Pilih area / otot pemicu</strong><div id="triggerMenuList"></div><div class="menuHint">Pilih nama otot untuk membuka ringkasan titik pemicu dan pola nyeri alih.</div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Trigger Point</button><div id="triggerMenu"><div id="triggerTabs"><button type="button" class="active" data-trigger-tab="muscles">Muscles</button><button type="button" data-trigger-tab="zones">Zones</button></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari otot atau area nyeri..."></div><div id="triggerMenuList"></div><div class="menuHint">Pilih otot untuk melihat titik pemicu dan pola nyeri alih. Gambar atlas asli akan dipasang pada tiap entri.</div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
  <div class="section"><h2>Tampilan struktur</h2><div class="controls">
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
@@ -127,7 +142,31 @@ const triggerAtlas=[
 ];
 const triggerList=document.querySelector('#triggerMenuList'),triggerInfo=document.querySelector('#triggerInfo');
 const triggerMenu=document.querySelector('#triggerMenu'),triggerMenuBtn=document.querySelector('#triggerMenuBtn');
+const triggerSearchInput=document.querySelector('#triggerSearchInput');
+let triggerTab='muscles';
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
+const triggerZones=[{name:'Nyeri kepala & leher',ids:['trapezius','scm','temporalis','masseter','pterygoid-medial','pterygoid-lateral','digastric','suboccipital','semispinalis','splenius']},{name:'Nyeri bahu & dada',ids:[]},{name:'Nyeri punggung',ids:[]},{name:'Nyeri lengan & tangan',ids:[]},{name:'Nyeri pinggang & panggul',ids:[]},{name:'Nyeri paha & tungkai',ids:[]}];
+function renderTriggerMenu(){
+ triggerList.innerHTML='';
+ const q=norm(triggerSearchInput.value);
+ let rows=[];
+ if(triggerTab==='muscles') rows=triggerAtlas.filter(t=>!q||norm(t.name+' '+t.area).includes(q)).map(t=>({type:'muscle',item:t,name:t.name}));
+ else rows=triggerZones.filter(z=>!q||norm(z.name).includes(q)).map(z=>({type:'zone',item:z,name:z.name}));
+ rows.forEach(row=>{
+  const b=document.createElement('button');b.type='button';b.className='trigger-row';
+  const thumb=document.createElement('span');thumb.className='trigger-thumb';thumb.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.textContent=row.name;
+  b.append(thumb,label);
+  b.onclick=()=>{
+   if(row.type==='muscle'){showTrigger(row.item);triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');}
+   else{triggerTab='muscles';document.querySelectorAll('[data-trigger-tab]').forEach(x=>x.classList.toggle('active',x.dataset.triggerTab===triggerTab));triggerSearchInput.value='';renderTriggerMenu();}
+  };
+  triggerList.appendChild(b);
+ });
+ if(!rows.length){const empty=document.createElement('div');empty.className='menuHint';empty.textContent='Belum ada pilihan yang cocok.';triggerList.appendChild(empty);}
+}
+document.querySelectorAll('[data-trigger-tab]').forEach(b=>b.addEventListener('click',()=>{triggerTab=b.dataset.triggerTab;document.querySelectorAll('[data-trigger-tab]').forEach(x=>x.classList.toggle('active',x===b));triggerSearchInput.value='';renderTriggerMenu();}));
+triggerSearchInput.addEventListener('input',renderTriggerMenu);
 function showTrigger(t){
  triggerInfo.innerHTML='';
  const h=document.createElement('strong');h.textContent=t.name;
@@ -139,7 +178,7 @@ function showTrigger(t){
  b.onclick=()=>{const terms=t.aliases.map(norm);const found=items.find(o=>terms.some(a=>norm(label(o)).includes(a)));if(found){const l=layerOf(found);setView(l==='deep'?'deep':l==='superficial'?'superficial':'all');select(found);const box=new THREE.Box3().setFromObject(found),c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+.25,c.z+Math.max(.9,box.getSize(new THREE.Vector3()).length()*2));}else{status.textContent='Nama otot belum ditemukan sebagai mesh terpisah pada model 3D. Ringkasan atlas tetap tersedia.';}};
  triggerInfo.append(h,p,p2,p3,p4,b);
 }
-triggerAtlas.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.name;b.style.textAlign='left';b.onclick=()=>{showTrigger(t);triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');};triggerList.appendChild(b)});
+renderTriggerMenu();
 
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
 function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';let p=o;while(p&&p!==model){if(norm(p.name).includes('skeleton'))return 'bone';p=p.parent;}if(l.includes('bone')||l.includes('skeleton'))return 'bone';return 'other'}
