@@ -278,7 +278,7 @@ function renderTriggerMenu(){
    const availablePages=zone.pages;
    availablePages.forEach(page=>{
     const card=document.createElement('button');card.type='button';card.className='zone-image-card';
-    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label;img.src='/ecorche-test/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
+    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label;img.src='/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
     img.onerror=()=>{img.remove();const fallback=document.createElement('span');fallback.textContent='Ilustrasi halaman '+page+' belum dapat dimuat.';fallback.style.cssText='display:block;padding:18px 10px;color:#f0c6c6;background:#251a1d;border:1px solid #75404a;border-radius:8px;text-align:center;font-size:12px';card.append(fallback);};
     card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
    });
