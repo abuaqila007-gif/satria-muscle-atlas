@@ -1,0 +1,29 @@
+name: Deploy SATRIA ANATOMI 3D
+
+on:
+  push:
+    branches: [satria-anatomi-3d]
+    paths:
+      - 'index.html'
+      - 'wrangler.anatomi.jsonc'
+      - '.github/workflows/deploy-satria-anatomi.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy SATRIA ANATOMI 3D Worker
+        run: npx --yes wrangler@4 deploy --config wrangler.anatomi.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
