@@ -127,14 +127,14 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satriaSplash .splash-brand{margin:0;font-size:clamp(17px,4.5vw,24px);font-weight:900;letter-spacing:1.7px;line-height:1.35}
 #satriaSplash .splash-tag{color:#f0ca58;font-weight:900;letter-spacing:1.2px;font-size:clamp(12px,3.3vw,16px)}
 #satriaSplash .reference-title{margin:2px 0 -2px;color:#f4d98c;font-size:10px;font-weight:900;letter-spacing:2px}
-#satriaSplash .reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,520px)}
-#satriaSplash .reference-card{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:6px;border:1px solid #7c6042;border-radius:12px;background:linear-gradient(145deg,#211418,#0c0b0d);box-shadow:0 5px 16px #0008;overflow:hidden}
-#satriaSplash .reference-card canvas{display:block;width:100%;height:clamp(145px,22vh,220px);background:#050505;border-radius:7px}
+#satriaSplash .reference-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;width:min(100%,620px);margin:2px auto}
+#satriaSplash .reference-card{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+#satriaSplash .reference-card canvas{display:block;width:100%;height:clamp(340px,41vh,620px);background:transparent;border-radius:0}
 #satriaSplash .reference-card span{display:none!important}
 #satriaSplash .enter-app{margin-top:4px;padding:14px 34px;border:1px solid #f0ca58;border-radius:40px;background:linear-gradient(110deg,#b10f2c,#870b20);color:#fff;font-size:16px;font-weight:900;letter-spacing:2px;box-shadow:0 5px 18px #0008}
 #satriaSplash .splash-footer{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));color:#bdb4b5;font-size:11px;letter-spacing:.3px;text-align:center}
-@media(max-height:760px){#satriaSplash .splash-inner{gap:7px;padding-top:42px;padding-bottom:42px}#satriaSplash .splash-logo{max-height:17vh;width:min(38vw,160px)}#satriaSplash .reference-card canvas{height:clamp(112px,17vh,160px)}#satriaSplash .enter-app{padding:11px 28px;font-size:14px}}
-@media(max-width:380px){#satriaSplash{padding-left:12px;padding-right:12px}#satriaSplash .reference-grid{gap:7px}#satriaSplash .reference-card{padding:5px}#satriaSplash .reference-card canvas{height:clamp(132px,20vh,190px)}}
+@media(max-height:760px){#satriaSplash .splash-inner{gap:7px;padding-top:42px;padding-bottom:42px}#satriaSplash .splash-logo{max-height:17vh;width:min(38vw,160px)}#satriaSplash .reference-card canvas{height:clamp(300px,40vh,420px)}#satriaSplash .enter-app{padding:11px 28px;font-size:14px}}
+@media(max-width:380px){#satriaSplash{padding-left:12px;padding-right:12px}#satriaSplash .reference-grid{gap:5px}#satriaSplash .reference-card canvas{height:clamp(320px,40vh,520px)}}
 body.satria-native-fullscreen{overflow:hidden!important}body.satria-native-fullscreen main{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;display:block!important;overflow:hidden!important}body.satria-native-fullscreen #stage{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important}body.satria-native-fullscreen #stage canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}body.satria-native-fullscreen aside{display:none!important}body.satria-native-fullscreen #triggerMenuBtn,body.satria-native-fullscreen #fullscreenBtn{display:block!important;z-index:50!important;top:calc(10px + env(safe-area-inset-top))!important}body.satria-native-fullscreen #triggerMenu{z-index:55!important;top:calc(58px + env(safe-area-inset-top))!important}body.satria-native-fullscreen #nameTag{z-index:45!important}body.satria-native-fullscreen #zoneImageViewer{z-index:60!important}
 </style>
 </head>
@@ -388,7 +388,7 @@ function renderSplashAnatomyPreviews(source){
   const rimLight=new THREE.DirectionalLight(0xffffff,1.8);rimLight.position.set(-3,3,-4);previewScene.add(rimLight);
   const previewCamera=new THREE.PerspectiveCamera(32,width/height,.01,100);
   const fit=Math.max(size.y*1.95,(size.y/2)/Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2))*1.22);
-  previewCamera.position.set(0,size.y*.015,fit);previewCamera.lookAt(0,0,0);
+  previewCamera.position.set(0,size.y*.015,fit*.91);previewCamera.lookAt(0,0,0);
   const previewRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
   previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   previewRenderer.setSize(width,height,false);previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -575,6 +575,6 @@ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vecto
 model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#e8a18a');else if(l==='deep')o.material.color.set('#e5c34e');}}});
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);for(const preview of splashPreviewRenderers){if(preview.canvas.isConnected)preview.renderer.render(preview.scene,preview.camera);}if(selected)positionNameTag()}animate();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
 </script>
 </body></html>
