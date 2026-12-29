@@ -279,7 +279,7 @@ function renderTriggerMenu(){
    const availablePages=zone.pages;
    availablePages.forEach(page=>{
     const card=document.createElement('button');card.type='button';card.className='zone-image-card';
-    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label;img.src='./ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
+    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label;img.src='/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
     img.onerror=()=>card.remove();
     card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
    });
