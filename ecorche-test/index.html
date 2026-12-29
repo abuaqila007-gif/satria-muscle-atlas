@@ -14,6 +14,10 @@ main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr)
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #fullscreenBtn{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;background:#101722df;border:1px solid #ffffff55;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px #0008}#loading{position:absolute;inset:0;display:grid;place-items:center;background:#050608f2;color:#fff;text-align:center;padding:20px;z-index:3}
 #loading.hide{display:none}.spin{width:30px;height:30px;border:3px solid #555;border-top-color:#ff5252;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+#triggerMenuBtn{position:absolute;z-index:7;top:calc(10px + env(safe-area-inset-top));left:10px;background:#101722ed;border:1px solid #ffffff66;border-radius:11px;padding:10px 13px;font-size:13px;box-shadow:0 5px 18px #0009}
+#triggerMenu{position:absolute;z-index:8;top:calc(58px + env(safe-area-inset-top));left:10px;width:min(270px,calc(100vw - 32px));max-height:min(58dvh,520px);overflow:auto;padding:11px;background:rgba(13,17,24,.97);border:1px solid #ffffff45;border-radius:13px;box-shadow:0 12px 30px #000b;display:none;backdrop-filter:blur(12px)}
+#triggerMenu.open{display:block}#triggerMenu strong{display:block;font-size:13px;margin:0 0 8px}#triggerMenuList{display:grid;grid-template-columns:1fr 1fr;gap:6px}#triggerMenuList button{text-align:left;font-size:11px;padding:9px 7px}
+#triggerMenu .menuHint{font-size:10px;color:#b7c0cc;margin-top:8px;line-height:1.4}
 #nameTag{position:absolute;z-index:2;display:none;max-width:min(78%,320px);padding:9px 13px;border:1px solid #ffffff38;border-radius:999px;background:#090d13d9;color:#fff;font-size:13px;font-weight:700;box-shadow:0 5px 18px #0008;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nameTag:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff514b;margin-right:8px}#hint{position:absolute;bottom:12px;left:12px;background:#171b22d9;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:#cbd3dc;font-size:11px}
 aside{background:var(--panel);border-left:1px solid var(--line);padding:13px;overflow:auto}
 .section{margin-bottom:15px}.section h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c7d0da;margin:0 0 9px}
@@ -52,13 +56,13 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 <body>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Trigger Point</button><div id="triggerMenu"><strong>Pilih area / otot pemicu</strong><div id="triggerMenuList"></div><div class="menuHint">Pilih nama otot untuk membuka ringkasan titik pemicu dan pola nyeri alih.</div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
 <aside>
  <div class="section"><h2>Tampilan struktur</h2><div class="controls">
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
  </div></div>
  <div class="section"><h2>Cari nama otot</h2><input id="search" placeholder="Contoh: trapezius, rhomboid…"><div id="results"></div></div>
- <div class="section" id="triggerSection"><h2>Trigger Point Atlas • Kepala & Leher</h2><p class="note">Pilih otot untuk melihat ringkasan titik pemicu dan pola nyeri alih dari atlas SATRIA.</p><div id="triggerList" class="controls"></div><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Pilih salah satu otot di atas.</div></div>
+ <div class="section" id="triggerSection"><h2>Detail Trigger Point</h2><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Ketuk tombol Trigger Point di kiri atas, lalu pilih otot.</div></div>
  <div class="section"><h2>Detail pilihan</h2><div id="detail"><strong>Belum ada struktur dipilih</strong><p>Ketuk otot atau tulang untuk melihat dan mendengarkan penjelasan.</p><div class="voice-controls"><button id="speakAgain" type="button">▶ Ulangi narasi</button><button id="stopVoice" type="button">■ Hentikan suara</button></div></div><div id="status"></div></div>
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
@@ -121,7 +125,9 @@ const triggerAtlas=[
  {id:'semispinalis',name:'Semispinalis capitis & cervicis',aliases:['semispinalis capitis','semispinalis cervicis'],page:6,area:'Leher belakang',point:'Titik pemicu pada semispinalis capitis dan lapisan ketiga semispinalis cervicis.',pain:'Pola nyeri alih dapat muncul di daerah kepala belakang dan kepala bagian atas.',view:'Lapisan otot leher belakang.'},
  {id:'splenius',name:'Splenius capitis & cervicis',aliases:['splenius capitis','splenius cervicis'],page:6,area:'Tengkuk dan leher belakang',point:'Titik pemicu pada splenius capitis dan titik bagian atas maupun bawah splenius cervicis.',pain:'Pola nyeri dapat mengarah ke daerah oksipital, sekitar mata, atau sudut leher sesuai lokasi pemicu.',view:'Splenius capitis dan splenius cervicis.'}
 ];
-const triggerList=document.querySelector('#triggerList'),triggerInfo=document.querySelector('#triggerInfo');
+const triggerList=document.querySelector('#triggerMenuList'),triggerInfo=document.querySelector('#triggerInfo');
+const triggerMenu=document.querySelector('#triggerMenu'),triggerMenuBtn=document.querySelector('#triggerMenuBtn');
+triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
 function showTrigger(t){
  triggerInfo.innerHTML='';
  const h=document.createElement('strong');h.textContent=t.name;
@@ -133,7 +139,7 @@ function showTrigger(t){
  b.onclick=()=>{const terms=t.aliases.map(norm);const found=items.find(o=>terms.some(a=>norm(label(o)).includes(a)));if(found){const l=layerOf(found);setView(l==='deep'?'deep':l==='superficial'?'superficial':'all');select(found);const box=new THREE.Box3().setFromObject(found),c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+.25,c.z+Math.max(.9,box.getSize(new THREE.Vector3()).length()*2));}else{status.textContent='Nama otot belum ditemukan sebagai mesh terpisah pada model 3D. Ringkasan atlas tetap tersedia.';}};
  triggerInfo.append(h,p,p2,p3,p4,b);
 }
-triggerAtlas.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.name;b.style.textAlign='left';b.onclick=()=>showTrigger(t);triggerList.appendChild(b)});
+triggerAtlas.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t.name;b.style.textAlign='left';b.onclick=()=>{showTrigger(t);triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');};triggerList.appendChild(b)});
 
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
 function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';let p=o;while(p&&p!==model){if(norm(p.name).includes('skeleton'))return 'bone';p=p.parent;}if(l.includes('bone')||l.includes('skeleton'))return 'bone';return 'other'}
