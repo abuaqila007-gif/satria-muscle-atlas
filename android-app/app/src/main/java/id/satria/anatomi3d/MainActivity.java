@@ -20,6 +20,8 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.widget.FrameLayout;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 
 import java.util.Locale;
 import java.net.HttpURLConnection;
@@ -36,6 +38,7 @@ public class MainActivity extends Activity {
     private View fullscreenView;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private int savedSystemUiVisibility = 0;
+    private boolean nativeFullscreen = false;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
     private String pendingSpeech = null;
@@ -128,6 +131,48 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    private void enterNativeFullscreen() {
+        nativeFullscreen = true;
+        runOnUiThread(() -> {
+            View decor = getWindow().getDecorView();
+            savedSystemUiVisibility = decor.getSystemUiVisibility();
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                WindowInsetsController controller = getWindow().getInsetsController();
+                if (controller != null) {
+                    controller.setSystemBarsBehavior(
+                            WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                }
+            } else {
+                decor.setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+            if (webView != null) webView.evaluateJavascript(
+                    "document.body.classList.add('satria-native-fullscreen');window.dispatchEvent(new Event('resize'));", null);
+        });
+    }
+
+    private void exitNativeFullscreen() {
+        nativeFullscreen = false;
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                    "document.body.classList.remove('satria-native-fullscreen');window.dispatchEvent(new Event('resize'));", null);
+            View decor = getWindow().getDecorView();
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                WindowInsetsController controller = getWindow().getInsetsController();
+                if (controller != null) controller.show(
+                        WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            } else {
+                decor.setSystemUiVisibility(savedSystemUiVisibility);
+            }
+        });
+    }
 
     private void hideFullscreenCustomView() {
         if (fullscreenView == null) return;
@@ -261,6 +306,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void enterFullscreen() {
+            enterNativeFullscreen();
+        }
+
+        @JavascriptInterface
+        public void exitFullscreen() {
+            exitNativeFullscreen();
+        }
+
+        @JavascriptInterface
         public int getAppVersionCode() {
             try {
                 PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -313,6 +368,8 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (fullscreenView != null) {
             hideFullscreenCustomView();
+        } else if (nativeFullscreen) {
+            exitNativeFullscreen();
         } else if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
