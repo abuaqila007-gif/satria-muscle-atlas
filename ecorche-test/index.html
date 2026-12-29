@@ -93,6 +93,14 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #zoneImageViewer{display:none;position:fixed;inset:0;z-index:30;background:#000f;align-items:center;justify-content:center;padding:12px}
 #zoneImageViewer.open{display:flex}#zoneImageViewer img{max-width:100%;max-height:88dvh;object-fit:contain;background:#fff;border-radius:6px}
 #zoneImageViewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;padding:11px 15px;background:#242a33}
+/* Panel referensi: gambar saja, selalu di atas model anatomi */
+#triggerSection.has-content{top:78px;max-height:58dvh;padding:8px;background:rgba(5,7,11,.97)}
+#triggerSection.has-content #closeTriggerPanel{display:block;position:sticky;top:0;z-index:3;margin:0 0 7px auto;padding:7px 10px;font-size:12px;background:#252d38}
+#triggerSection.has-content .zone-gallery{margin:0;gap:8px}
+#triggerSection.has-content .zone-image-card{padding:0;border:0;background:transparent}
+#triggerSection.has-content .zone-image-card img{max-height:52dvh;border-radius:5px}
+#triggerSection:not(.has-content) #closeTriggerPanel{display:none}
+@media(max-width:700px){#triggerSection.has-content{top:78px;max-height:58dvh;padding:7px}#triggerSection.has-content .zone-image-card img{max-height:52dvh}}
 </style>
 </head>
 <body>
@@ -242,20 +250,16 @@ function renderTriggerMenu(){
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
    triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
-   const h=document.createElement('strong');h.textContent=zone.name+' • '+zone.label;
-   const p=document.createElement('p');p.className='zone-caption';p.textContent='Ilustrasi referensi SATRIA Atlas Trigger Point • halaman '+zone.pages.join(', ')+'. Ketuk gambar untuk memperbesar.';
-   triggerInfo.append(h,p);
    const gallery=document.createElement('div');gallery.className='zone-gallery';
-   zone.pages.forEach(page=>{
+   const availablePages=zone.pages.filter(page=>page%2===0);
+   availablePages.forEach(page=>{
     const card=document.createElement('button');card.type='button';card.className='zone-image-card';
-    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi zona nyeri '+zone.label+' halaman '+page;img.src='./trigger-pages/page-'+page+'.jpg';
-    const cap=document.createElement('span');cap.textContent='Halaman '+page+' • Buka gambar';
-    card.append(img,cap);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
+    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi zona nyeri';img.src='./ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
+    img.onerror=()=>card.remove();
+    card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);gallery.append(card);
    });
    triggerInfo.append(gallery);
-   const p2=document.createElement('p');p2.className='zone-disclaimer';p2.textContent='Peta ini untuk pembelajaran. Pola nyeri dapat berbeda pada setiap orang dan bukan alat diagnosis.';
-   triggerInfo.append(p2);
-   status.textContent='Zona dipilih: '+zone.label+' • '+zone.pages.length+' ilustrasi referensi.';
+   status.textContent='Ilustrasi zona nyeri ditampilkan.';
   };
   triggerList.appendChild(b);
  });
