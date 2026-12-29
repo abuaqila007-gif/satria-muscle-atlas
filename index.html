@@ -132,7 +132,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satriaSplash .reference-card canvas{display:block;width:100%;height:clamp(340px,41vh,620px);background:transparent;border-radius:0}
 #satriaSplash .reference-card span{display:none!important}
 #satriaSplash .enter-app{margin-top:4px;padding:14px 34px;border:1px solid #f0ca58;border-radius:40px;background:linear-gradient(110deg,#b10f2c,#870b20);color:#fff;font-size:16px;font-weight:900;letter-spacing:2px;box-shadow:0 5px 18px #0008}
-#satriaSplash .splash-footer{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));color:#bdb4b5;font-size:11px;letter-spacing:.3px;text-align:center}
+#satriaSplash .splash-footer{position:static;display:block;width:100%;margin:0 0 2px;color:#bdb4b5;font-size:11px;line-height:1.4;letter-spacing:.3px;text-align:center}
 @media(max-height:760px){#satriaSplash .splash-inner{gap:7px;padding-top:42px;padding-bottom:42px}#satriaSplash .splash-logo{max-height:17vh;width:min(38vw,160px)}#satriaSplash .reference-card canvas{height:clamp(300px,40vh,420px)}#satriaSplash .enter-app{padding:11px 28px;font-size:14px}}
 @media(max-width:380px){#satriaSplash{padding-left:12px;padding-right:12px}#satriaSplash .reference-grid{gap:5px}#satriaSplash .reference-card canvas{height:clamp(320px,40vh,520px)}}
 body.satria-native-fullscreen{overflow:hidden!important}body.satria-native-fullscreen main{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;display:block!important;overflow:hidden!important}body.satria-native-fullscreen #stage{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100dvh!important}body.satria-native-fullscreen #stage canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}body.satria-native-fullscreen aside{display:none!important}body.satria-native-fullscreen #triggerMenuBtn,body.satria-native-fullscreen #fullscreenBtn{display:block!important;z-index:50!important;top:calc(10px + env(safe-area-inset-top))!important}body.satria-native-fullscreen #triggerMenu{z-index:55!important;top:calc(58px + env(safe-area-inset-top))!important}body.satria-native-fullscreen #nameTag{z-index:45!important}body.satria-native-fullscreen #zoneImageViewer{z-index:60!important}
@@ -144,6 +144,7 @@ body.satria-native-fullscreen{overflow:hidden!important}body.satria-native-fulls
  <div class="splash-inner">
   <h2 class="splash-heading">ANATOMI OTOT DAN TULANG<br>BESERTA TRIGGER POINT</h2>
   <img class="splash-logo" src="./satria-anatomi-3d/logo-satria.png" alt="Logo SATRIA">
+  <footer class="splash-footer">Aplikasi Dibuat Oleh Ady007 [Ungaran Reposisi Center]</footer>
   <h1 class="splash-brand">SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1>
   <div class="splash-tag">BERKARYA · BERBAGI · BERSAMA</div>
   <div class="reference-title">REFERENSI ANATOMI</div>
@@ -153,7 +154,7 @@ body.satria-native-fullscreen{overflow:hidden!important}body.satria-native-fulls
   </div>
   <button class="enter-app" type="button" onclick="document.getElementById('satriaSplash').classList.add('hide')">MASUK APLIKASI</button>
  </div>
- <footer class="splash-footer">Aplikasi Dibuat Oleh Ady007 [Ungaran Reposisi Center]</footer>
+ 
 </div>
 
 <div id="satriaAboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
