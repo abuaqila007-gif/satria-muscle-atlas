@@ -236,7 +236,7 @@ function renderTriggerMenu(){
   b.append(label);
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
-   triggerInfo.innerHTML='';
+   triggerInfo.innerHTML='';document.querySelector('#triggerSection').classList.add('has-content');
    const h=document.createElement('strong');h.textContent=zone.name+' • '+zone.label;
    const p=document.createElement('p');p.className='zone-caption';p.textContent='Ilustrasi referensi SATRIA Atlas Trigger Point • halaman '+zone.pages.join(', ')+'. Ketuk gambar untuk memperbesar.';
    triggerInfo.append(h,p);
