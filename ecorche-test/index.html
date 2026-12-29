@@ -131,12 +131,14 @@ let currentGeminiAudio=null,currentGeminiUrl=null;
 let narrationRequestId=0,narrationAbort=null;
 function stopGeminiNarration(){
  narrationRequestId++;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
 }
 async function speakSelected(o){
  const requestId=++narrationRequestId;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
@@ -173,7 +175,21 @@ async function speakSelected(o){
   if(requestId===narrationRequestId)status.textContent='Memutar narasi Gemini…';
  }catch(error){
   if(error.name==='AbortError'||requestId!==narrationRequestId)return;
-  status.textContent='Narasi Gemini gagal: '+error.message;
+  const limited=/429|rate.?limit|requests per day|quota/i.test(error.message);
+  if(limited&&'speechSynthesis' in window){
+   window.speechSynthesis.cancel();
+   const utter=new SpeechSynthesisUtterance(lastNarration);
+   utter.lang='id-ID';utter.rate=.9;utter.pitch=1.02;
+   const voices=window.speechSynthesis.getVoices();
+   const idVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
+   if(idVoice)utter.voice=idVoice;
+   utter.onstart=()=>{if(requestId===narrationRequestId)status.textContent='Gemini mencapai batas gratis. Memakai suara perangkat sementara…';};
+   utter.onend=()=>{if(requestId===narrationRequestId)status.textContent='Narasi selesai (suara perangkat).';};
+   utter.onerror=()=>{if(requestId===narrationRequestId)status.textContent='Batas Gemini tercapai dan suara perangkat tidak tersedia.';};
+   window.speechSynthesis.speak(utter);
+  }else{
+   status.textContent='Narasi Gemini gagal: '+error.message;
+  }
  }finally{
   if(requestId===narrationRequestId)narrationAbort=null;
  }
