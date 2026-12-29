@@ -359,13 +359,23 @@ renderTriggerMenu();
 function meta(o){let p=o;while(p&&p!==model){const d=p.userData||{};if(d.name||d.layer||d.fma)return d;p=p.parent;}return o.userData||{}}
 function layerOf(o){const d=meta(o);let l=norm(d.layer||d.ecorcheLayer||'');if(l.includes('superficial'))return 'superficial';if(l.includes('deep'))return 'deep';let p=o;while(p&&p!==model){if(norm(p.name).includes('skeleton'))return 'bone';p=p.parent;}if(l.includes('bone')||l.includes('skeleton'))return 'bone';return 'other'}
 function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
+const splashPreviewRenderers=[];
 function renderSplashAnatomyPreviews(source){
  const configs=[{id:'splashMusclePreview',mode:'muscle'},{id:'splashBonePreview',mode:'bone'}];
  for(const cfg of configs){
   const canvas=document.getElementById(cfg.id);if(!canvas)continue;
   const width=Math.max(1,Math.round(canvas.clientWidth||280)),height=Math.max(1,Math.round(canvas.clientHeight||180));
   const preview=source.clone(true);
-  preview.traverse(o=>{if(o.isMesh){const layer=layerOf(o);o.visible=cfg.mode==='bone'?layer==='bone':layer!=='bone';}});
+  let visibleCount=0;
+  preview.traverse(o=>{
+   if(!o.isMesh)return;
+   const layer=layerOf(o);
+   const name=norm((o.name||'')+' '+(meta(o).name||''));
+   const boneName=/(bone|skeleton|skull|rib|vertebra|femur|tibia|fibula|humerus|ulna|radius|clavicle|scapula|pelvis|patella|phalange|sternum|sacrum)/i.test(name);
+   o.visible=cfg.mode==='bone'?(layer==='bone'||boneName):(layer!=='bone'&&!boneName);
+   if(o.visible)visibleCount++;
+  });
+  if(!visibleCount&&cfg.mode==='muscle')preview.traverse(o=>{if(o.isMesh)o.visible=true;});
   preview.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(preview);
   if(bounds.isEmpty())continue;
@@ -376,15 +386,15 @@ function renderSplashAnatomyPreviews(source){
   const keyLight=new THREE.DirectionalLight(0xffffff,3.0);keyLight.position.set(2,4,5);previewScene.add(keyLight);
   const fillLight=new THREE.DirectionalLight(0xffffff,2.0);fillLight.position.set(-4,1,3);previewScene.add(fillLight);
   const rimLight=new THREE.DirectionalLight(0xffffff,1.8);rimLight.position.set(-3,3,-4);previewScene.add(rimLight);
-  const aspect=width/height,previewCamera=new THREE.PerspectiveCamera(32,aspect,.01,100);
+  const previewCamera=new THREE.PerspectiveCamera(32,width/height,.01,100);
   const fit=Math.max(size.y*1.95,(size.y/2)/Math.tan(THREE.MathUtils.degToRad(previewCamera.fov/2))*1.22);
   previewCamera.position.set(0,size.y*.015,fit);previewCamera.lookAt(0,0,0);
   const previewRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
   previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   previewRenderer.setSize(width,height,false);previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
   previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;previewRenderer.toneMappingExposure=1.08;
+  splashPreviewRenderers.push({renderer:previewRenderer,scene:previewScene,camera:previewCamera,canvas});
   previewRenderer.render(previewScene,previewCamera);
-  previewRenderer.dispose();
  }
 }
 function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));for(const o of items){const l=layerOf(o);o.visible=v==='all'?true:v==='superficial'?l==='superficial':v==='deep'?l==='deep':l==='bone';}if(selected&&!selected.visible){selected=null;showEmpty()} }
@@ -565,6 +575,6 @@ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vecto
 model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#e8a18a');else if(l==='deep')o.material.color.set('#e5c34e');}}});
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);for(const preview of splashPreviewRenderers){if(preview.canvas.isConnected)preview.renderer.render(preview.scene,preview.camera);}if(selected)positionNameTag()}animate();
 </script>
 </body></html>
