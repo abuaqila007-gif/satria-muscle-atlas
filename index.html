@@ -115,9 +115,47 @@ html:fullscreen #stage canvas,html:-webkit-full-screen #stage canvas,body:fullsc
 html:fullscreen aside,html:-webkit-full-screen aside,body:fullscreen aside,body:-webkit-full-screen aside{display:none!important}
 html:fullscreen #triggerMenuBtn,html:-webkit-full-screen #triggerMenuBtn,body:fullscreen #triggerMenuBtn,body:-webkit-full-screen #triggerMenuBtn{display:block!important;z-index:25}
 html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:fullscreen #fullscreenBtn,body:-webkit-full-screen #fullscreenBtn{display:block!important;z-index:25}
+
+/* SATRIA branded opening screen with anatomy reference previews */
+#satriaSplash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#31080f 0%,#160609 48%,#050505 100%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+#satriaSplash.hide{display:none}
+#satriaSplash .splash-update{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;padding:10px 18px;border:1px solid #edc85f;border-radius:999px;background:#970f24;color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;box-shadow:0 3px 14px #0008}
+#satriaSplash .splash-inner{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.7vh,17px);padding:38px 0 54px}
+#satriaSplash .splash-heading{margin:0 0 3px;font:700 clamp(19px,5vw,27px) Georgia,'Times New Roman',serif;letter-spacing:.13em;line-height:1.3;color:#f7e7bd;text-shadow:0 2px 12px #d19a3b55}
+#satriaSplash .splash-heading:after{content:'';display:block;width:84px;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#e8c46c,transparent)}
+#satriaSplash .splash-logo{display:block;width:min(48vw,230px);height:auto;max-height:23vh;object-fit:contain;margin:0 auto 2px}
+#satriaSplash .splash-brand{margin:0;font-size:clamp(17px,4.5vw,24px);font-weight:900;letter-spacing:1.7px;line-height:1.35}
+#satriaSplash .splash-tag{color:#f0ca58;font-weight:900;letter-spacing:1.2px;font-size:clamp(12px,3.3vw,16px)}
+#satriaSplash .reference-title{margin:2px 0 -2px;color:#f4d98c;font-size:10px;font-weight:900;letter-spacing:2px}
+#satriaSplash .reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,360px)}
+#satriaSplash .reference-card{display:flex;align-items:center;gap:9px;min-width:0;padding:7px;border:1px solid #7c6042;border-radius:12px;background:linear-gradient(145deg,#211418,#0c0b0d);text-align:left;box-shadow:0 5px 16px #0008}
+#satriaSplash .reference-card img{width:48px;height:70px;flex:0 0 48px;object-fit:contain;background:#050505;border-radius:6px}
+#satriaSplash .reference-card b{display:block;font-size:12px;letter-spacing:.9px;color:#fff}
+#satriaSplash .reference-card small{display:block;margin-top:4px;color:#c6bfc0;font-size:9px;line-height:1.35}
+#satriaSplash .enter-app{margin-top:4px;padding:14px 34px;border:1px solid #f0ca58;border-radius:40px;background:linear-gradient(110deg,#b10f2c,#870b20);color:#fff;font-size:16px;font-weight:900;letter-spacing:2px;box-shadow:0 5px 18px #0008}
+#satriaSplash .splash-footer{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));color:#bdb4b5;font-size:11px;letter-spacing:.3px;text-align:center}
+@media(max-height:760px){#satriaSplash .splash-inner{gap:7px;padding-top:42px;padding-bottom:42px}#satriaSplash .splash-logo{max-height:17vh;width:min(38vw,160px)}#satriaSplash .reference-card img{height:54px}#satriaSplash .enter-app{padding:11px 28px;font-size:14px}}
+@media(max-width:380px){#satriaSplash{padding-left:12px;padding-right:12px}#satriaSplash .reference-grid{gap:7px}#satriaSplash .reference-card{gap:6px;padding:6px}#satriaSplash .reference-card img{width:40px;flex-basis:40px;height:60px}#satriaSplash .reference-card b{font-size:10px}}
 </style>
 </head>
 <body>
+<div id="satriaSplash" role="dialog" aria-label="Pembuka SATRIA ANATOMI 3D">
+ <button class="splash-update" type="button" onclick="location.reload()">↻ UPDATE</button>
+ <div class="splash-inner">
+  <h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2>
+  <img class="splash-logo" src="./satria-anatomi-3d/logo-satria.png" alt="Logo SATRIA">
+  <h1 class="splash-brand">SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1>
+  <div class="splash-tag">BERKARYA · BERBAGI · BERSAMA</div>
+  <div class="reference-title">REFERENSI ANATOMI</div>
+  <div class="reference-grid">
+   <div class="reference-card"><img src="./reference-muscle.svg" alt="Referensi anatomi otot"><span><b>ANATOMI OTOT</b><small>Model Écorché<br>Otot luar &amp; dalam</small></span></div>
+   <div class="reference-card"><img src="./reference-bone.jpg" alt="Referensi anatomi tulang"><span><b>ANATOMI TULANG</b><small>Kerangka manusia<br>Struktur rangka</small></span></div>
+  </div>
+  <button class="enter-app" type="button" onclick="document.getElementById('satriaSplash').classList.add('hide')">MASUK APLIKASI</button>
+ </div>
+ <footer class="splash-footer">Aplikasi Dibuat Oleh Ady007 [Ungaran Reposisi Center]</footer>
+</div>
+
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — ANATOMI OTOT & TULANG</h1><small>Seduluran Terapis Recovery Indonesia • Berkarya, Berbagi, Bersama</small></div></header>
 <main>
 <section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Daftar Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><div id="zoneZoomControls"><button id="zoneZoomOut" type="button" aria-label="Perkecil">−</button><button id="zoneZoomReset" type="button" aria-label="Ukuran normal">100%</button><button id="zoneZoomIn" type="button" aria-label="Perbesar">+</button></div><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
