@@ -203,7 +203,7 @@ triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.to
 document.querySelector('#closeTriggerPanel').addEventListener('click',()=>{const panel=document.querySelector('#triggerSection');panel.classList.remove('has-content');document.querySelector('aside').appendChild(panel);triggerInfo.innerHTML='Pilih Zona Nyeri di kiri atas untuk melihat ilustrasi referensi.';});
 const triggerZones=[
  {name:'Abdominal Pain',label:'Nyeri perut',pages:[30]},
- {name:'Anterior Ankle',label:'Nyeri pergelangan kaki depan',pages:[23,24,25]},
+ {name:'Anterior Ankle Pain',label:'Nyeri pergelangan kaki depan',pages:[42]},
  {name:'Anterior Arm Pain',label:'Nyeri lengan depan',pages:[11,12,13]},
  {name:'Anterior Cubital Pain',label:'Nyeri siku depan',pages:[12,13]},
  {name:'Anterior Finger Pain',label:'Nyeri jari tangan depan',pages:[13,14]},
@@ -214,19 +214,19 @@ const triggerZones=[
  {name:'Anterior Thigh Pain',label:'Nyeri paha depan',pages:[20,21]},
  {name:'Anterior Wrist Pain',label:'Nyeri pergelangan tangan depan',pages:[13,14]},
  {name:'Base of Thumb Pain',label:'Nyeri pangkal ibu jari',pages:[14]},
- {name:'Big Toe Pain',label:'Nyeri ibu jari kaki',pages:[25]},
+ {name:'Big Toe Pain',label:'Nyeri ibu jari kaki',pages:[46]},
  {name:'Buttock Pain',label:'Nyeri bokong',pages:[19,20]},
  {name:'Cheek and Jaw Pain',label:'Nyeri pipi dan rahang',pages:[4,5,6]},
  {name:'Chest Pain',label:'Nyeri dada',pages:[7,8,9,10]},
  {name:'Dorsal Finger Pain',label:'Nyeri punggung jari',pages:[14]},
- {name:'Dorsal Forefoot Pain',label:'Nyeri punggung telapak kaki',pages:[24,25]},
- {name:'Dorsal Toe Pain',label:'Nyeri punggung jari kaki',pages:[25]},
+ {name:'Dorsal Forefoot Pain',label:'Nyeri punggung telapak kaki',pages:[42,46]},
+ {name:'Dorsal Toe Pain',label:'Nyeri punggung jari kaki',pages:[42,46]},
  {name:'Ear Ache',label:'Nyeri telinga',pages:[4,5]},
  {name:'Eye Pain',label:'Nyeri mata',pages:[4,5,6]},
  {name:'Frontal Headache',label:'Sakit kepala bagian depan',pages:[4,5,6]},
- {name:'Heel Pain',label:'Nyeri tumit',pages:[24,25]},
+ {name:'Heel Pain',label:'Nyeri tumit',pages:[44]},
  {name:'Inner Thigh Pain',label:'Nyeri paha bagian dalam',pages:[19,20,21]},
- {name:'Lateral Ankle Pain',label:'Nyeri pergelangan kaki samping',pages:[23,24,25]},
+ {name:'Lateral Ankle Pain',label:'Nyeri pergelangan kaki samping',pages:[42,44]},
  {name:'Lateral Forearm Pain',label:'Nyeri lengan bawah samping',pages:[13,14]},
  {name:'Lateral Knee Pain',label:'Nyeri lutut samping',pages:[20,21,22]},
  {name:'Lateral Leg Pain',label:'Nyeri tungkai samping',pages:[23,24]},
@@ -238,8 +238,8 @@ const triggerZones=[
  {name:'Mid Thoracic Pain',label:'Nyeri punggung tengah',pages:[15,16]},
  {name:'Olecranon Pain',label:'Nyeri siku belakang',pages:[12,13]},
  {name:'Pelvic Pain',label:'Nyeri panggul',pages:[18,19,20]},
- {name:'Plantar Foot Pain',label:'Nyeri telapak kaki',pages:[24,25]},
- {name:'Plantar Toe Pain',label:'Nyeri telapak jari kaki',pages:[25]},
+ {name:'Plantar Foot Pain',label:'Nyeri telapak kaki',pages:[46]},
+ {name:'Plantar Toe Pain',label:'Nyeri telapak jari kaki',pages:[46]},
  {name:'Posterior Arm Pain',label:'Nyeri lengan belakang',pages:[11,12]},
  {name:'Posterior Forearm Pain',label:'Nyeri lengan bawah belakang',pages:[13,14]},
  {name:'Posterior Leg Pain',label:'Nyeri tungkai belakang',pages:[23,24,25]},
@@ -266,7 +266,7 @@ function renderTriggerMenu(){
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
    triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
    const gallery=document.createElement('div');gallery.className='zone-gallery';
-   const availablePages=zone.pages.filter(page=>page%2===0);
+   const availablePages=zone.pages;
    availablePages.forEach(page=>{
     const card=document.createElement('button');card.type='button';card.className='zone-image-card';
     const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi zona nyeri';img.src='./ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg';
