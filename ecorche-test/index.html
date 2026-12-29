@@ -104,7 +104,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
  <button class="active" data-view="all">Semua</button><button data-view="superficial">Otot luar</button><button data-view="deep">Otot dalam</button><button data-view="bone">Tulang</button>
  </div></div>
  <div class="section"><h2>Cari nama otot</h2><input id="search" placeholder="Contoh: trapezius, rhomboid…"><div id="results"></div></div>
- <div class="section" id="triggerSection"><h2>Detail Zona Nyeri</h2><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Ketuk tombol Zona Nyeri di kiri atas, lalu pilih wilayah keluhan.</div></div>
+ <div class="section" id="triggerSection"><button id="closeTriggerPanel" type="button" aria-label="Tutup panel zona nyeri">Tutup ✕</button><h2>Detail Zona Nyeri</h2><div id="triggerInfo" class="note" style="margin-top:8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#11161d">Ketuk tombol Zona Nyeri di kiri atas, lalu pilih wilayah keluhan.</div></div>
  <div class="section"><h2>Detail pilihan</h2><div id="detail"><strong>Belum ada struktur dipilih</strong><p>Ketuk otot atau tulang untuk melihat dan mendengarkan penjelasan.</p><div class="voice-controls"><button id="speakAgain" type="button">▶ Ulangi narasi</button><button id="stopVoice" type="button">■ Hentikan suara</button></div></div><div id="status"></div></div>
  <div class="section credit"><h2>Catatan model</h2><p class="note">Uji ini memakai model Écorché: struktur otot luar, otot dalam, dan kerangka. Model sumber menyediakan dua kelompok otot utama, bukan sembilan lapisan anatomi terpisah. Nama struktur mengikuti data model.</p><p class="note">Model: Écorché — CC BY-SA 4.0. Based on BodyParts3D (CC BY 4.0) and Z-Anatomy (CC BY-SA 4.0).</p></div>
 </aside>
@@ -177,6 +177,7 @@ zoneImageViewer.addEventListener('click',e=>{if(e.target===zoneImageViewer)zoneI
 
 
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
+document.querySelector('#closeTriggerPanel').addEventListener('click',()=>{const panel=document.querySelector('#triggerSection');panel.classList.remove('has-content');document.querySelector('aside').appendChild(panel);triggerInfo.innerHTML='Pilih Zona Nyeri di kiri atas untuk melihat ilustrasi referensi.';});
 const triggerZones=[
  {name:'Abdominal Pain',label:'Nyeri perut',pages:[16,17,18]},
  {name:'Anterior Ankle',label:'Nyeri pergelangan kaki depan',pages:[23,24,25]},
