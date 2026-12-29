@@ -80,10 +80,10 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #triggerMenu .menuHint{padding:12px;color:#b7c0cc}
 @media(max-width:700px){#triggerMenu{top:calc(58px + env(safe-area-inset-top));left:10px;width:min(340px,calc(100vw - 20px));max-height:72dvh}#triggerMenuList .trigger-row{min-height:55px;padding:13px 14px;font-size:15px}}
 
-#triggerSection.has-content{position:fixed!important;z-index:20!important;top:calc(112px + env(safe-area-inset-top));left:12px;right:12px;width:auto;max-width:680px;max-height:42dvh;overflow:auto;margin:0;padding:12px;border:1px solid #ffffff55;border-radius:14px;background:rgba(10,13,19,.96);box-shadow:0 12px 30px #000c;backdrop-filter:blur(12px)}
+#triggerSection.has-content{position:absolute!important;z-index:20!important;top:78px;left:12px;right:12px;width:auto;max-width:680px;max-height:42dvh;overflow:auto;margin:0;padding:12px;border:1px solid #ffffff55;border-radius:14px;background:rgba(10,13,19,.96);box-shadow:0 12px 30px #000c;backdrop-filter:blur(12px)}
 #triggerSection.has-content h2{display:none}
 #triggerSection.has-content #triggerInfo{margin:0!important;padding:0!important;border:0!important;background:transparent!important}
-@media(max-width:700px){#triggerSection.has-content{top:calc(112px + env(safe-area-inset-top));left:10px;right:10px;max-height:40dvh;padding:10px}}
+@media(max-width:700px){#triggerSection.has-content{top:78px;left:10px;right:10px;max-height:40dvh;padding:10px}}
 #triggerInfo .zone-caption{font-size:12px;color:#d5dce5;margin:8px 0}
 .zone-gallery{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
 .zone-image-card{display:block;width:100%;padding:7px;background:#10151d;border:1px solid #596271;border-radius:10px;text-align:left}
@@ -240,7 +240,7 @@ function renderTriggerMenu(){
   b.append(label);
   b.onclick=()=>{
    triggerMenu.classList.remove('open');triggerMenuBtn.setAttribute('aria-expanded','false');
-   triggerInfo.innerHTML='';document.querySelector('#triggerSection').classList.add('has-content');
+   triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
    const h=document.createElement('strong');h.textContent=zone.name+' • '+zone.label;
    const p=document.createElement('p');p.className='zone-caption';p.textContent='Ilustrasi referensi SATRIA Atlas Trigger Point • halaman '+zone.pages.join(', ')+'. Ketuk gambar untuk memperbesar.';
    triggerInfo.append(h,p);
