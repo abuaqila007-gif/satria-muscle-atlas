@@ -1038,7 +1038,7 @@ async function startBaseModelLoad(){
   });
  }catch(error){
   console.error('SATRIA anatomy base model loading:',error);
-  showModelLoadError('Koneksi ke berkas model terputus atau terlalu lambat. Periksa internet, lalu tekan tombol coba ulang.');
+  showModelLoadError('Gagal memuat model: '+(error&&error.message?error.message:String(error))+'. Periksa koneksi, lalu tekan coba ulang.');
  }
 }
 startBaseModelLoad();
