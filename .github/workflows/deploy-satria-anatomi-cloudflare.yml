@@ -6,6 +6,8 @@ on:
     paths:
       - 'satria-anatomi-3d/**'
       - 'wrangler.jsonc'
+      - 'atlas.glb'
+      - 'structures.json'
       - '.github/workflows/deploy-satria-anatomi-cloudflare.yml'
   workflow_dispatch:
 
@@ -26,6 +28,11 @@ jobs:
 
       - name: Install Wrangler
         run: npm install --global wrangler@4
+
+      - name: Stage anatomy model and structure data
+        run: |
+          cp atlas.glb satria-anatomi-3d/atlas.glb
+          cp structures.json satria-anatomi-3d/structures.json
 
       - name: Deploy static assets Worker
         env:
