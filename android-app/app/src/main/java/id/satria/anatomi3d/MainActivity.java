@@ -31,9 +31,9 @@ import java.io.InputStreamReader;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final String APP_URL = "https://satria-anatomi-3d.ungaranrc007.workers.dev/";
-    private static final String APP_BUILD = "1.4.1";
-    private static final String UPDATE_URL = APP_URL + "latest.json";
+    private static final String APP_URL = "https://satria-anatomi-ecorche-test.ungaranrc007.workers.dev/";
+    private static final String APP_BUILD = "1.4.2";
+    private static final String UPDATE_URL = "https://satria-anatomi-3d.ungaranrc007.workers.dev/latest.json";
     private WebView webView;
     private FrameLayout fullscreenContainer;
     private View fullscreenView;
@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean routeUrl(String url) {
-        if (url.startsWith(APP_URL) || url.startsWith("https://satria-anatomi-3d.ungaranrc007.workers.dev/")) {
+        if (url.startsWith(APP_URL) || url.startsWith("https://satria-anatomi-ecorche-test.ungaranrc007.workers.dev/")) {
             return false;
         }
         try {
