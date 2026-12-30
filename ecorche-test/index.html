@@ -93,7 +93,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 .zone-image-card{display:block;width:100%;padding:7px;background:#10151d;border:1px solid #596271;border-radius:10px;text-align:left}
 .zone-image-card img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:#fff;border-radius:5px}
 .zone-image-card span{display:block;padding:7px 3px 1px;color:#e5eaf0;font-size:11px}
-.zone-slide-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.zone-slide-controls button{padding:8px 10px;border:1px solid #596271;border-radius:8px;background:#202833;color:#fff;font-size:12px}.zone-slide-controls button:disabled{opacity:.4}.zone-slide-count{font-size:12px;color:#e5eaf0;font-weight:700}\n.zone-disclaimer{font-size:10px;color:#aeb8c5;line-height:1.45;margin-top:10px}
+.zone-slide-controls{display:flex;align-items:center;justify-content:center;margin-top:8px;padding:5px 0}.zone-slide-count{font-size:13px;color:#e5eaf0;font-weight:800;letter-spacing:.08em}\n.zone-disclaimer{font-size:10px;color:#aeb8c5;line-height:1.45;margin-top:10px}
 #zoneImageViewer{display:none;position:fixed;inset:0;z-index:30;background:#000f;align-items:center;justify-content:center;padding:58px 8px 12px;overflow:hidden;touch-action:none}
 #zoneImageViewer.open{display:flex}
 #zoneImageViewer img{display:block;max-width:100%;max-height:88dvh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:6px;transform-origin:center center;touch-action:none;user-select:none;-webkit-user-drag:none}
@@ -440,15 +440,12 @@ function renderTriggerMenu(){
    const card=document.createElement('button');card.type='button';card.className='zone-image-card';
    const img=document.createElement('img');img.loading='lazy';img.alt='Ilustrasi '+zone.label+' 1 dari '+imageSources.length;
    const controls=document.createElement('div');controls.className='zone-slide-controls';
-   const prev=document.createElement('button');prev.type='button';prev.textContent='‹ Sebelumnya';
    const count=document.createElement('span');count.className='zone-slide-count';
-   const next=document.createElement('button');next.type='button';next.textContent='Berikutnya ›';
-   function showSlide(index){activeSlide=(index+imageSources.length)%imageSources.length;img.src=imageSources[activeSlide];img.alt='Ilustrasi '+zone.label+' '+(activeSlide+1)+' dari '+imageSources.length;count.textContent=(activeSlide+1)+' / '+imageSources.length;prev.disabled=imageSources.length<2;next.disabled=imageSources.length<2;}
-   prev.addEventListener('click',()=>showSlide(activeSlide-1));next.addEventListener('click',()=>showSlide(activeSlide+1));
+   function showSlide(index){activeSlide=(index+imageSources.length)%imageSources.length;img.src=imageSources[activeSlide];img.alt='Ilustrasi '+zone.label+' '+(activeSlide+1)+' dari '+imageSources.length;count.textContent=(activeSlide+1)+' / '+imageSources.length;}
    card.append(img);card.onclick=()=>openZoneImage(img.src,img.alt);
-   let swipeStartX=0;slideWrap.addEventListener('touchstart',e=>{swipeStartX=e.touches[0].clientX;},{passive:true});
-   slideWrap.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-swipeStartX;if(Math.abs(dx)>45)showSlide(activeSlide+(dx<0?1:-1));},{passive:true});
-   controls.append(prev,count,next);slideWrap.append(card,controls);gallery.append(slideWrap);showSlide(0);
+   let swipeStartX=0;slideWrap.addEventListener('touchstart',e=>{if(e.touches.length===1)swipeStartX=e.touches[0].clientX;},{passive:true});
+   slideWrap.addEventListener('touchend',e=>{if(e.changedTouches.length){const dx=e.changedTouches[0].clientX-swipeStartX;if(Math.abs(dx)>45)showSlide(activeSlide+(dx<0?1:-1));}},{passive:true});
+   controls.append(count);slideWrap.append(card,controls);gallery.append(slideWrap);showSlide(0);
    triggerInfo.append(gallery);
    speakSelected('Ilustrasi Trigger Point untuk '+zone.label+'. Ketuk gambar untuk melihat ilustrasi. Cubit layar dengan dua jari untuk memperbesar atau memperkecil gambar agar detail titik pemicu dan pola nyeri alih terlihat lebih jelas.');
    status.textContent='Narasi petunjuk ilustrasi diputar.';
