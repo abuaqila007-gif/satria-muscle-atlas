@@ -71,6 +71,7 @@
 .sa-user button{margin:7px 5px 0 0;padding:8px;font-size:11px}
 .sa-user button.reject{background:#343038;border-color:#777}
 .sa-logout{width:100%;margin-top:12px;padding:10px;border:1px solid #78636a;border-radius:10px;background:#252025;color:#fff}
+#sa-admin-shortcut{position:fixed;z-index:80;right:12px;top:max(12px,env(safe-area-inset-top));padding:10px 13px;border:1px solid #e4c46c;border-radius:999px;background:#8f1020;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 14px #0008}
 </style></head><body>
 
 <div id="satria-auth">
@@ -97,7 +98,7 @@
    <button id="sa-save-password" type="button">SIMPAN KATA SANDI BARU</button>
   </div>
   <div id="sa-message" role="status">Silakan masuk atau buat akun baru.</div>
-  <div id="sa-admin-panel" hidden><h3>VERIFIKASI PENDAFTAR</h3><div class="sa-admin" id="sa-users"></div></div>
+  <div id="sa-admin-panel" hidden><h3>VERIFIKASI PENDAFTAR</h3><div class="sa-admin" id="sa-users"></div><button id="sa-admin-close" class="sa-logout" type="button">Kembali ke aplikasi anatomi</button></div>
   <button id="sa-logout" class="sa-logout" type="button" hidden>Keluar akun</button>
  </section>
 </div>
@@ -1080,7 +1081,18 @@ async function refreshSession(){
  if(error||!profile){authRoot.hidden=false;logoutButton.hidden=false;say(error?'Gagal membaca profil admin: '+error.message:'Profil tidak ditemukan untuk akun '+saCurrent.id+'. Periksa kecocokan user_id di Supabase.');return;}
  if(profile.approval_status!=='approved'){authRoot.hidden=false;say(profile.approval_status==='rejected'?'Pendaftaran ditolak. Hubungi Admin SATRIA.':'Pendaftaran menunggu verifikasi Admin SATRIA melalui WhatsApp.');logoutButton.hidden=false;return;}
  const {data:license}=await saClient.from('satria_licenses').select('license_type,license_status').eq('user_id',saCurrent.id).maybeSingle();
- if(profile.role==='admin'){authRoot.hidden=false;regFields.hidden=true;adminPanel.hidden=false;logoutButton.hidden=false;say('Admin Utama aktif. Panel verifikasi tersedia di bawah.');await loadApplicants();return;}
+ if(profile.role==='admin'){
+  regFields.hidden=true;authActions.hidden=true;
+  emailInput.hidden=true;emailLabel.hidden=true;passwordInput.hidden=true;passwordLabel.hidden=true;
+  adminPanel.hidden=true;logoutButton.hidden=true;authRoot.hidden=true;
+  let shortcut=document.getElementById('sa-admin-shortcut');
+  if(!shortcut){shortcut=document.createElement('button');shortcut.id='sa-admin-shortcut';shortcut.type='button';shortcut.textContent='PANEL ADMIN';document.body.appendChild(shortcut);}
+  shortcut.hidden=false;
+  shortcut.onclick=async()=>{authRoot.hidden=false;adminPanel.hidden=false;logoutButton.hidden=false;msg.textContent='Admin Utama aktif. Panel verifikasi tersedia di bawah.';await loadApplicants();};
+  document.getElementById('sa-admin-close').onclick=()=>{authRoot.hidden=true;};
+  document.getElementById('splash').classList.remove('hide');
+  await loadApplicants();return;
+ }
  if(!license||license.license_type!=='premium_lifetime'||license.license_status!=='active'){authRoot.hidden=false;logoutButton.hidden=false;say('Akun sudah disetujui. Akses anatomi memerlukan lisensi Premium Lifetime yang aktif.');return;}
  authRoot.hidden=true;document.getElementById('splash').classList.remove('hide');
 }
