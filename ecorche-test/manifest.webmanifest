@@ -1,0 +1,16 @@
+{
+  "name": "BODY RECOVERY 007 - Anatomi Otot & Tulang",
+  "short_name": "BODY RECOVERY 007",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": [
+    {
+      "src": "./logo-urc-splash.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
