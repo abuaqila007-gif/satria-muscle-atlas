@@ -190,6 +190,8 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
    }
  },25000);
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{const opening=document.getElementById('satria-opening');const enter=document.getElementById('satria-opening-enter');if(enter&&opening){enter.addEventListener('click',()=>{opening.classList.add('hidden');opening.setAttribute('aria-hidden','true');});}});
 </script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
@@ -469,4 +471,4 @@ loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+'
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
 </script>
-\ndocument.getElementById('satria-opening-enter')?.addEventListener('click',()=>{document.getElementById('satria-opening')?.classList.add('hidden');});\n</body></html>
+</body></html>
