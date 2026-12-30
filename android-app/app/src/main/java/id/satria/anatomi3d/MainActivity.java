@@ -32,6 +32,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://satria-anatomi-3d.ungaranrc007.workers.dev/";
+    private static final String APP_BUILD = "1.4.1";
     private static final String UPDATE_URL = APP_URL + "latest.json";
     private WebView webView;
     private FrameLayout fullscreenContainer;
@@ -79,6 +80,9 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // Always request the current Cloudflare web app; do not reopen a stale WebView snapshot.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
 
         webView.addJavascriptInterface(new AndroidSpeechBridge(), "SatriaTTS");
         webView.setWebChromeClient(new WebChromeClient() {
@@ -124,11 +128,9 @@ public class MainActivity extends Activity {
 
         initializeTextToSpeech();
         checkForAppUpdate();
-        if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
-        } else {
-            webView.restoreState(savedInstanceState);
-        }
+        // Do not restore a saved WebView page: it may point to an older cached app build.
+        webView.clearHistory();
+        webView.loadUrl(APP_URL + "?satria_build=" + APP_BUILD + "&refresh=" + System.currentTimeMillis());
     }
 
 
