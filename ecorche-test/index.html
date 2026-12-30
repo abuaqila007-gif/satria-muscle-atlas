@@ -230,7 +230,8 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
    <input id="br007-buyer-wa" type="tel" maxlength="24" placeholder="Contoh: 0821xxxxxxx">
    <label style="display:flex;align-items:center;gap:8px;color:#fff"><input id="br007-payment-confirmed" type="checkbox" style="width:auto"> Pembayaran Rp50.000 sudah diterima</label>
    <button id="br007-issue-btn" type="button">BUAT TOKEN PREMIUM</button>
-   <div id="br007-admin-result"><p>Token berhasil dibuat. Simpan dan kirim kepada pembeli:</p><code id="br007-admin-token"></code><a id="br007-admin-send" class="admin-action" target="_blank" rel="noopener">KIRIM TOKEN VIA WHATSAPP</a></div>
+   <div id="br007-admin-result"><p>Token berhasil dibuat. Simpan dan kirim kepada pembeli:</p><code id="br007-admin-token"></code><button id="br007-admin-copy" class="secondary" type="button">SALIN TOKEN</button>
+     <p id="br007-admin-copy-status" aria-live="polite">Salin token, lalu kirim secara manual melalui WhatsApp Admin.</p></div>
    <button id="br007-admin-logout" class="secondary" type="button">KELUAR DARI PANEL ADMIN</button>
   </section>
   <div id="br007-admin-status" role="status"></div>
@@ -618,12 +619,23 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
    const res=await fetch('https://weqtzaiiioioyowrjgti.supabase.co/functions/v1/issue-license',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_ggvz8Qc4OY40loua8HZ1mw_A9mn6Mte','Authorization':'Bearer '+accessToken},body:JSON.stringify({buyer_name,buyer_whatsapp,payment_confirmed})});
    const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.message||'Penerbitan token gagal.');
    $('br007-admin-token').textContent=data.token;
-   const wa=buyer_whatsapp.replace(/[^0-9]/g,'').replace(/^0/,'62');
-   $('br007-admin-send').href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo '+buyer_name+', pembayaran Token Premium BODY RECOVERY 007 telah tercatat. Berikut token aktivasi Anatomi 3D Anda: '+data.token+'. Token dapat diaktifkan pada maksimal 2 perangkat Android. Terima kasih.');
-   $('br007-admin-result').style.display='block';$('br007-admin-status').textContent='Token berhasil diterbitkan. Salin/simpan token sebelum menutup panel.';
+   $('br007-admin-result').style.display='block';
+   $('br007-admin-copy-status').textContent='Token siap disalin. Setelah menyalin, kirim secara manual melalui WhatsApp Admin.';
+   $('br007-admin-status').textContent='Token berhasil diterbitkan. Salin dan simpan token sebelum menutup panel.';
    $('br007-buyer-name').value='';$('br007-buyer-wa').value='';$('br007-payment-confirmed').checked=false;
   }catch(err){$('br007-admin-status').textContent=err.message||'Penerbitan token gagal.';}
   finally{btn.disabled=false;}
+ });
+ $('br007-admin-copy').addEventListener('click',async()=>{
+  const token=$('br007-admin-token').textContent;
+  try{
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(token);}
+   else{
+    const temp=document.createElement('textarea');temp.value=token;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+    const copied=document.execCommand('copy');temp.remove();if(!copied)throw new Error('Salin otomatis tidak tersedia.');
+   }
+   $('br007-admin-copy-status').textContent='Token berhasil disalin. Silakan tempel di WhatsApp Admin.';
+  }catch(err){$('br007-admin-copy-status').textContent='Gagal menyalin otomatis. Tekan lama token untuk menyalin manual.';}
  });
  $('br007-admin-logout').addEventListener('click',()=>{accessToken=null;$('br007-admin-issue').style.display='none';$('br007-admin-login').style.display='block';$('br007-admin-result').style.display='none';$('br007-admin-status').textContent='Anda sudah keluar.';});
 })();
