@@ -101,6 +101,16 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #closeZoneImage{right:10px}
 #zoneZoomControls{left:10px;display:flex;gap:6px}
 #zoneZoomControls button{position:static;min-width:42px;padding:9px 12px}
+
+/* Galeri zona nyeri otomatis memenuhi layar */
+#triggerSection.has-content{position:fixed!important;z-index:80!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)!important;border:0!important;border-radius:0!important;background:rgba(5,7,11,.985)!important;backdrop-filter:none!important}
+#triggerSection.has-content #closeTriggerPanel{position:relative!important;top:auto!important;flex:0 0 auto!important;margin:0 0 8px auto!important}
+#triggerSection.has-content #triggerInfo{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;overflow:hidden!important}
+#triggerSection.has-content .zone-gallery{flex:1 1 auto!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important}
+#triggerSection.has-content .zone-slide-wrap{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+#triggerSection.has-content .zone-image-card{flex:1 1 auto!important;min-height:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;border:0!important;background:transparent!important}
+#triggerSection.has-content .zone-image-card img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;border-radius:6px!important}
+#triggerSection.has-content .zone-slide-controls{top:10px!important;right:10px!important}
 /* Panel referensi: gambar saja, selalu di atas model anatomi */
 #triggerSection.has-content{top:78px;max-height:58dvh;padding:8px;background:rgba(5,7,11,.97)}
 #triggerSection.has-content #closeTriggerPanel{display:block;position:sticky;top:0;z-index:3;margin:0 0 7px auto;padding:7px 10px;font-size:12px;background:#252d38}
