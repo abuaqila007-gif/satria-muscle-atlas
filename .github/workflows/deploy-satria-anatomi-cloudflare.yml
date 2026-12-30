@@ -31,8 +31,14 @@ jobs:
 
       - name: Stage anatomy model and structure data
         run: |
+          test -s atlas.glb
+          test -s structures.json
           cp atlas.glb satria-anatomi-3d/atlas.glb
           cp structures.json satria-anatomi-3d/structures.json
+          test -s satria-anatomi-3d/atlas.glb
+          test -s satria-anatomi-3d/structures.json
+          echo "atlas.glb: $(wc -c < satria-anatomi-3d/atlas.glb) bytes"
+          echo "structures.json: $(wc -c < satria-anatomi-3d/structures.json) bytes"
 
       - name: Deploy static assets Worker
         env:
