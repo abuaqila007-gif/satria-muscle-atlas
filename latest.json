@@ -1,8 +1,8 @@
 {
-  "versionName": "1.4.0",
-  "versionCode": 23,
+  "versionName": "1.4.1",
+  "versionCode": 24,
   "buildDate": "30 Desember 2026",
   "createdBy": "Ady007 [Ungaran Reposisi Center]",
-  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.4.0/SATRIA-ANATOMI-3D-v1.4.0.apk",
+  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.4.1/SATRIA-ANATOMI-3D-v1.4.1.apk",
   "releaseNotes": "Menghapus dua gambar referensi anatomi dari halaman pembuka agar tombol MASUK APLIKASI langsung terlihat tanpa perlu menggulir. Logo, judul, identitas SATRIA, dan footer tetap dipertahankan."
 }
