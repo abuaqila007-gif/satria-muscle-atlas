@@ -114,9 +114,41 @@ html:fullscreen #stage canvas,html:-webkit-full-screen #stage canvas,body:fullsc
 html:fullscreen aside,html:-webkit-full-screen aside,body:fullscreen aside,body:-webkit-full-screen aside{display:none!important}
 html:fullscreen #triggerMenuBtn,html:-webkit-full-screen #triggerMenuBtn,body:fullscreen #triggerMenuBtn,body:-webkit-full-screen #triggerMenuBtn{display:block!important;z-index:25}
 html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:fullscreen #fullscreenBtn,body:-webkit-full-screen #fullscreenBtn{display:block!important;z-index:25}
+
+/* SATRIA branded opening screen */
+#satria-opening{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:space-between;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,7,10,.86),rgba(18,8,12,.72) 48%,rgba(4,5,7,.92));color:#fff;text-align:center}
+#satria-opening.hidden{display:none}
+#satria-opening-brand{display:flex;align-items:center;gap:10px;text-align:left;max-width:100%}
+#satria-opening-brand img{width:66px;height:66px;object-fit:contain;border-radius:50%;background:#08090b}
+#satria-opening-brand strong{display:block;font-size:17px;letter-spacing:1.2px;color:#fff}
+#satria-opening-brand small{display:block;margin-top:3px;font-size:10px;line-height:1.35;color:#f0d18b;letter-spacing:.6px}
+#satria-opening-center{margin:auto 0;padding:16px 0 22px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#satria-opening h2{max-width:620px;margin:0;font-size:clamp(24px,6vw,38px);line-height:1.2;font-weight:950;letter-spacing:1.1px;text-shadow:0 3px 18px #000}
+#satria-opening .opening-sub{font-size:12px;color:#f2d38a;letter-spacing:1.5px;font-weight:800}
+#satria-opening .opening-anatomy{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:420px}
+#satria-opening .opening-anatomy span{flex:1;padding:9px 8px;border:1px solid #d9b65b88;border-radius:12px;background:#0a0d12a8;color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px}
+#satria-opening .opening-enter{min-width:210px;padding:14px 28px;border:1px solid #f0d178;border-radius:999px;background:linear-gradient(135deg,#a70f27,#740b1a);color:#fff;font-size:15px;font-weight:950;letter-spacing:1.5px;box-shadow:0 8px 26px #0009}
+#satria-opening footer{font-size:11px;line-height:1.5;color:#e0d6d7;letter-spacing:.7px}
+#satria-opening footer b{color:#f2d38a}
+@media(max-height:650px){#satria-opening-brand img{width:48px;height:48px}#satria-opening-center{gap:10px;padding:8px 0}#satria-opening h2{font-size:clamp(21px,5vw,30px)}}
+
 </style>
 </head>
+
 <body>
+<div id="satria-opening" role="dialog" aria-label="Pembuka SATRIA Anatomi">
+ <div id="satria-opening-brand">
+  <img src="https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/ecorche-test/logo-satria.png" alt="Logo SATRIA" onerror="this.style.display='none'">
+  <div><strong>SATRIA</strong><small>SEDULURAN TERAPIS RECOVERY INDONESIA</small></div>
+ </div>
+ <div id="satria-opening-center">
+  <div class="opening-sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div>
+  <h2>ANATOMI OTOT &amp; TULANG BESERTA TRIGGER POINT</h2>
+  <div class="opening-anatomy"><span>ANATOMI OTOT</span><span>ANATOMI TULANG</span><span>TRIGGER POINT</span></div>
+  <button class="opening-enter" id="satria-opening-enter" type="button">MASUK APLIKASI</button>
+ </div>
+ <footer><b>Ady007</b> · UNGARAN REPOSISI CENTER</footer>
+</div>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
 <section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Daftar Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><div id="zoneZoomControls"><button id="zoneZoomOut" type="button" aria-label="Perkecil">−</button><button id="zoneZoomReset" type="button" aria-label="Ukuran normal">100%</button><button id="zoneZoomIn" type="button" aria-label="Perbesar">+</button></div><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section>
@@ -437,4 +469,4 @@ loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+'
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
 </script>
-</body></html>
+\ndocument.getElementById('satria-opening-enter')?.addEventListener('click',()=>{document.getElementById('satria-opening')?.classList.add('hidden');});\n</body></html>
