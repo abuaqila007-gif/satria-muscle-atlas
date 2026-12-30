@@ -44,3 +44,19 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+
+def refreshBodyRecoveryLauncherIcon = tasks.register('refreshBodyRecoveryLauncherIcon') {
+    doLast {
+        def iconUrl = new URL('https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/ecorche-test/ecorche-test/logo-body-recovery-007.png')
+        def iconFile = file('src/main/res/drawable/ic_launcher.png')
+        iconFile.parentFile.mkdirs()
+        iconUrl.withInputStream { input ->
+            iconFile.withOutputStream { output -> output << input }
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn refreshBodyRecoveryLauncherIcon
+}
