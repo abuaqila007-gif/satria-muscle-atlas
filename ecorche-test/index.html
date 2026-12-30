@@ -175,6 +175,22 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satria-license-message{min-height:20px;margin-top:10px;color:#ffd0d0;font-size:12px}
 #satria-license-back{margin-top:10px;background:#252d38}
 
+
+/* BODY RECOVERY 007 private admin panel */
+#br007-admin-panel{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:16px;background:#000e;backdrop-filter:blur(8px);color:#fff}
+#br007-admin-panel.show{display:flex}
+#br007-admin-card{width:min(100%,440px);max-height:90dvh;overflow:auto;padding:22px;border:1px solid #d8b85d;border-radius:18px;background:linear-gradient(155deg,#292a30,#101115 75%);box-shadow:0 20px 60px #000c}
+#br007-admin-card h3{margin:0 40px 8px 0;color:#f1d38a;font-size:21px}
+#br007-admin-card p{font-size:13px;line-height:1.5;color:#ddd}
+#br007-admin-card label{display:block;margin:12px 0 5px;color:#f1d38a;font-size:12px;font-weight:800}
+#br007-admin-card input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #777;border-radius:9px;background:#090b10;color:#fff;font-size:14px}
+#br007-admin-card button,#br007-admin-card a.admin-action{display:block;box-sizing:border-box;width:100%;margin-top:12px;padding:12px;border:1px solid #d8b85d;border-radius:10px;background:linear-gradient(135deg,#a70f27,#740b1a);color:#fff;text-align:center;text-decoration:none;font-weight:900}
+#br007-admin-card button.secondary{background:#252d38;border-color:#666}
+#br007-admin-card button:disabled{opacity:.55}
+#br007-admin-status{min-height:20px;margin-top:12px;color:#ffe0a0;font-size:12px;white-space:pre-wrap}
+#br007-admin-result{display:none;padding:12px;margin-top:12px;border:1px solid #6a9b72;border-radius:10px;background:#102016}
+#br007-admin-result code{display:block;overflow-wrap:anywhere;color:#baf0c9;font-size:14px;font-weight:900}
+
 </style>
 <link rel="preload" as="fetch" crossorigin href="https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb">
 </head>
@@ -191,6 +207,33 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
   <a id="satria-license-buy" href="https://wa.me/6282138921941?text=Halo%20Admin%20Aplikasi%20Body%20Recovery%2C%20saya%20ingin%20membeli%20Token%20Premium%20Anatomi%203D." target="_blank" rel="noopener">BELI TOKEN VIA WHATSAPP</a>
   <div id="satria-license-message" role="status"></div>
   <button id="satria-license-back" type="button">KEMBALI</button>
+ </div>
+</div>
+
+
+<div id="br007-admin-panel" role="dialog" aria-modal="true" aria-labelledby="br007-admin-title">
+ <div id="br007-admin-card">
+  <button id="br007-admin-close" class="secondary" type="button" style="float:right;width:auto;margin:0;padding:5px 12px">TUTUP</button>
+  <h3 id="br007-admin-title">PANEL ADMIN BODY RECOVERY 007</h3>
+  <p id="br007-admin-intro">Akses khusus Admin. Login menggunakan akun Supabase yang sudah terdaftar.</p>
+  <section id="br007-admin-login">
+   <label for="br007-admin-email">EMAIL ADMIN</label>
+   <input id="br007-admin-email" type="email" autocomplete="username" value="satriarecovery27@gmail.com" readonly>
+   <label for="br007-admin-password">PASSWORD SUPABASE</label>
+   <input id="br007-admin-password" type="password" autocomplete="current-password" placeholder="Masukkan password Admin">
+   <button id="br007-admin-login-btn" type="button">LOGIN ADMIN</button>
+  </section>
+  <section id="br007-admin-issue" style="display:none">
+   <label for="br007-buyer-name">NAMA PEMBELI</label>
+   <input id="br007-buyer-name" type="text" maxlength="120" placeholder="Nama pembeli">
+   <label for="br007-buyer-wa">NOMOR WHATSAPP PEMBELI</label>
+   <input id="br007-buyer-wa" type="tel" maxlength="24" placeholder="Contoh: 0821xxxxxxx">
+   <label style="display:flex;align-items:center;gap:8px;color:#fff"><input id="br007-payment-confirmed" type="checkbox" style="width:auto"> Pembayaran Rp50.000 sudah diterima</label>
+   <button id="br007-issue-btn" type="button">BUAT TOKEN PREMIUM</button>
+   <div id="br007-admin-result"><p>Token berhasil dibuat. Simpan dan kirim kepada pembeli:</p><code id="br007-admin-token"></code><a id="br007-admin-send" class="admin-action" target="_blank" rel="noopener">KIRIM TOKEN VIA WHATSAPP</a></div>
+   <button id="br007-admin-logout" class="secondary" type="button">KELUAR DARI PANEL ADMIN</button>
+  </section>
+  <div id="br007-admin-status" role="status"></div>
  </div>
 </div>
 
@@ -545,4 +588,45 @@ loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+'
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
 </script>
+
+<script>
+(()=>{
+ const panel=document.getElementById('br007-admin-panel');
+ if(!panel)return;
+ const $=id=>document.getElementById(id);
+ let accessToken=null, taps=0, tapTimer=null;
+ const logo=document.querySelector('#satria-opening .opening-logo');
+ if(logo){logo.addEventListener('click',()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1800);if(taps>=5){taps=0;panel.classList.add('show');$('br007-admin-status').textContent='';$('br007-admin-password').focus();}});}
+ $('br007-admin-close').addEventListener('click',()=>panel.classList.remove('show'));
+ panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('show');});
+ $('br007-admin-login-btn').addEventListener('click',async()=>{
+  const btn=$('br007-admin-login-btn'), password=$('br007-admin-password').value;
+  if(!password){$('br007-admin-status').textContent='Masukkan password Admin.';return;}
+  btn.disabled=true;$('br007-admin-status').textContent='Memeriksa akun Admin…';
+  try{
+   const res=await fetch('https://weqtzaiiioioyowrjgti.supabase.co/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_ggvz8Qc4OY40loua8HZ1mw_A9mn6Mte'},body:JSON.stringify({email:'satriarecovery27@gmail.com',password})});
+   const data=await res.json();if(!res.ok||!data.access_token)throw new Error(data.msg||data.message||'Login gagal. Periksa email dan password.');
+   accessToken=data.access_token;$('br007-admin-password').value='';$('br007-admin-login').style.display='none';$('br007-admin-issue').style.display='block';$('br007-admin-status').textContent='Login Admin berhasil.';
+  }catch(err){$('br007-admin-status').textContent=err.message||'Login gagal.';}
+  finally{btn.disabled=false;}
+ });
+ $('br007-issue-btn').addEventListener('click',async()=>{
+  const btn=$('br007-issue-btn'),buyer_name=$('br007-buyer-name').value.trim(),buyer_whatsapp=$('br007-buyer-wa').value.trim(),payment_confirmed=$('br007-payment-confirmed').checked;
+  if(!buyer_name||!buyer_whatsapp||!payment_confirmed){$('br007-admin-status').textContent='Lengkapi nama, WhatsApp, dan konfirmasi pembayaran.';return;}
+  btn.disabled=true;$('br007-admin-status').textContent='Menerbitkan token…';$('br007-admin-result').style.display='none';
+  try{
+   const res=await fetch('https://weqtzaiiioioyowrjgti.supabase.co/functions/v1/issue-license',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_ggvz8Qc4OY40loua8HZ1mw_A9mn6Mte','Authorization':'Bearer '+accessToken},body:JSON.stringify({buyer_name,buyer_whatsapp,payment_confirmed})});
+   const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.message||'Penerbitan token gagal.');
+   $('br007-admin-token').textContent=data.token;
+   const wa=buyer_whatsapp.replace(/[^0-9]/g,'').replace(/^0/,'62');
+   $('br007-admin-send').href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo '+buyer_name+', pembayaran Token Premium BODY RECOVERY 007 telah tercatat. Berikut token aktivasi Anatomi 3D Anda: '+data.token+'. Token dapat diaktifkan pada maksimal 2 perangkat Android. Terima kasih.');
+   $('br007-admin-result').style.display='block';$('br007-admin-status').textContent='Token berhasil diterbitkan. Salin/simpan token sebelum menutup panel.';
+   $('br007-buyer-name').value='';$('br007-buyer-wa').value='';$('br007-payment-confirmed').checked=false;
+  }catch(err){$('br007-admin-status').textContent=err.message||'Penerbitan token gagal.';}
+  finally{btn.disabled=false;}
+ });
+ $('br007-admin-logout').addEventListener('click',()=>{accessToken=null;$('br007-admin-issue').style.display='none';$('br007-admin-login').style.display='block';$('br007-admin-result').style.display='none';$('br007-admin-status').textContent='Anda sudah keluar.';});
+})();
+</script>
+
 </body></html>
