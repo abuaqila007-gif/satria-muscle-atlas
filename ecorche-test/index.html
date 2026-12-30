@@ -145,6 +145,13 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satria-about-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:1px solid #777;border-radius:50%;background:#30323a;color:#fff;font-size:20px}
 #satria-about-card a{color:#f1d38a;text-decoration:none;font-weight:800}
 
+
+#satria-web-update{display:block;width:100%;margin-top:12px;padding:13px 16px;border:1px solid #d8b85d;border-radius:14px;background:#20232a;color:#f3d58d;font-size:13px;font-weight:950;letter-spacing:.7px}
+#satria-web-update.update-ready{background:linear-gradient(100deg,#9d1025,#d51b35,#9d1025);color:#fff;border-color:#ffe08a;animation:satriaUpdatePulse 1.25s ease-in-out infinite;box-shadow:0 0 0 0 #e9c66e88,0 0 20px #d7193980}
+#satria-web-update.update-current{background:#183c2b;color:#c9f7d9;border-color:#5ebd82;animation:none}
+#satria-web-update:disabled{opacity:.75}
+@keyframes satriaUpdatePulse{0%,100%{box-shadow:0 0 0 0 #e9c66e55,0 0 10px #d7193955}50%{box-shadow:0 0 0 5px #e9c66e22,0 0 24px #d71939aa}}
+
 </style>
 <link rel="preload" as="fetch" crossorigin href="https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb">
 </head>
@@ -175,6 +182,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
   <div class="about-row"><b>FITUR APLIKASI</b><p>• Visual anatomi 3D interaktif<br>• Tampilan otot luar dan otot dalam<br>• Tampilan kerangka / tulang<br>• Pemilihan dan pencarian nama struktur anatomi<br>• Zona nyeri dan trigger point<br>• Detail struktur anatomi dan narasi suara</p></div>
   <div class="about-row"><b>DIBUAT OLEH</b><p>Ady007<br>UNGARAN REPOSISI CENTER</p></div>
   <div class="about-row"><b>KONTAK</b><p><a href="https://wa.me/6282138921941" target="_blank" rel="noopener">0821-3892-1941 · WhatsApp</a></p></div>
+  <div class="about-row"><b>PEMBARUAN APLIKASI</b><p id="satria-update-status" aria-live="polite">Memeriksa pembaruan…</p><button id="satria-web-update" type="button">↻ CEK UPDATE</button></div>
  </div>
 </div>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
@@ -219,7 +227,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
  },25000);
 })();
 
-document.addEventListener('DOMContentLoaded',()=>{const opening=document.getElementById('satria-opening');const enter=document.getElementById('satria-opening-enter');const about=document.getElementById('satria-about');const aboutOpen=document.getElementById('satria-about-open');const aboutClose=document.getElementById('satria-about-close');if(enter&&opening){enter.addEventListener('click',()=>{opening.classList.add('hidden');opening.setAttribute('aria-hidden','true');});}if(about&&aboutOpen){aboutOpen.addEventListener('click',()=>{about.classList.add('show');about.setAttribute('aria-hidden','false');});}if(about&&aboutClose){aboutClose.addEventListener('click',()=>{about.classList.remove('show');about.setAttribute('aria-hidden','true');});}if(about){about.addEventListener('click',e=>{if(e.target===about){about.classList.remove('show');about.setAttribute('aria-hidden','true');}});}});
+document.addEventListener('DOMContentLoaded',()=>{const opening=document.getElementById('satria-opening');const enter=document.getElementById('satria-opening-enter');const about=document.getElementById('satria-about');const aboutOpen=document.getElementById('satria-about-open');const aboutClose=document.getElementById('satria-about-close');const updateButton=document.getElementById('satria-web-update');const updateStatus=document.getElementById('satria-update-status');const APP_WEB_VERSION='1.0.0';let availableWebVersion=null;async function checkSatriaWebUpdate(){if(!updateButton||!updateStatus)return;updateButton.disabled=true;updateButton.classList.remove('update-ready','update-current');updateButton.textContent='↻ MEMERIKSA UPDATE…';updateStatus.textContent='Memeriksa versi terbaru…';try{const response=await fetch('./latest.json?check='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Manifest update tidak dapat diakses');const latest=await response.json();if(latest.webVersion&&latest.webVersion!==APP_WEB_VERSION){availableWebVersion=latest.webVersion;updateButton.classList.add('update-ready');updateButton.textContent='⬆ UPDATE TERSEDIA — MUAT ULANG';updateStatus.textContent='Versi baru '+latest.versionName+' tersedia ('+latest.updatedAt+'). Tekan tombol merah untuk menerapkan.';}else{availableWebVersion=null;updateButton.classList.add('update-current');updateButton.textContent='✓ APLIKASI SUDAH TERBARU';updateStatus.textContent='Versi '+(latest.versionName||APP_WEB_VERSION)+' sudah digunakan.';}}catch(error){updateButton.textContent='↻ COBA CEK UPDATE LAGI';updateStatus.textContent='Pemeriksaan update gagal. Periksa koneksi internet.';}finally{updateButton.disabled=false;}}if(updateButton){updateButton.addEventListener('click',()=>{if(availableWebVersion){const url=new URL(window.location.href);url.searchParams.set('webupdate',availableWebVersion);url.searchParams.set('refresh',String(Date.now()));window.location.replace(url.toString());}else checkSatriaWebUpdate();});}if(enter&&opening){enter.addEventListener('click',()=>{opening.classList.add('hidden');opening.setAttribute('aria-hidden','true');});}if(about&&aboutOpen){aboutOpen.addEventListener('click',()=>{about.classList.add('show');about.setAttribute('aria-hidden','false');checkSatriaWebUpdate();});}if(about&&aboutClose){aboutClose.addEventListener('click',()=>{about.classList.remove('show');about.setAttribute('aria-hidden','true');});}if(about){about.addEventListener('click',e=>{if(e.target===about){about.classList.remove('show');about.setAttribute('aria-hidden','true');}});}});
 </script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
