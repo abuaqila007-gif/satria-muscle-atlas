@@ -185,7 +185,7 @@
  <div id="satria-update-card">
   <h2 id="satria-update-title">SATRIA ANATOMI 3D</h2>
   <p class="su-sub">INFORMASI VERSI APLIKASI</p>
-  <div class="su-row"><b>VERSI TERBARU</b><span id="su-version">1.2.2</span></div>
+  <div class="su-row"><b>VERSI TERBARU</b><span id="su-version">1.4.1</span></div>
   <div class="su-row"><b>VERSI TERPASANG</b><span id="su-installed-version">Memeriksa...</span></div>
   <div class="su-row"><b>TANGGAL PEMBUATAN</b><span id="su-date">28 Desember 2026</span></div>
   <div class="su-row"><b>DIBUAT OLEH</b><span>Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)</span></div>
@@ -218,9 +218,9 @@ async function showSatriaUpdateInfo(){
   const response=await fetch('https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/satria-anatomi-3d/latest.json?ts='+Date.now(),{cache:'no-store'});
   if(!response.ok) throw new Error('manifest unavailable');
   const info=await response.json();
-  const latest=String(info.versionName||'1.2.2');
+  const latest=String(info.versionName||'1.4.1');
   document.getElementById('su-version').textContent=latest;
-  document.getElementById('su-date').textContent=info.buildDate||'28 Desember 2026';
+  document.getElementById('su-date').textContent=info.buildDate||'30 Desember 2026';
   const comparison=nativeVersion==='Web'?-1:satriaCompareVersions(nativeVersion,latest);
   if(comparison>=0){
    status.textContent='Aplikasi sudah menggunakan versi terbaru. Tidak perlu mengunduh ulang.';
@@ -993,7 +993,7 @@ function anatomicalMaterial(source,item,o){
  const name=meshKey(o?.name||'');
  const inferredMuscle=!item&&/(muscle|deltoid|pector|trapez|biceps|triceps|glute|latissimus|supra|infra|teres|masseter|rectus|oblique|scalen|splenius|serratus|rhomboid|flexor|extensor|tibialis|gastro|soleus|femoris|vastus|adductor|brachial|carpi|digitor|intercostal|erector|multifid|iliopsoas|piriformis)/i.test(name);
  const muscle=item?.kind==='muscle'||inferredMuscle,bone=item?.kind==='bone'||/bone|vertebra|scapula|humerus|femur|tibia|fibula|clavicle|sternum|rib|mandible|pelvis/i.test(name),nerve=item?.kind==='nerve',joint=item?.kind==='joint';
- const ligament=item?.kind==='ligament',base=nerve?new THREE.Color('#d8b65c'):ligament?new THREE.Color('#d8b78d'):joint?new THREE.Color('#79aeb5'):muscle?new THREE.Color('#bd7568'):bone?new THREE.Color('#e1d3bd'):new THREE.Color('#b9a99b');
+ const ligament=item?.kind==='ligament',base=nerve?new THREE.Color('#d8b65c'):ligament?new THREE.Color('#d8b78d'):joint?new THREE.Color('#79aeb5'):muscle?new THREE.Color('#a52a24'):bone?new THREE.Color('#e1d3bd'):new THREE.Color('#b9a99b');
  const variation=((String(item?.id||o?.name||'').split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)%13)-6)*.007;base.offsetHSL(0,0,variation);
  const one=m=>{const mat=m.clone();if(mat.color){if(mat.map)mat.color.multiply(base);else mat.color.copy(base);}if('roughness' in mat)mat.roughness=muscle?.78:bone?.84:ligament?.72:.76;if('metalness' in mat)mat.metalness=0;if('flatShading' in mat)mat.flatShading=false;if('emissive' in mat&&mat.emissive){mat.emissive.set(muscle?'#160806':bone?'#100d08':'#100907');mat.emissiveIntensity=muscle?.012:.008;}if(mat.normalMap&&mat.normalScale)mat.normalScale.set(.8,.8);if(mat.aoMap)mat.aoMapIntensity=1.15;if(mat.bumpMap)mat.bumpScale=Math.min(mat.bumpScale||1,.035);mat.side=THREE.DoubleSide;mat.needsUpdate=true;return mat;};
  return Array.isArray(source)?source.map(one):one(source);
