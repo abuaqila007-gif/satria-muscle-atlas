@@ -1047,7 +1047,7 @@ async function refreshSession(){
  authRoot.hidden=true;document.getElementById('splash').classList.remove('hide');
 }
 async function loadApplicants(){
- const {data,error}=await saClient.from('satria_profiles').select('user_id,phone,display_name,approval_status,created_at').order('created_at',{ascending:false});
+ const {data,error}=await saClient.from('satria_profiles').select('user_id,phone,display_name,approval_status,created_at,role').order('created_at',{ascending:false});
  if(error){usersBox.textContent='Gagal memuat pendaftar: '+error.message;return;}
  usersBox.innerHTML='';
  (data||[]).filter(x=>x.role!=='admin').forEach(p=>{
