@@ -248,7 +248,7 @@ import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
-const root='./';
+const root='https://satria-anatomi-3d.ungaranrc007.workers.dev/';
 let data=[],kind='muscle',region='all',muscleLayer='all',selectionDisplayMode='highlight',root3d,selected=null,deepLayerParent=null,meshByName=new Map(),originalMaterials=new Map();
 const idNames={
 lateral_rectus:'Otot rektus lateral mata',superior_oblique:'Otot oblik superior mata',inferior_oblique:'Otot oblik inferior mata',inferior_rectus:'Otot rektus inferior mata',levator_palpebrae_superioris:'Otot pengangkat kelopak mata atas',medial_rectus:'Otot rektus medial mata',superior_rectus:'Otot rektus superior mata',frontalis:'Otot dahi',occipitalis:'Otot belakang kepala',temporoparietalis:'Otot temporoparietal',nasalis:'Otot hidung',orbicularis_oculi:'Otot lingkar mata',orbicularis_oris:'Otot lingkar mulut',masseter:'Otot masseter (pengunyah)',temporalis:'Otot temporalis',sternocleidomastoid:'Otot sternokleidomastoideus',trapezius:'Otot trapezius',deltoid:'Otot deltoid (bahu)',pectoralis_major:'Otot dada besar',pectoralis_minor:'Otot dada kecil',latissimus_dorsi:'Otot punggung lebar',rhomboid_major:'Otot romboid besar',rhomboid_minor:'Otot romboid kecil',erector_spinae:'Kelompok otot penegak tulang belakang',rectus_abdominis:'Otot perut lurus',external_oblique:'Otot perut oblik luar',internal_oblique:'Otot perut oblik dalam',transversus_abdominis:'Otot perut melintang',biceps_brachii:'Otot bisep lengan atas',triceps_brachii:'Otot trisep lengan atas',brachialis:'Otot brakialis',brachioradialis:'Otot brakioradialis',pronator_teres:'Otot pronator teres',flexor_carpi_radialis:'Otot fleksor karpi radialis',flexor_carpi_ulnaris:'Otot fleksor karpi ulnaris',extensor_carpi_radialis:'Otot ekstensor karpi radialis',gluteus_maximus:'Otot bokong besar',gluteus_medius:'Otot bokong tengah',gluteus_minimus:'Otot bokong kecil',iliopsoas:'Otot iliopsoas',sartorius:'Otot sartorius',rectus_femoris:'Otot rektus femoris',vastus_lateralis:'Otot vastus lateral',vastus_medialis:'Otot vastus medial',vastus_intermedius:'Otot vastus intermedius',biceps_femoris:'Otot bisep femoris',semitendinosus:'Otot semitendinosus',semimembranosus:'Otot semimembranosus',gastrocnemius:'Otot gastroknemius (betis)',soleus:'Otot soleus',tibialis_anterior:'Otot tibialis anterior',fibularis_longus:'Otot fibularis longus',tibialis_posterior:'Otot tibialis posterior',
@@ -1011,10 +1011,10 @@ async function startBaseModelLoad(){
  const status=document.querySelector('#status');
  if(status){status.style.cssText='position:absolute;z-index:30;left:12px;right:12px;top:12px;padding:10px;border-radius:10px;background:#17191ecc;color:#fff;font-size:12px';status.textContent='Menyiapkan model anatomi 3D… 0%';}
  try{
-  const baseScene=await withTimeout(loadGLB(root+'atlas.glb',event=>{
+  const baseScene=await withTimeout(loadGLB(root+'atlas.glb?v=20261230-1',event=>{
    if(status&&event.total>0){const pct=Math.min(99,Math.round(event.loaded/event.total*100));status.textContent='Mengunduh model anatomi… '+pct+'%';}
    else if(status)status.textContent='Mengunduh model anatomi…';
-  }),60000,'Model anatomi utama');
+  }),120000,'Model anatomi utama');
   if(root3d){scene.remove(root3d);root3d.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});root3d=null;meshByName.clear();originalMaterials.clear();}
   root3d=new THREE.Group();root3d.name='SATRIA_ANATOMY_COMPLETE';
   const baseBox=new THREE.Box3().setFromObject(baseScene),baseSize=baseBox.getSize(new THREE.Vector3()),baseCenter=baseBox.getCenter(new THREE.Vector3()),baseMax=Math.max(baseSize.x,baseSize.y,baseSize.z),sharedScale=5.0/baseMax;
