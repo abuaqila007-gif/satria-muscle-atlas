@@ -165,14 +165,14 @@ import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/
 import {GLTFLoader} from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'https://esm.sh/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js';
 const stage=document.querySelector('#stage'),loading=document.querySelector('#loading'),detail=document.querySelector('#detail'),status=document.querySelector('#status'),nameTag=document.querySelector('#nameTag'),loadingMessage=document.querySelector('#loadingMessage'),loadingTitle=document.querySelector('#loadingTitle');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x050608);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x171b22);
 const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.2,4.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;stage.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;stage.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=1;controls.maxDistance=9;
-scene.add(new THREE.HemisphereLight(0xffffff,0x77716b,3.1));
-const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(2,4,5);scene.add(key);
-const fill=new THREE.DirectionalLight(0xffffff,2.2);fill.position.set(-4,1,3);scene.add(fill);
-const rim=new THREE.DirectionalLight(0xffffff,2.0);rim.position.set(-3,3,-4);scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xfff2e8,0x77716b,4.0));
+const key=new THREE.DirectionalLight(0xfff1e6,4.2);key.position.set(2,4,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0xffe8dc,3.1);fill.position.set(-4,1,3);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xfff3eb,2.8);rim.position.set(-3,3,-4);scene.add(rim);
 const front=new THREE.PointLight(0xffffff,1.1,12);front.position.set(0,1.2,3.5);scene.add(front);
 let model=null,items=[],selected=null,view='all',lastNarration='';const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const norm=s=>String(s||'').toLowerCase();
@@ -359,6 +359,15 @@ async function speakSelected(o){
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
  lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
+ if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+  try{window.SatriaTTS.speak(lastNarration);status.textContent='Memutar narasi suara perangkat SATRIA…';return;}
+  catch(error){status.textContent='Suara perangkat tidak tersedia, mencoba suara web…';}
+ }
+ if('speechSynthesis' in window){
+  const utter=new SpeechSynthesisUtterance(lastNarration);utter.lang='id-ID';utter.rate=.9;utter.pitch=1.02;
+  const voices=window.speechSynthesis.getVoices();const idVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));if(idVoice)utter.voice=idVoice;
+  utter.onstart=()=>{status.textContent='Memutar narasi Bahasa Indonesia…';};utter.onend=()=>{status.textContent='Narasi selesai.';};utter.onerror=()=>{status.textContent='Narasi tidak dapat diputar.';};window.speechSynthesis.speak(utter);return;
+ }
  const controller=new AbortController();
  narrationAbort=controller;
  status.textContent='Membuat narasi suara Gemini…';
@@ -422,7 +431,7 @@ const search=document.querySelector('#search'),results=document.querySelector('#
 search.addEventListener('input',()=>{const q=norm(search.value);results.innerHTML='';if(!q)return;items.filter(o=>norm(label(o)).includes(q)).slice(0,30).forEach(o=>{const b=document.createElement('button');b.className='result';b.textContent=label(o);b.onclick=()=>{const l=layerOf(o);setView(l==='bone'?'bone':l==='deep'?'deep':l==='superficial'?'superficial':'all');select(o);const box=new THREE.Box3().setFromObject(o);const c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+0.3,c.z+Math.max(.8,box.getSize(new THREE.Vector3()).length()*2));};results.appendChild(b)})});
 try{const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);status.textContent='Menghubungkan ke server model…';loadingMessage.textContent='Menghubungkan ke server model…';const gltf=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Waktu unduh lebih dari 90 detik. Periksa jaringan atau server model.')),90000);loader.load('https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb',g=>{clearTimeout(timer);resolve(g)},e=>{if(e.total){const pct=Math.round(e.loaded/e.total*100);loadingMessage.textContent='Mengunduh model: '+pct+'% ('+(e.loaded/1048576).toFixed(1)+' / '+(e.total/1048576).toFixed(1)+' MB)';status.textContent=loadingMessage.textContent}else{loadingMessage.textContent='Mengunduh model: '+(e.loaded/1048576).toFixed(1)+' MB';status.textContent=loadingMessage.textContent}},err=>{clearTimeout(timer);reject(err instanceof Error?err:new Error('Unduhan model gagal atau diblokir browser.'))})});model=gltf.scene;scene.add(model);model.updateMatrixWorld(true);
 const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);const fitDistance=Math.max(size.y*1.75,(size.y/2)/Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*1.18);camera.position.set(0,size.y*.04,fitDistance);controls.target.set(0,0,0);controls.update();
-model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#168de2');else if(l==='deep')o.material.color.set('#e8c542');}}});
+model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);if(o.material&&o.material.color){o.material=o.material.clone();if(l==='superficial')o.material.color.set('#168de2');else if(l==='deep')o.material.color.set('#e8c542');else o.material.color.multiplyScalar(1.42);if(o.material.emissive)o.material.emissive.set('#241b19');o.material.needsUpdate=true;}}});
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
