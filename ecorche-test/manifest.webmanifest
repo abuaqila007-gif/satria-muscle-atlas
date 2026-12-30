@@ -8,9 +8,10 @@
   "theme_color": "#050608",
   "icons": [
     {
-      "src": "./logo-urc-splash.png",
+      "src": "./logo-body-recovery-007.png?v=2",
       "sizes": "any",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
