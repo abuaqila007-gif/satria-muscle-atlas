@@ -55,6 +55,9 @@
 .sa-card input{width:100%;padding:12px;border:1px solid #62545a;border-radius:10px;background:#0d0d10;color:#fff;font-size:15px}
 .sa-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
 .sa-actions button,.sa-admin button{padding:11px;border:1px solid #e4c46c;border-radius:10px;background:#9c1024;color:white;font-weight:800}
+#sa-recovery{margin-top:14px}
+#sa-recovery input{width:100%;padding:12px;border:1px solid #62545a;border-radius:10px;background:#0d0d10;color:#fff;font-size:15px;margin:7px 0 10px}
+#sa-save-password{width:100%;padding:12px;border:1px solid #e4c46c;border-radius:10px;background:#9c1024;color:#fff;font-weight:800}
 .sa-actions button.secondary{background:#29232a;border-color:#67535a}
 #sa-message{min-height:36px;margin-top:12px;padding:8px;border-radius:8px;background:#211b20;color:#f2dba7;font-size:12px;line-height:1.45}
 .sa-admin{max-height:48vh;overflow:auto;margin-top:12px}
@@ -72,9 +75,14 @@
    <label for="sa-name">Nama</label><input id="sa-name" autocomplete="name" placeholder="Nama lengkap">
    <label for="sa-phone">Nomor WhatsApp</label><input id="sa-phone" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
   </div>
-  <label for="sa-email">Email</label><input id="sa-email" type="email" autocomplete="email" placeholder="email@example.com">
-  <label for="sa-password">Kata sandi</label><input id="sa-password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter">
-  <div class="sa-actions"><button id="sa-login" type="button">MASUK</button><button id="sa-register" class="secondary" type="button">DAFTAR</button></div>
+  <label id="sa-email-label" for="sa-email">Email</label><input id="sa-email" type="email" autocomplete="email" placeholder="email@example.com">
+  <label id="sa-password-label" for="sa-password">Kata sandi</label><input id="sa-password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter">
+  <div class="sa-actions" id="sa-actions"><button id="sa-login" type="button">MASUK</button><button id="sa-register" class="secondary" type="button">DAFTAR</button></div>
+  <div id="sa-recovery" hidden>
+   <label for="sa-new-password">Kata sandi baru</label>
+   <input id="sa-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">
+   <button id="sa-save-password" type="button">SIMPAN KATA SANDI BARU</button>
+  </div>
   <div id="sa-message" role="status">Silakan masuk atau buat akun baru.</div>
   <div id="sa-admin-panel" hidden><h3>VERIFIKASI PENDAFTAR</h3><div class="sa-admin" id="sa-users"></div></div>
   <button id="sa-logout" class="sa-logout" type="button" hidden>Keluar akun</button>
@@ -1031,8 +1039,25 @@ const regFields=document.getElementById('sa-register-fields');
 const adminPanel=document.getElementById('sa-admin-panel');
 const usersBox=document.getElementById('sa-users');
 const logoutButton=document.getElementById('sa-logout');
+const recoveryPanel=document.getElementById('sa-recovery');
+const authActions=document.getElementById('sa-actions');
+const emailInput=document.getElementById('sa-email');
+const emailLabel=document.getElementById('sa-email-label');
+const passwordInput=document.getElementById('sa-password');
+const passwordLabel=document.getElementById('sa-password-label');
 let saCurrent=null;
+let recoveryMode=false;
 const say=t=>{msg.textContent=t;};
+function showRecoveryMode(){
+ recoveryMode=true;
+ regFields.hidden=true;
+ authActions.hidden=true;
+ emailInput.hidden=true;emailLabel.hidden=true;
+ passwordInput.hidden=true;passwordLabel.hidden=true;
+ recoveryPanel.hidden=false;
+ logoutButton.hidden=true;
+ say('Tautan pemulihan valid. Buat kata sandi baru untuk akun SATRIA Anda.');
+}
 function normalizePhone(v){let n=String(v||'').replace(/[^0-9+]/g,'');if(n.startsWith('0'))n='+62'+n.slice(1);else if(n.startsWith('62'))n='+'+n;return n;}
 async function refreshSession(){
  const {data:{session}}=await saClient.auth.getSession();
@@ -1079,8 +1104,34 @@ document.getElementById('sa-register').onclick=async()=>{
  if(error){say('Pendaftaran gagal: '+error.message);return;}
  if(data.session){await refreshSession();}else{say('Pendaftaran terkirim. Periksa email untuk konfirmasi jika diminta, lalu masuk kembali. Akun menunggu verifikasi Admin SATRIA.');}
 };
+document.getElementById('sa-save-password').onclick=async()=>{
+ const newPassword=document.getElementById('sa-new-password').value;
+ if(newPassword.length<8){say('Kata sandi baru minimal 8 karakter.');return;}
+ const button=document.getElementById('sa-save-password');
+ button.disabled=true;
+ const {error}=await saClient.auth.updateUser({password:newPassword});
+ if(error){say('Gagal memperbarui kata sandi: '+error.message);button.disabled=false;return;}
+ say('Kata sandi berhasil diperbarui. Silakan masuk menggunakan kata sandi baru.');
+ await saClient.auth.signOut();
+ recoveryMode=false;
+ recoveryPanel.hidden=true;
+ authActions.hidden=false;
+ emailInput.hidden=false;emailLabel.hidden=false;
+ passwordInput.hidden=false;passwordLabel.hidden=false;
+ regFields.hidden=false;
+ passwordInput.value='';
+ button.disabled=false;
+};
 logoutButton.onclick=async()=>{await saClient.auth.signOut();location.reload();};
-saClient.auth.onAuthStateChange((_event)=>{setTimeout(()=>refreshSession(),0);});
-refreshSession();
+saClient.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){showRecoveryMode();return;}
+ if(event==='SIGNED_IN'&&!recoveryMode){setTimeout(()=>refreshSession(),0);}
+ if(event==='SIGNED_OUT'){recoveryMode=false;}
+});
+(async()=>{
+ const {data:{session}}=await saClient.auth.getSession();
+ if(session && (window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).has('code'))){showRecoveryMode();return;}
+ await refreshSession();
+})();
 </script>
 </body></html>
