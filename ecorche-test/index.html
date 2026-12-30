@@ -118,11 +118,11 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 /* SATRIA branded opening screen */
 #satria-opening{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:space-between;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(5,7,10,.86),rgba(18,8,12,.72) 48%,rgba(4,5,7,.92));color:#fff;text-align:center}
 #satria-opening.hidden{display:none}
-#satria-opening-brand{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;max-width:100%;width:100%}
+#satria-opening-brand{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;max-width:100%;width:100%;position:relative}#satria-opening-brand>div{flex:1;min-width:0;text-align:center;padding-right:0}
 #satria-opening-brand img{width:94px;height:94px;flex:0 0 94px;object-fit:contain;border-radius:50%;background:#08090b;filter:drop-shadow(0 3px 8px #0009)}
 #satria-opening-brand strong{display:block;font-size:20px;letter-spacing:1.6px;color:#fff;text-align:center}
 #satria-opening-brand small{display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#fff4d8;letter-spacing:.7px;text-align:center;text-shadow:0 1px 8px #000}
-#satria-opening-center{margin:auto 0;padding:16px 0 22px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#satria-opening-center{margin:auto 0;padding:16px 0 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;width:100%;}#satria-opening-center>*{align-self:center;text-align:center;margin-left:auto;margin-right:auto;}#satria-opening h2{width:100%;}
 #satria-opening h2{max-width:620px;margin:0;font-size:clamp(24px,6vw,38px);line-height:1.2;font-weight:950;letter-spacing:1.1px;text-shadow:0 3px 18px #000}
 #satria-opening .opening-sub{font-size:15px;color:#fff4dc;letter-spacing:1.6px;font-weight:900;text-shadow:0 2px 10px #000,0 0 12px #fff4dc66}
 #satria-opening .opening-anatomy{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:420px}
