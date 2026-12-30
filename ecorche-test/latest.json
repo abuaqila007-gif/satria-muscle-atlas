@@ -1,0 +1,14 @@
+{
+  "webVersion": "1.0.0",
+  "versionName": "Web Écorché 1.0.0",
+  "updatedAt": "30 Desember 2026",
+  "releaseNotes": "Halaman pembuka SATRIA, panel About, visual anatomi 3D, dan narasi.",
+  "features": [
+    "Visual anatomi 3D interaktif",
+    "Otot luar dan otot dalam",
+    "Kerangka / tulang",
+    "Pencarian nama struktur anatomi",
+    "Zona nyeri dan trigger point",
+    "Detail struktur dan narasi suara"
+  ]
+}
