@@ -346,6 +346,7 @@ let currentGeminiAudio=null,currentGeminiUrl=null;
 let narrationRequestId=0,narrationAbort=null;
 function stopGeminiNarration(){
  narrationRequestId++;
+ if(window.SatriaTTS&&typeof window.SatriaTTS.stop==='function'){try{window.SatriaTTS.stop();}catch{}}
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
