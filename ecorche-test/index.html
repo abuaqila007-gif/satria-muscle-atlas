@@ -434,7 +434,9 @@ function renderTriggerMenu(){
    const gallery=document.createElement('div');gallery.className='zone-gallery';
    const imageSources=zone.name==='Abdominal Pain'
     ?[1,2,3,4,5].map(n=>'./nyeri-perut-'+n+'.jpg')
-    :zone.pages.map(page=>'/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg');
+    :zone.name==='Anterior Ankle Pain'
+     ?[1,2,3,4].map(n=>'./ankle-depan-'+n+'.jpg')
+     :zone.pages.map(page=>'/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg');
    let activeSlide=0,swipeStartX=0,swipeStartY=0,swipeMoved=false,suppressSlideClick=false;
    const preloadedSlides=imageSources.map(src=>{const preload=new Image();preload.decoding='async';preload.src=src;return preload;});
    const slideWrap=document.createElement('div');slideWrap.className='zone-slide-wrap';
