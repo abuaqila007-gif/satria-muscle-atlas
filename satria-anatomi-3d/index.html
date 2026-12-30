@@ -59,6 +59,12 @@
 #sa-recovery input{width:100%;padding:12px;border:1px solid #62545a;border-radius:10px;background:#0d0d10;color:#fff;font-size:15px;margin:7px 0 10px}
 #sa-save-password{width:100%;padding:12px;border:1px solid #e4c46c;border-radius:10px;background:#9c1024;color:#fff;font-weight:800}
 .sa-actions button.secondary{background:#29232a;border-color:#67535a}
+.sa-password-wrap{position:relative;display:flex;align-items:center}
+.sa-password-wrap input{width:100%;padding-right:54px}
+.sa-eye{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:42px;height:38px;border:0;border-radius:8px;background:transparent;color:#f2dba7;font-size:21px;cursor:pointer;display:grid;place-items:center}
+.sa-eye:focus-visible{outline:2px solid #e4c46c;outline-offset:1px}
+.sa-recovery-wrap{position:relative;display:flex;align-items:center}
+.sa-recovery-wrap input{width:100%;padding-right:54px}
 #sa-message{min-height:36px;margin-top:12px;padding:8px;border-radius:8px;background:#211b20;color:#f2dba7;font-size:12px;line-height:1.45}
 .sa-admin{max-height:48vh;overflow:auto;margin-top:12px}
 .sa-user{padding:10px;margin:8px 0;border:1px solid #51444a;border-radius:10px;background:#20191e;font-size:12px}
@@ -76,11 +82,18 @@
    <label for="sa-phone">Nomor WhatsApp</label><input id="sa-phone" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx">
   </div>
   <label id="sa-email-label" for="sa-email">Email</label><input id="sa-email" type="email" autocomplete="email" placeholder="email@example.com">
-  <label id="sa-password-label" for="sa-password">Kata sandi</label><input id="sa-password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter">
+  <label id="sa-password-label" for="sa-password">Kata sandi</label>
+  <div class="sa-password-wrap">
+   <input id="sa-password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter">
+   <button id="sa-toggle-password" class="sa-eye" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false">👁</button>
+  </div>
   <div class="sa-actions" id="sa-actions"><button id="sa-login" type="button">MASUK</button><button id="sa-register" class="secondary" type="button">DAFTAR</button></div>
   <div id="sa-recovery" hidden>
    <label for="sa-new-password">Kata sandi baru</label>
-   <input id="sa-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">
+   <div class="sa-recovery-wrap">
+    <input id="sa-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">
+    <button id="sa-toggle-new-password" class="sa-eye" type="button" aria-label="Tampilkan kata sandi baru" aria-pressed="false">👁</button>
+   </div>
    <button id="sa-save-password" type="button">SIMPAN KATA SANDI BARU</button>
   </div>
   <div id="sa-message" role="status">Silakan masuk atau buat akun baru.</div>
@@ -1090,6 +1103,18 @@ async function loadApplicants(){
   usersBox.appendChild(el);
  });
 }
+function bindPasswordToggle(inputId,buttonId){
+ const input=document.getElementById(inputId),button=document.getElementById(buttonId);
+ button.onclick=()=>{
+  const visible=input.type==='password';
+  input.type=visible?'text':'password';
+  button.setAttribute('aria-pressed',String(visible));
+  button.setAttribute('aria-label',visible?'Sembunyikan kata sandi':'Tampilkan kata sandi');
+  button.textContent=visible?'🙈':'👁';
+ };
+}
+bindPasswordToggle('sa-password','sa-toggle-password');
+bindPasswordToggle('sa-new-password','sa-toggle-new-password');
 document.getElementById('sa-login').onclick=async()=>{
  const email=document.getElementById('sa-email').value.trim(),password=document.getElementById('sa-password').value;
  if(!email||!password){say('Isi email dan kata sandi.');return;}
