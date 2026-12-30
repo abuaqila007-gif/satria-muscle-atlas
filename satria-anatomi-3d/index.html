@@ -1077,7 +1077,7 @@ async function refreshSession(){
  if(!session){authRoot.hidden=false;return;}
  saCurrent=session.user;
  const {data:profile,error}=await saClient.from('satria_profiles').select('role,approval_status,phone').eq('user_id',saCurrent.id).maybeSingle();
- if(error||!profile){authRoot.hidden=false;say('Profil akun belum siap. Hubungi Admin SATRIA.');return;}
+ if(error||!profile){authRoot.hidden=false;logoutButton.hidden=false;say(error?'Gagal membaca profil admin: '+error.message:'Profil tidak ditemukan untuk akun '+saCurrent.id+'. Periksa kecocokan user_id di Supabase.');return;}
  if(profile.approval_status!=='approved'){authRoot.hidden=false;say(profile.approval_status==='rejected'?'Pendaftaran ditolak. Hubungi Admin SATRIA.':'Pendaftaran menunggu verifikasi Admin SATRIA melalui WhatsApp.');logoutButton.hidden=false;return;}
  const {data:license}=await saClient.from('satria_licenses').select('license_type,license_status').eq('user_id',saCurrent.id).maybeSingle();
  if(profile.role==='admin'){authRoot.hidden=false;regFields.hidden=true;adminPanel.hidden=false;logoutButton.hidden=false;say('Admin Utama aktif. Panel verifikasi tersedia di bawah.');await loadApplicants();return;}
