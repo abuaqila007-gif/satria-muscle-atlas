@@ -72,7 +72,10 @@
 .sa-user button.reject{background:#343038;border-color:#777}
 .sa-logout{width:100%;margin-top:12px;padding:10px;border:1px solid #78636a;border-radius:10px;background:#252025;color:#fff}
 #sa-admin-shortcut{position:fixed;z-index:80;right:12px;top:max(12px,env(safe-area-inset-top));padding:10px 13px;border:1px solid #e4c46c;border-radius:999px;background:#8f1020;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 14px #0008}
-\n#sa-update-shortcut{position:fixed;z-index:79;left:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;border:1px solid #e4c46c;border-radius:999px;background:#8f1020;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 14px #0008;touch-action:manipulation}\n#sa-update-shortcut:active{transform:scale(.96)}\n</style></head><body>
+
+#sa-update-shortcut{position:fixed;z-index:79;left:12px;top:max(12px,env(safe-area-inset-top));padding:10px 14px;border:1px solid #e4c46c;border-radius:999px;background:#8f1020;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 14px #0008;touch-action:manipulation}
+#sa-update-shortcut:active{transform:scale(.96)}
+</style></head><body>
 
 <div id="satria-auth">
  <section class="sa-card">
@@ -102,7 +105,8 @@
   <button id="sa-logout" class="sa-logout" type="button" hidden>Keluar akun</button>
  </section>
 </div>
-\n<button id="sa-update-shortcut" type="button" onclick="showSatriaUpdateInfo()">↻ UPDATE</button>\n<div id="splash" class="splash"><button id="app-refresh" class="splash-update" type="button" onclick="showSatriaUpdateInfo()" aria-label="Informasi pembaruan aplikasi">↻ UPDATE</button><div class="intro"><h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer></div>
+<button id="sa-update-shortcut" type="button" onclick="showSatriaUpdateInfo()">↻ UPDATE</button>
+<div id="splash" class="splash"><button id="app-refresh" class="splash-update" type="button" onclick="showSatriaUpdateInfo()" aria-label="Informasi pembaruan aplikasi">↻ UPDATE</button><div class="intro"><h2 class="splash-heading">ANATOMI OTOT &amp; TULANG</h2><img class="splash-logo" src="./logo-satria.png" alt="Logo SATRIA"><h1>SEDULURAN TERAPIS<br>RECOVERY INDONESIA</h1><div class="tag">BERKARYA · BERBAGI · BERSAMA</div><button id="enter" class="enter" type="button" onclick="document.getElementById('splash').classList.add('hide')">MASUK APLIKASI</button></div><footer class="splash-footer">Aplikasi Dibuat Oleh Satria Seduluran Terapis Recovery Indonesia<br><strong>By: Ady007</strong></footer></div>
 <header class="top"><div class="top-brand">SATRIA ANATOMI 3D<div class="sub">MEDIA PEMBELAJARAN ANATOMI INTERAKTIF</div></div></header>
 <main class="layout"><aside class="panel"><b>JENIS ANATOMI</b><div class="tabs anatomy-tabs"><button class="active" data-kind="muscle"><span class="tab-index">01</span><span class="tab-label">OTOT</span><small>Jaringan penggerak</small></button><button data-kind="bone"><span class="tab-index">02</span><span class="tab-label">TULANG</span><small>Rangka tubuh</small></button></div><input id="search" class="search" placeholder="Cari nama anatomi..."><b>WILAYAH TUBUH</b><div class="regions"><button data-region="all">Semua</button><button data-region="Kepala">Kepala</button><button data-region="Badan">Badan</button><button data-region="Lengan">Lengan</button><button data-region="Tungkai">Tungkai</button></div><p id="count" class="muted">Memuat data...</p><div id="items" class="items"></div></aside>
 <section class="panel"><b>MODEL ANATOMI 3D</b><div id="viewer" class="viewer"><div id="status" class="muted" style="position:absolute;top:12px;left:12px">Menyiapkan model 3D...</div><div id="viewer-catalog" class="viewer-catalog" aria-live="polite"></div>
