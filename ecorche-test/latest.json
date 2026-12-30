@@ -1,8 +1,8 @@
 {
-  "webVersion": "1.0.0",
-  "versionName": "Web Écorché 1.0.0",
+  "webVersion": "1.0.1",
+  "versionName": "Web BODY RECOVERY 007 1.0.1",
   "updatedAt": "30 Desember 2026",
-  "releaseNotes": "Halaman pembuka SATRIA, panel About, visual anatomi 3D, dan narasi.",
+  "releaseNotes": "Pembaruan identitas tampilan pembuka menjadi BODY RECOVERY 007. Fitur anatomi 3D dan Trigger Point tetap dipertahankan.",
   "features": [
     "Visual anatomi 3D interaktif",
     "Otot luar dan otot dalam",
