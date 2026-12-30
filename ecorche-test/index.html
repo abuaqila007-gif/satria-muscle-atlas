@@ -132,6 +132,19 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 #satria-opening footer b{color:#f2d38a}
 @media(max-height:650px){#satria-opening-brand img{width:48px;height:48px}#satria-opening-center{gap:10px;padding:8px 0}#satria-opening h2{font-size:clamp(21px,5vw,30px)}}
 
+
+#satria-about-open{padding:11px 25px;border:1px solid #d8b85d;border-radius:999px;background:#17191f;color:#f4d68d;font-weight:900;letter-spacing:1px;font-size:13px;box-shadow:0 5px 18px #0008}
+#satria-about{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:22px;background:#000b;backdrop-filter:blur(5px)}
+#satria-about.show{display:flex}
+#satria-about-card{position:relative;width:min(100%,440px);max-height:82vh;overflow:auto;padding:23px 20px 20px;border:1px solid #d8b85d;border-radius:20px;background:linear-gradient(155deg,#24252b,#101115 72%);color:#fff;box-shadow:0 20px 60px #000b;text-align:left}
+#satria-about-card h3{margin:0 36px 6px 0;color:#f1d38a;font-size:23px;letter-spacing:1px}
+#satria-about-card .about-tag{margin:0 0 18px;color:#c6c8cf;font-size:11px;letter-spacing:1px}
+#satria-about-card .about-row{padding:11px 0;border-top:1px solid #ffffff20}
+#satria-about-card .about-row b{display:block;margin-bottom:4px;color:#e9c66e;font-size:12px;letter-spacing:.6px}
+#satria-about-card .about-row p{margin:0;color:#f2f2f3;font-size:14px;line-height:1.55}
+#satria-about-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:1px solid #777;border-radius:50%;background:#30323a;color:#fff;font-size:20px}
+#satria-about-card a{color:#f1d38a;text-decoration:none;font-weight:800}
+
 </style>
 <link rel="preload" as="fetch" crossorigin href="https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.meshopt.glb">
 </head>
@@ -147,8 +160,22 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
   <h2>ANATOMI OTOT &amp; TULANG BESERTA TRIGGER POINT</h2>
   
   <button class="opening-enter" id="satria-opening-enter" type="button">MASUK APLIKASI</button>
+  <button id="satria-about-open" type="button">ⓘ ABOUT</button>
  </div>
  <footer><b>Ady007</b> · UNGARAN REPOSISI CENTER</footer>
+</div>
+
+<div id="satria-about" role="dialog" aria-modal="true" aria-labelledby="satria-about-title">
+ <div id="satria-about-card">
+  <button id="satria-about-close" type="button" aria-label="Tutup">×</button>
+  <h3 id="satria-about-title">ABOUT SATRIA</h3>
+  <p class="about-tag">ANATOMI OTOT &amp; TULANG BESERTA TRIGGER POINT</p>
+  <div class="about-row"><b>VERSI</b><p>Web Écorché • Build 03</p></div>
+  <div class="about-row"><b>PEMBARUAN TERAKHIR</b><p>30 Desember 2026</p></div>
+  <div class="about-row"><b>FITUR APLIKASI</b><p>• Visual anatomi 3D interaktif<br>• Tampilan otot luar dan otot dalam<br>• Tampilan kerangka / tulang<br>• Pemilihan dan pencarian nama struktur anatomi<br>• Zona nyeri dan trigger point<br>• Detail struktur anatomi dan narasi suara</p></div>
+  <div class="about-row"><b>DIBUAT OLEH</b><p>Ady007<br>UNGARAN REPOSISI CENTER</p></div>
+  <div class="about-row"><b>KONTAK</b><p><a href="https://wa.me/6282138921941" target="_blank" rel="noopener">0821-3892-1941 · WhatsApp</a></p></div>
+ </div>
 </div>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
@@ -192,7 +219,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
  },25000);
 })();
 
-document.addEventListener('DOMContentLoaded',()=>{const opening=document.getElementById('satria-opening');const enter=document.getElementById('satria-opening-enter');if(enter&&opening){enter.addEventListener('click',()=>{opening.classList.add('hidden');opening.setAttribute('aria-hidden','true');});}});
+document.addEventListener('DOMContentLoaded',()=>{const opening=document.getElementById('satria-opening');const enter=document.getElementById('satria-opening-enter');const about=document.getElementById('satria-about');const aboutOpen=document.getElementById('satria-about-open');const aboutClose=document.getElementById('satria-about-close');if(enter&&opening){enter.addEventListener('click',()=>{opening.classList.add('hidden');opening.setAttribute('aria-hidden','true');});}if(about&&aboutOpen){aboutOpen.addEventListener('click',()=>{about.classList.add('show');about.setAttribute('aria-hidden','false');});}if(about&&aboutClose){aboutClose.addEventListener('click',()=>{about.classList.remove('show');about.setAttribute('aria-hidden','true');});}if(about){about.addEventListener('click',e=>{if(e.target===about){about.classList.remove('show');about.setAttribute('aria-hidden','true');}});}});
 </script>
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.160.0';
