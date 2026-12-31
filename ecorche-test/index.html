@@ -560,9 +560,9 @@ function layerOf(o){
  // Koreksi anatomi regional leher dan bahu terhadap metadata kasar model sumber.
  // Otot-otot berikut berada di bawah lapisan permukaan (mis. trapezius/pectoralis/deltoid).
  const regionalDeep=[
+  // Leher, bahu, dan punggung
   /levator scapulae/,
-  /splenius capitis/,
-  /splenius cervicis/,
+  /splenius (capitis|cervicis)/,
   /rhomboid (major|minor)/,
   /supraspinatus/,
   /infraspinatus/,
@@ -578,21 +578,30 @@ function layerOf(o){
   /multifidus (cervicis|thoracis|lumborum)/,
   /spinalis thoracis/,
   /rotatores/,
-  /infraspinatus muscle/,
-  /soleus/,
   // Dinding dada dan perut
   /pectoralis minor/,
-  /subclavius/,
   /internal oblique/,
   /transversus abdominis/,
-  // Lengan: lapisan yang berada di bawah otot superfisial
+  /quadratus lumborum/,
+  // Lengan dan tangan
   /brachialis/,
   /pronator quadratus/,
   /supinator/,
   /flexor digitorum profundus/,
+  /flexor pollicis longus/,
+  /opponens pollicis/,
+  /adductor pollicis/,
+  /lumbrical/,
+  /interossei/,
   // Panggul dan paha
   /gluteus minimus/,
   /gluteus medius/,
+  /iliacus/,
+  /psoas major/,
+  /piriformis/,
+  /obturator (externus|internus)/,
+  /gemellus (superior|inferior)/,
+  /quadratus femoris/,
   /adductor brevis/,
   /adductor minimus/,
   /vastus intermedius/,
@@ -600,8 +609,13 @@ function layerOf(o){
   // Tungkai bawah
   /soleus/,
   /tibialis posterior/,
-  /flexor digitorum longus/
- ];
+  /flexor digitorum longus/,
+  /flexor hallucis longus/,
+  /popliteus/,
+  // Otot leher bagian depan yang berada lebih dalam
+  /sternothyroid/,
+  /thyrohyoid/
+;
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
