@@ -615,7 +615,7 @@ function layerOf(o){
   // Otot leher bagian depan yang berada lebih dalam
   /sternothyroid/,
   /thyrohyoid/
-;
+ ];
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
