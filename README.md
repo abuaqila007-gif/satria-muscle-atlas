@@ -1,18 +1,31 @@
-# SATRIA Muscle Atlas
+# SATRIA Écorché Test Preview
 
-Web atlas anatomi otot berbahasa Indonesia.
+Halaman uji terpisah untuk mengevaluasi model Écorché. Tidak mengubah aplikasi produksi maupun sumber APK.
 
-## File deployment
-Letakkan file berikut di root deployment Cloudflare:
-- index.html
-- structures.json
-- atlas.glb (model anatomi 3D)
+## Isi pengujian
+- Muat model GLB terkompresi Meshopt dari repositori sumber.
+- Putar, zoom, dan pilih mesh anatomi.
+- Cari nama struktur.
+- Saring kelompok otot superficial, otot deep, dan skeleton.
+- Warna uji: otot luar biru, otot dalam kuning.
+
+## Deploy sebagai Cloudflare Worker terpisah
+
+Jalankan dari direktori utama repositori pada komputer/Termux yang sudah memiliki Wrangler dan akses akun Cloudflare:
+
+```bash
+npx wrangler login
+npx wrangler deploy --config wrangler.ecorche.jsonc
+```
+
+Nama Worker: `satria-anatomi-ecorche-test`
+
+Worker ini memakai folder `ecorche-test/` sebagai aset statis. Konfigurasi ini terpisah dari `wrangler.jsonc` dan `wrangler.anatomi.jsonc`, sehingga tidak menimpa Worker utama.
+
+## Batasan model
+
+Model sumber memiliki kelompok otot superficial dan deep, serta skeleton. Ini bukan sembilan lapisan anatomi terpisah. Data nama struktur mengikuti metadata model. Periksa hasil visual sebelum mengintegrasikan ke aplikasi utama.
 
 ## Atribusi dan lisensi
-Model dari MyoZen / Z-Anatomy, berdasarkan BodyParts3D, © Database Center for Life Science. Model berlisensi CC BY-SA 4.0. Adaptasi harus mempertahankan atribusi dan lisensi yang sama.
-- https://github.com/symofdes/myozen
-- https://creativecommons.org/licenses/by-sa/4.0/
 
-Peta area nyeri adalah indeks edukasi awal, bukan peta referred pain klinis tervalidasi atau alat diagnosis.
-
-Cloudflare deployment trigger: latest main branch commit.
+Écorché — CC BY-SA 4.0. Based on BodyParts3D, © The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.

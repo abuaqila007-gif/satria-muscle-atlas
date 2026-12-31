@@ -1,7 +1,15 @@
 {
-  "versionName": "1.2.5",
-  "versionCode": 8,
-  "buildDate": "28 Desember 2026",
-  "createdBy": "Komunitas SATRIA (Seduluran Terapis Recovery Indonesia)",
-  "apkUrl": "https://github.com/abuaqila007-gif/satria-muscle-atlas/releases/download/v1.2.5/SATRIA-ANATOMI-3D-v1.2.5.apk"
+  "webVersion": "1.0.1",
+  "versionName": "Web BODY RECOVERY 007 1.0.1",
+  "updatedAt": "30 Desember 2026",
+  "releaseNotes": "Penyempurnaan panel About: tujuan aplikasi, petunjuk penggunaan, catatan edukasi, hak cipta, dan penjelasan pembaruan web. Fitur anatomi 3D dan Trigger Point tetap dipertahankan.",
+  "features": [
+    "Visual anatomi 3D interaktif yang dapat diputar dan diperbesar",
+    "Lapisan otot luar dan otot dalam",
+    "Kerangka dan struktur tulang",
+    "Pemilihan serta pencarian nama struktur anatomi",
+    "Zona nyeri, trigger point, dan pola nyeri alih",
+    "Detail struktur anatomi dan narasi suara Bahasa Indonesia",
+    "Mode layar penuh"
+  ]
 }
