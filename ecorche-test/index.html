@@ -557,9 +557,28 @@ function meta(o){
 function layerOf(o){
  const d=meta(o);
  const values=[d.layer,d.ecorcheLayer,d.name,o?.name].map(norm).join(' ');
- // Koreksi anatomi: levator scapulae terletak lebih dalam daripada trapezius.
- // Metadata sumber memasukkannya ke kelompok superficial, sehingga perlu override.
- if(/levator scapulae/.test(values))return 'deep';
+ // Koreksi anatomi regional leher dan bahu terhadap metadata kasar model sumber.
+ // Otot-otot berikut berada di bawah lapisan permukaan (mis. trapezius/pectoralis/deltoid).
+ const regionalDeep=[
+  /levator scapulae/,
+  /splenius capitis/,
+  /splenius cervicis/,
+  /rhomboid (major|minor)/,
+  /supraspinatus/,
+  /infraspinatus/,
+  /teres (major|minor)/,
+  /subscapularis/,
+  /subclavius/,
+  /serratus anterior/,
+  /serratus posterior (superior|inferior)/,
+  /semispinalis/,
+  /scalenus/,
+  /longissimus (capitis|cervicis|thoracis)/,
+  /iliocostalis cervicis/,
+  /multifidus cervicis/,
+  /rotatores/
+ ];
+ if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
  if(/skeleton|bone|skull|vertebra|femur|humerus|tibia|fibula|scapula|pelvis/.test(values))return 'bone';
