@@ -632,11 +632,11 @@ function applyLayerStage(stage){
  const title=document.getElementById('layerStepTitle'),desc=document.getElementById('layerStepDesc');
  const labels=[
   ['Tahap 1 dari 3','Otot luar terlihat'],
-  ['Tahap 2 dari 3','Otot luar dan otot dalam terlihat'],
+  ['Tahap 2 dari 3','Otot luar disingkap — otot dalam terlihat'],
   ['Tahap 3 dari 3','Otot dan tulang terlihat']
  ];
  title.textContent=labels[layerStage-1][0];desc.textContent=labels[layerStage-1][1];
- for(const o of items){const l=layerOf(o);o.visible=layerStage===1?l==='superficial':layerStage===2?(l==='superficial'||l==='deep'):(l==='superficial'||l==='deep'||l==='bone');}
+ for(const o of items){const l=layerOf(o);o.visible=layerStage===1?l==='superficial':layerStage===2?l==='deep':(l==='superficial'||l==='deep'||l==='bone');}
  document.getElementById('layerPrev').disabled=layerStage===1;
  document.getElementById('layerNext').disabled=layerStage===3;
  document.getElementById('layerAll').classList.toggle('active',false);
