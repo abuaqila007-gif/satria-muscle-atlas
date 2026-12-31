@@ -576,7 +576,28 @@ function layerOf(o){
   /longissimus (capitis|cervicis|thoracis)/,
   /iliocostalis cervicis/,
   /multifidus cervicis/,
-  /rotatores/
+  /rotatores/,
+  // Dinding dada dan perut
+  /pectoralis minor/,
+  /subclavius/,
+  /internal oblique/,
+  /transversus abdominis/,
+  // Lengan: lapisan yang berada di bawah otot superfisial
+  /brachialis/,
+  /pronator quadratus/,
+  /supinator/,
+  /flexor digitorum profundus/,
+  // Panggul dan paha
+  /gluteus minimus/,
+  /gluteus medius/,
+  /adductor brevis/,
+  /adductor minimus/,
+  /vastus intermedius/,
+  /short head of .*biceps femoris/,
+  // Tungkai bawah
+  /soleus/,
+  /tibialis posterior/,
+  /flexor digitorum longus/
  ];
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
