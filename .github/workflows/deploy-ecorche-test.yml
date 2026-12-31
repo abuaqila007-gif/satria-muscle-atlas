@@ -1,0 +1,31 @@
+name: Deploy Ecorche Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ecorche-test
+    paths:
+      - "ecorche-test/**"
+      - "wrangler.ecorche.jsonc"
+      - ".github/workflows/deploy-ecorche-test.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy isolated Ecorche test
+        run: npx --yes wrangler@4 deploy --config wrangler.ecorche.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
