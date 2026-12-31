@@ -443,9 +443,9 @@ function renderTriggerMenu(){
    triggerInfo.innerHTML='';const triggerSection=document.querySelector('#triggerSection');document.querySelector('#stage').appendChild(triggerSection);triggerSection.classList.add('has-content');
    const gallery=document.createElement('div');gallery.className='zone-gallery';
    const imageSources=zone.name==='Abdominal Pain'
-    ?[1,2,3,4,5].map(n=>'./nyeri-perut-'+n+'.jpg')
+    ?[1,2,3,4,5].map(n=>'/nyeri-perut-'+n+'.jpg')
     :zone.name==='Anterior Ankle Pain'
-     ?[1,2,3,4].map(n=>'./ankle-depan-'+n+'.jpg')
+     ?[1,2,3,4].map(n=>'/ankle-depan-'+n+'.jpg')
      :zone.name==='Anterior Arm Pain'
       ?['supraspinatus.jpg','deltoid-1.jpg','deltoid-2.jpg','scalene-muscles.jpg','infraspinatus.jpg','biceps-brachii.jpg','brachialis.jpg','triceps-1.jpg','triceps-2.jpg','triceps-3.jpg'].map(name=>'./'+name)
       :zone.pages.map(page=>'/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg');
