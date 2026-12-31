@@ -602,7 +602,10 @@ function layerOf(o){
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
- if(/skeleton|bone|skull|vertebra|femur|humerus|tibia|fibula|scapula|pelvis/.test(values))return 'bone';
+ // Hanya jaringan tulang yang masuk kelompok kerangka; kartilago, gigi,
+ // dan jaringan mata tidak ditampilkan dalam mode pembelajaran otot+tulang.
+ if(String(d.tissue||'').toLowerCase()==='bone')return 'bone';
+ if(/skeleton|bone|skull|vertebra|femur|humerus|tibia|fibula|scapula|pelvis/.test(values) && !d.tissue)return 'bone';
  return 'other';
 }
 function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
@@ -613,10 +616,10 @@ function applyLayerStage(stage){
  const labels=[
   ['Tahap 1 dari 3','Otot luar terlihat'],
   ['Tahap 2 dari 3','Otot luar dan otot dalam terlihat'],
-  ['Tahap 3 dari 3','Otot dan kerangka terlihat']
+  ['Tahap 3 dari 3','Otot dan tulang terlihat']
  ];
  title.textContent=labels[layerStage-1][0];desc.textContent=labels[layerStage-1][1];
- for(const o of items){const l=layerOf(o);o.visible=layerStage===1?l==='superficial':layerStage===2?(l==='superficial'||l==='deep'):true;}
+ for(const o of items){const l=layerOf(o);o.visible=layerStage===1?l==='superficial':layerStage===2?(l==='superficial'||l==='deep'):(l==='superficial'||l==='deep'||l==='bone');}
  document.getElementById('layerPrev').disabled=layerStage===1;
  document.getElementById('layerNext').disabled=layerStage===3;
  document.getElementById('layerAll').classList.toggle('active',false);
