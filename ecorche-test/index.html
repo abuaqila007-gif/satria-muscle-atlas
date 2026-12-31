@@ -109,7 +109,7 @@ input{width:100%;background:#11161d;border:1px solid #3c4653;border-radius:9px;c
 #triggerSection.has-content .zone-gallery{flex:1 1 auto!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important}
 #triggerSection.has-content .zone-slide-wrap{width:100%!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
 #triggerSection.has-content .zone-image-card{flex:1 1 auto!important;min-height:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;border:0!important;background:transparent!important}
-#triggerSection.has-content .zone-image-card img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;border-radius:6px!important}
+#triggerSection.has-content .zone-image-card img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;border-radius:6px!important;transform-origin:center center;touch-action:none;user-select:none;-webkit-user-drag:none}
 #triggerSection.has-content .zone-slide-controls{top:10px!important;right:10px!important}
 /* Panel referensi: gambar saja, selalu di atas model anatomi */
 #triggerSection.has-content{top:78px;max-height:58dvh;padding:8px;background:rgba(5,7,11,.97)}
@@ -447,19 +447,21 @@ function renderTriggerMenu(){
     :zone.name==='Anterior Ankle Pain'
      ?[1,2,3,4].map(n=>'./ankle-depan-'+n+'.jpg')
      :zone.pages.map(page=>'/ilustrasi_halaman_'+String(page).padStart(2,'0')+'.jpg');
-   let activeSlide=0,swipeStartX=0,swipeStartY=0,swipeMoved=false,suppressSlideClick=false;
+   let activeSlide=0,swipeStartX=0,swipeStartY=0,suppressSlideClick=false,pinchStart=0,pinchScale=1,liveScale=1,panX=0,panY=0,lastPanX=0,lastPanY=0;
    const preloadedSlides=imageSources.map(src=>{const preload=new Image();preload.decoding='async';preload.src=src;return preload;});
    const slideWrap=document.createElement('div');slideWrap.className='zone-slide-wrap';
-   slideWrap.style.touchAction='pan-y';
+   slideWrap.style.touchAction='none';
    const card=document.createElement('button');card.type='button';card.className='zone-image-card';
    const img=document.createElement('img');img.loading='eager';img.decoding='async';img.alt='Ilustrasi '+zone.label+' 1 dari '+imageSources.length;
    const controls=document.createElement('div');controls.className='zone-slide-controls';
    const count=document.createElement('span');count.className='zone-slide-count';
-   function showSlide(index){activeSlide=(index+imageSources.length)%imageSources.length;img.src=preloadedSlides[activeSlide].src;img.alt='Ilustrasi '+zone.label+' '+(activeSlide+1)+' dari '+imageSources.length;count.textContent=(activeSlide+1)+' / '+imageSources.length;}
+   function applyGalleryZoom(){img.style.transform='translate('+panX+'px,'+panY+'px) scale('+liveScale+')';}
+   function resetGalleryZoom(){pinchStart=0;pinchScale=1;liveScale=1;panX=0;panY=0;applyGalleryZoom();}
+   function showSlide(index){activeSlide=(index+imageSources.length)%imageSources.length;resetGalleryZoom();img.src=preloadedSlides[activeSlide].src;img.alt='Ilustrasi '+zone.label+' '+(activeSlide+1)+' dari '+imageSources.length;count.textContent=(activeSlide+1)+' / '+imageSources.length;}
    card.append(img);card.onclick=()=>{if(suppressSlideClick){suppressSlideClick=false;return;}openZoneImage(img.src,img.alt);};
-   slideWrap.addEventListener('touchstart',e=>{if(e.touches.length===1){swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;swipeMoved=false;}},{passive:true});
-   slideWrap.addEventListener('touchmove',e=>{if(e.touches.length===1&&Math.abs(e.touches[0].clientX-swipeStartX)>12)swipeMoved=true;},{passive:true});
-   slideWrap.addEventListener('touchend',e=>{if(e.changedTouches.length){const dx=e.changedTouches[0].clientX-swipeStartX,dy=e.changedTouches[0].clientY-swipeStartY;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15){showSlide(activeSlide+(dx<0?1:-1));suppressSlideClick=true;setTimeout(()=>{suppressSlideClick=false;},450);}}},{passive:true});
+   slideWrap.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchScale=liveScale;suppressSlideClick=true;}else if(e.touches.length===1){swipeStartX=e.touches[0].clientX;swipeStartY=e.touches[0].clientY;lastPanX=swipeStartX;lastPanY=swipeStartY;}},{passive:false});
+   slideWrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart){e.preventDefault();const distance=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);liveScale=Math.max(1,Math.min(4,pinchScale*distance/pinchStart));if(liveScale===1){panX=0;panY=0;}applyGalleryZoom();}else if(e.touches.length===1&&liveScale>1){e.preventDefault();panX+=e.touches[0].clientX-lastPanX;panY+=e.touches[0].clientY-lastPanY;lastPanX=e.touches[0].clientX;lastPanY=e.touches[0].clientY;applyGalleryZoom();}},{passive:false});
+   slideWrap.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStart=0;if(e.touches.length===0){if(liveScale===1){const changed=e.changedTouches[0],dx=changed.clientX-swipeStartX,dy=changed.clientY-swipeStartY;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15){showSlide(activeSlide+(dx<0?1:-1));suppressSlideClick=true;}}setTimeout(()=>{suppressSlideClick=false;},450);}},{passive:true});
    controls.append(count);slideWrap.append(card,controls);gallery.append(slideWrap);showSlide(0);
    triggerInfo.append(gallery);
    speakSelected('Ilustrasi Trigger Point untuk '+zone.label+'. Ketuk gambar untuk melihat ilustrasi. Cubit layar dengan dua jari untuk memperbesar atau memperkecil gambar agar detail titik pemicu dan pola nyeri alih terlihat lebih jelas.');
