@@ -557,6 +557,9 @@ function meta(o){
 function layerOf(o){
  const d=meta(o);
  const values=[d.layer,d.ecorcheLayer,d.name,o?.name].map(norm).join(' ');
+ // Koreksi anatomi: levator scapulae terletak lebih dalam daripada trapezius.
+ // Metadata sumber memasukkannya ke kelompok superficial, sehingga perlu override.
+ if(/levator scapulae/.test(values))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
  if(/skeleton|bone|skull|vertebra|femur|humerus|tibia|fibula|scapula|pelvis/.test(values))return 'bone';
