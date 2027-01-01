@@ -682,6 +682,107 @@ function setView(v){
  if(v==='bone'){view=v;for(const o of items)o.visible=layerOf(o)==='bone';if(selected&&!selected.visible){selected=null;showEmpty()}return}
 }
 function showEmpty(){detail.innerHTML='<strong>Belum ada struktur dipilih</strong><p>Ketuk model atau cari nama struktur.</p>';nameTag.style.display='none'}
+function anatomySpecificFunction(name,layer){
+ const n=String(name||'').toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
+ const muscleRules=[
+  [/deltoid.*(anterior|front)|anterior.*deltoid/,'Serabut depan deltoid membantu mengangkat lengan ke depan (fleksi bahu), membantu memutar lengan ke dalam, dan ikut menjaga kendali kepala humerus saat lengan bergerak.'],
+  [/deltoid.*(posterior|back)|posterior.*deltoid/,'Serabut belakang deltoid menarik lengan ke belakang (ekstensi bahu), membantu rotasi ke luar, dan membantu gerakan mendatar lengan ke belakang.'],
+  [/deltoid/,'Deltoid bagian tengah terutama mengangkat lengan ke samping (abduksi bahu). Bagian depan membantu fleksi dan rotasi ke dalam, sedangkan bagian belakang membantu ekstensi dan rotasi ke luar.'],
+  [/supraspinatus/,'Memulai pengangkatan lengan ke samping terutama pada kisaran awal abduksi, lalu membantu deltoid meneruskan gerakan. Otot ini juga menekan dan memusatkan kepala humerus pada rongga sendi bahu agar tetap stabil.'],
+  [/infraspinatus/,'Memutar lengan atas ke arah luar (rotasi eksternal), terutama ketika siku berada dekat badan. Bersama otot rotator cuff lain, otot ini menjaga kepala humerus tetap terpusat saat bahu bergerak.'],
+  [/subscapularis/,'Memutar lengan atas ke arah dalam (rotasi internal), membantu mendekatkan lengan ke tubuh, dan menstabilkan bagian depan kepala humerus di sendi bahu.'],
+  [/teres minor/,'Membantu rotasi eksternal lengan atas dan sedikit membantu adduksi. Otot ini juga menstabilkan kepala humerus pada rongga sendi bahu.'],
+  [/teres major/,'Menarik lengan ke belakang (ekstensi), mendekatkannya ke badan (adduksi), dan memutarnya ke dalam pada sendi bahu.'],
+  [/biceps brachii|biceps/,'Menekuk siku dan memutar telapak tangan menghadap ke atas (supinasi), terutama saat siku ditekuk. Kepala panjang dan pendek juga membantu fleksi bahu serta membantu mengendalikan kestabilan bahu.'],
+  [/triceps brachii|triceps/,'Meluruskan siku (ekstensi) untuk mendorong atau menjauhkan benda. Kepala panjang juga membantu menarik lengan ke belakang dan mendekatkannya ke badan pada sendi bahu.'],
+  [/brachialis/,'Menjadi salah satu penekuk siku utama. Brachialis menarik ulna mendekati humerus sehingga membantu menekuk siku baik saat telapak tangan menghadap atas, bawah, maupun ke samping.'],
+  [/brachioradialis/,'Menekuk siku paling efektif saat lengan bawah berada pada posisi jempol menghadap atas (posisi netral). Otot ini juga membantu mengembalikan lengan bawah dari pronasi atau supinasi menuju posisi netral.'],
+  [/pronator teres/,'Memutar lengan bawah sehingga telapak tangan menghadap ke bawah (pronasi), misalnya saat meletakkan telapak di meja. Otot ini juga membantu menekuk siku.'],
+  [/pronator quadratus/,'Melakukan pronasi lengan bawah dengan memutar radius menyilang di depan ulna. Otot ini juga membantu menjaga kestabilan hubungan radius dan ulna bagian bawah.'],
+  [/supinator/,'Memutar lengan bawah sehingga telapak tangan menghadap ke atas (supinasi), terutama saat siku lurus atau ketika gerakan dilakukan tanpa bantuan kuat dari biceps.'],
+  [/flexor carpi radialis/,'Menekuk pergelangan tangan ke arah telapak (fleksi) sekaligus mengarahkannya ke sisi ibu jari (deviasi radial).'],
+  [/flexor carpi ulnaris/,'Menekuk pergelangan tangan dan mengarahkannya ke sisi kelingking (deviasi ulnar), serta membantu menstabilkan pergelangan saat menggenggam.'],
+  [/extensor carpi radialis longus|extensor carpi radialis brevis/,'Meluruskan pergelangan tangan (ekstensi) dan mengarahkannya ke sisi ibu jari. Otot ini membantu mempertahankan posisi pergelangan saat jari menggenggam kuat.'],
+  [/extensor carpi ulnaris/,'Meluruskan pergelangan tangan dan mengarahkannya ke sisi kelingking, membantu mengendalikan posisi pergelangan saat tangan bekerja.'],
+  [/flexor digitorum superficialis/,'Menekuk ruas tengah jari telunjuk sampai kelingking pada sendi PIP. Otot ini juga membantu menekuk pangkal jari dan pergelangan tangan saat menggenggam.'],
+  [/flexor digitorum profundus/,'Menekuk ujung jari telunjuk sampai kelingking pada sendi DIP, sehingga ujung jari dapat mencengkeram benda. Otot ini juga membantu fleksi sendi jari lainnya dan pergelangan tangan.'],
+  [/flexor pollicis longus/,'Menekuk ruas ujung ibu jari, membantu menekuk pangkal ibu jari, dan berperan dalam gerakan mencubit atau memegang benda kecil.'],
+  [/extensor digitorum/,'Meluruskan jari telunjuk sampai kelingking terutama pada sendi MCP, serta membantu meluruskan sendi-sendi jari melalui jaringan ekspansi ekstensor.'],
+  [/extensor pollicis longus/,'Meluruskan ruas ujung ibu jari dan membantu meluruskan pangkal ibu jari serta menggerakkannya ke belakang.'],
+  [/abductor pollicis longus/,'Menggerakkan ibu jari menjauhi telapak pada bidang telapak (abduksi) dan membantu ekstensi di pangkal ibu jari.'],
+  [/thenar|opponens pollicis/,'Menghadapkan ibu jari menyilang ke arah jari lain (oposisi), gerakan penting untuk mencubit dan menggenggam benda dengan presisi.'],
+  [/pectoralis major/,'Mendekatkan lengan ke badan (adduksi) dan memutarnya ke dalam. Bagian klavikular membantu mengangkat lengan ke depan, sedangkan bagian sternokostal membantu menarik lengan yang terangkat kembali ke bawah.'],
+  [/pectoralis minor/,'Menarik tulang belikat ke depan dan sedikit ke bawah, serta menahannya pada dinding dada. Ketika tulang belikat stabil, otot ini dapat membantu mengangkat iga saat menarik napas kuat.'],
+  [/latissimus dorsi/,'Menarik lengan ke belakang, mendekatkannya ke badan, dan memutarnya ke dalam. Gerakan ini penting saat menarik tubuh ke atas, mendayung, memanjat, atau menarik benda ke arah badan.'],
+  [/trapezius/,'Bagian atas mengangkat dan membantu memutar tulang belikat ke atas; bagian tengah menarik belikat ke arah tulang belakang; bagian bawah menarik belikat ke bawah dan membantu rotasi ke atas. Ketiganya mengatur posisi belikat saat lengan diangkat.'],
+  [/rhomboid/,'Menarik tulang belikat ke arah tulang belakang (retraksi), sedikit mengangkatnya, dan membantu memutar belikat ke bawah. Otot ini menjaga belikat tetap rapat dan terkendali di dinding dada.'],
+  [/levator scapulae/,'Mengangkat sudut atas tulang belikat dan membantu memutarnya ke bawah. Jika belikat tetap, otot ini membantu menekuk leher ke sisi yang sama.'],
+  [/serratus anterior/,'Menarik tulang belikat ke depan mengitari dinding dada (protraksi), membantu rotasi ke atas ketika lengan diangkat, dan menahan tepi belikat agar tidak terangkat menjauh dari tulang rusuk.'],
+  [/sternocleidomastoid/,'Jika satu sisi bekerja, kepala menoleh ke sisi berlawanan dan leher miring ke sisi otot tersebut. Jika kedua sisi bekerja, otot membantu menekuk leher; saat kepala stabil dapat membantu mengangkat tulang dada ketika inspirasi kuat.'],
+  [/scalen(e|us)/,'Membantu menekuk leher ke samping dan menstabilkan ruas leher. Saat leher stabil, skalenus anterior dan medius mengangkat iga pertama, sedangkan skalenus posterior membantu mengangkat iga kedua saat menarik napas.'],
+  [/rectus abdominis/,'Menekuk batang tubuh ke depan, membantu memiringkan panggul ke belakang, dan mengencangkan dinding perut untuk menopang isi rongga perut serta membantu mengendalikan tekanan di dalam perut.'],
+  [/external oblique/,'Memutar batang tubuh ke sisi berlawanan dan menekuknya ke samping. Kedua sisi bersama-sama membantu fleksi batang tubuh serta mengencangkan dinding perut.'],
+  [/internal oblique/,'Memutar batang tubuh ke sisi yang sama dan menekuknya ke samping. Kedua sisi bersama-sama membantu fleksi batang tubuh, menstabilkan panggul, dan mengencangkan dinding perut.'],
+  [/transversus abdominis/,'Serabutnya melingkari perut seperti sabuk. Otot ini mengencangkan dinding perut, membantu mengatur tekanan intraabdomen, dan memberi kestabilan pada batang tubuh saat bergerak atau mengangkat beban.'],
+  [/erector spinae|iliocostalis|longissimus|spinalis/,'Meluruskan tulang belakang dan kepala saat kedua sisi bekerja bersama. Saat satu sisi bekerja, membantu menekuk batang tubuh ke sisi yang sama serta mengendalikan postur melawan gravitasi.'],
+  [/multifidus|rotatores/,'Menstabilkan ruas-ruas tulang belakang satu per satu, membantu ekstensi dan rotasi kecil, serta mengendalikan gerakan antarsegmen agar tulang belakang tetap terarah.'],
+  [/quadratus lumborum/,'Menekuk pinggang ke samping, membantu mengangkat satu sisi panggul, dan menstabilkan iga ke-12 ketika diafragma bekerja saat bernapas.'],
+  [/diaphragm|diafragma/,'Otot utama pernapasan. Saat berkontraksi, kubah diafragma turun dan volume rongga dada bertambah sehingga udara masuk ke paru-paru. Saat relaksasi, kubah naik kembali.'],
+  [/gluteus maximus/,'Meluruskan pinggul dari posisi menekuk dan memutar paha ke luar. Otot ini aktif kuat saat berdiri dari duduk, naik tangga, berlari, melompat, dan bangkit dari jongkok.'],
+  [/gluteus medius/,'Menggerakkan paha ke samping (abduksi) dan menjaga panggul tetap rata saat berdiri dengan satu kaki atau saat berjalan. Serabut depan membantu rotasi ke dalam, serabut belakang membantu rotasi ke luar.'],
+  [/gluteus minimus/,'Membantu menggerakkan paha ke samping dan memutar paha ke dalam. Otot ini membantu menjaga kepala femur dan panggul tetap terkendali saat berjalan atau bertumpu pada satu kaki.'],
+  [/iliopsoas|psoas major|iliacus/,'Menekuk pinggul dengan mengangkat paha ke arah badan. Otot ini aktif saat melangkah, menaiki tangga, atau mengangkat lutut; ketika paha tetap, dapat membantu menekuk batang tubuh.'],
+  [/piriformis/,'Membantu memutar paha ke luar saat pinggul lurus dan membantu abduksi paha ketika pinggul menekuk. Otot ini juga membantu menstabilkan kepala femur di rongga panggul.'],
+  [/adductor longus|adductor brevis|adductor magnus|adductor/,'Mendekatkan paha ke garis tengah tubuh (adduksi). Sebagian serabut juga membantu fleksi atau ekstensi pinggul bergantung bagian otot dan posisi paha.'],
+  [/sartorius/,'Menekuk pinggul dan lutut, menggerakkan paha ke samping serta memutarnya ke luar. Kombinasi ini membantu posisi kaki seperti saat duduk bersila.'],
+  [/rectus femoris/,'Meluruskan lutut dan sekaligus menekuk pinggul karena otot ini melintasi kedua sendi. Otot aktif saat menendang, meluruskan lutut, atau mengangkat paha.'],
+  [/vastus lateralis|vastus medialis|vastus intermedius|quadriceps/,'Meluruskan lutut dengan menarik tempurung lutut melalui tendon quadriceps. Vastus medialis juga membantu mengendalikan jalur tempurung lutut saat lutut diluruskan.'],
+  [/biceps femoris/,'Kepala panjang membantu meluruskan pinggul; kedua kepala menekuk lutut dan memutar tungkai bawah ke luar saat lutut menekuk. Berperan saat berlari, melangkah, dan mengendalikan gerak tungkai.'],
+  [/semitendinosus|semimembranosus/,'Meluruskan pinggul dan menekuk lutut. Saat lutut menekuk, otot ini membantu memutar tungkai bawah ke dalam serta mengendalikan gerak saat berjalan dan berlari.'],
+  [/tensor fasciae latae/,'Membantu menekuk, menggerakkan paha ke samping, dan memutarnya ke dalam. Melalui pita iliotibial, otot ini membantu menstabilkan panggul dan sisi luar lutut ketika berdiri atau berjalan.'],
+  [/gastrocnemius/,'Mendorong telapak kaki ke bawah (plantarfleksi) untuk berdiri jinjit atau mendorong tubuh saat berjalan. Karena melintasi lutut, otot ini juga membantu menekuk lutut.'],
+  [/soleus/,'Mendorong telapak kaki ke bawah terutama untuk menjaga tubuh tegak saat berdiri. Otot ini penting untuk kontrol keseimbangan dan membantu aliran balik darah dari tungkai melalui pompa otot betis.'],
+  [/tibialis anterior/,'Mengangkat punggung kaki ke arah tulang kering (dorsifleksi) dan memiringkan telapak ke dalam (inversi). Otot ini membantu mengangkat ujung kaki saat melangkah agar tidak terseret.'],
+  [/tibialis posterior/,'Mendorong telapak kaki ke bawah dan memiringkannya ke dalam. Otot ini menopang lengkung sisi dalam kaki serta membantu mengendalikan kaki saat menerima beban.'],
+  [/fibularis|peroneus longus|peroneus brevis|peroneus tertius/,'Membantu memiringkan telapak kaki ke luar (eversi). Fibularis longus juga membantu plantarfleksi dan menopang lengkung melintang kaki; peran tiap otot berbeda sesuai jalur tendonnya.'],
+  [/extensor hallucis longus/,'Meluruskan ibu jari kaki dan membantu mengangkat pergelangan kaki ke arah tulang kering. Otot ini membantu ujung kaki terangkat saat fase ayun berjalan.'],
+  [/extensor digitorum longus/,'Meluruskan jari-jari kaki kedua sampai kelima dan membantu dorsifleksi pergelangan kaki agar ujung kaki tidak terseret saat melangkah.'],
+  [/flexor hallucis longus/,'Menekuk ibu jari kaki, terutama saat mendorong tubuh dari tanah pada akhir langkah. Otot ini juga membantu plantarfleksi dan menopang lengkung kaki.'],
+  [/flexor digitorum longus/,'Menekuk jari kaki kedua sampai kelima dan membantu menopang lengkung kaki. Otot ini berperan saat mencengkeram permukaan dan mendorong tubuh ketika berjalan.'],
+  [/popliteus/,'Membantu membuka kunci lutut dari posisi lurus: pada tungkai bebas memutar tibia ke dalam, sedangkan saat kaki menapak membantu memutar femur ke luar. Otot ini juga membantu kestabilan belakang lutut.']
+ ];
+ if(layer==='bone'){
+  const boneRules=[
+   [/mandible/,'Membentuk rahang bawah, menahan gigi bawah, dan bergerak pada sendi temporomandibular untuk mengunyah, berbicara, serta membuka dan menutup mulut.'],
+   [/maxilla/,'Membentuk rahang atas, menyangga gigi atas, serta menjadi bagian dari langit-langit mulut, rongga hidung, dan dasar rongga mata.'],
+   [/clavicle/,'Menghubungkan anggota gerak atas dengan rangka badan melalui sternum dan skapula, menjaga bahu menjauh dari dada, serta menyalurkan beban dari lengan ke rangka aksial.'],
+   [/scapula/,'Menjadi landasan gerak bahu dan tempat perlekatan banyak otot. Skapula bergerak mengikuti lengan—terangkat, turun, maju, mundur, serta berotasi—agar jangkauan bahu luas dan stabil.'],
+   [/sternum/,'Membentuk bagian depan rangka dada, menjadi tempat melekat tulang rawan iga dan klavikula, serta membantu melindungi jantung dan paru-paru.'],
+   [/rib|costal/,'Membentuk dinding rongga dada, melindungi organ di dalamnya, dan bergerak bersama otot pernapasan untuk membantu perubahan volume rongga dada.'],
+   [/cervical vertebra|atlas|axis/,'Menyangga kepala dan melindungi bagian atas sumsum tulang belakang. Ruas leher memungkinkan gerakan menunduk, menengadah, menoleh, dan memiringkan kepala.'],
+   [/thoracic vertebra/,'Menopang bagian dada, menjadi titik hubungan dengan tulang rusuk, serta melindungi sumsum tulang belakang sambil memberi kestabilan pada batang tubuh.'],
+   [/lumbar vertebra/,'Menanggung sebagian besar beban batang tubuh, memungkinkan fleksi dan ekstensi pinggang, serta melindungi struktur saraf di dalam kanal tulang belakang.'],
+   [/sacrum/,'Menghubungkan tulang belakang dengan panggul dan menyalurkan beban tubuh ke kedua tulang panggul melalui sendi sakroiliaka.'],
+   [/coccyx/,'Menjadi tempat perlekatan sejumlah ligamen dan otot dasar panggul serta membantu menopang tubuh saat duduk dengan posisi tertentu.'],
+   [/humerus/,'Menjadi tulang lengan atas yang menghubungkan bahu dan siku. Humerus menjadi tuas bagi otot untuk menggerakkan lengan dan ikut membentuk kedua sendi tersebut.'],
+   [/radius/,'Berputar mengelilingi ulna saat pronasi dan supinasi sehingga telapak tangan dapat menghadap ke bawah atau ke atas. Radius juga menyalurkan beban dari tangan menuju siku.'],
+   [/ulna/,'Membentuk engsel utama siku bersama humerus dan menjadi penstabil lengan bawah. Bersama radius, ulna memungkinkan gerakan pronasi dan supinasi.'],
+   [/carpal|scaphoid|lunate|triquetrum|pisiform|trapezium|trapezoid|capitate|hamate/,'Kelompok tulang pergelangan tangan membentuk dasar gerak pergelangan dan telapak. Susunannya memungkinkan tangan menekuk, meluruskan, serta bergerak ke sisi ibu jari dan kelingking.'],
+   [/metacarpal/,'Membentuk rangka telapak tangan, menghubungkan tulang pergelangan dengan ruas jari, dan membantu membentuk lengkung telapak untuk menggenggam.'],
+   [/phalanges/,'Membentuk ruas jari tangan atau kaki dan menjadi tuas bagi tendon otot untuk gerakan menekuk serta meluruskan jari.'],
+   [/pelvis|ilium|ischium|pubis/,'Membentuk gelang panggul yang menyangga organ panggul dan menyalurkan berat badan dari tulang belakang ke tungkai. Panggul juga menjadi tempat perlekatan otot batang tubuh dan tungkai.'],
+   [/femur/,'Menjadi tulang paha dan penopang utama beban saat berdiri, berjalan, serta berlari. Femur membentuk sendi panggul di atas dan sendi lutut di bawah serta menjadi tuas bagi otot paha.'],
+   [/patella/,'Melindungi bagian depan sendi lutut dan meningkatkan daya ungkit tendon quadriceps sehingga otot paha depan lebih efektif meluruskan lutut.'],
+   [/tibia/,'Menjadi tulang tungkai bawah utama penahan beban, membentuk bagian lutut dan pergelangan kaki, serta menjadi tempat perlekatan otot penggerak kaki.'],
+   [/fibula/,'Membantu kestabilan sisi luar pergelangan kaki dan menjadi tempat perlekatan otot. Fibula hanya menanggung sebagian kecil beban dibanding tibia.'],
+   [/tarsal|talus|calcaneus|navicular|cuboid|cuneiform/,'Kelompok tulang pergelangan kaki dan belakang kaki menopang beban serta membentuk lengkung kaki. Talus meneruskan beban dari tibia, sedangkan calcaneus menjadi tumpuan tumit dan tempat melekat tendon Achilles.'],
+   [/metatarsal/,'Membentuk rangka bagian tengah kaki, membantu menopang lengkung kaki, dan menyalurkan beban menuju jari saat berjalan atau berlari.']
+  ];
+  const hit=boneRules.find(([rx])=>rx.test(n));return hit?hit[1]:'Menjadi bagian rangka yang memberi bentuk dan dukungan pada tubuh, melindungi struktur di sekitarnya, serta menjadi tempat perlekatan otot atau membentuk sendi sesuai letaknya.';
+ }
+ const hit=muscleRules.find(([rx])=>rx.test(n));
+ return hit?hit[1]:'';
+}
 function speechText(o){
  const d=meta(o),layer=layerOf(o),name=label(o),side=String(d.side||'').toLowerCase();
  const sideText=side==='l'||side==='left'?' sisi kiri':side==='r'||side==='right'?' sisi kanan':'';
@@ -689,11 +790,12 @@ function speechText(o){
  const latin=d.la?' Nama Latin: '+d.la+'.':'';
  const kind=layer==='bone'?'tulang':layer==='deep'?'otot dalam':layer==='superficial'?'otot luar':'struktur tubuh';
  const specific=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions||'';
+ const detailed=anatomySpecificFunction(name,layer);
  const role=layer==='bone'
-  ?'Tulang ini menopang tubuh, melindungi bagian tertentu, dan menjadi tempat melekatnya otot untuk membantu gerakan.'
-  :'Otot ini membantu menggerakkan bagian tubuh, menjaga postur, dan menstabilkan persendian.';
- const functionText=specific?String(specific).replace(/\\s+/g,' ').slice(0,260):role;
- return name+sideText+'. Termasuk '+kind+region+'.'+latin+' Fungsinya: '+functionText;
+  ?'Tulang ini memiliki fungsi penopang, perlindungan, dan pembentukan sendi sesuai letaknya.'
+  :'Otot ini menghasilkan gerakan tertentu pada sendi terdekat dan membantu mengendalikan kestabilan tubuh.';
+ const functionText=specific?String(specific).replace(/\\s+/g,' ').slice(0,360):(detailed||role);
+ return name+sideText+'. Termasuk '+kind+region+'.'+latin+' Fungsi khususnya: '+functionText;
 }
 const geminiAudioCache=new Map();
 let currentGeminiAudio=null,currentGeminiUrl=null;
