@@ -1080,7 +1080,7 @@ function openAnatomyInfo(o){
 }
 function select(o){
  if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;
- selected=o;const d=meta(o),layer=layerOf(o);
+ selected=o;const layer=layerOf(o);
  if(o.material){
   o.userData._oldMat=o.material;
   const base=Array.isArray(o.material)?o.material:[o.material];
@@ -1088,24 +1088,14 @@ function select(o){
   const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(deepMuscle?'#ffdc32':'#168fe5');if(c.emissive){c.emissive.set(deepMuscle?'#9a6b08':'#075b9e');c.emissiveIntensity=deepMuscle?.58:.42;}return c;});
   o.material=Array.isArray(o.material)?highlighted:highlighted[0];
  }
- detail.innerHTML='';
- const title=document.createElement('strong');title.textContent=anatomyDisplayName(o);
- const p=document.createElement('p');p.textContent='Kelompok: '+(layer==='bone'?'Tulang':layer==='ligament'?'Ligamen':layer==='deep'?'Otot dalam':layer==='superficial'?'Otot luar':'Struktur')+(d.side?' • Sisi: '+d.side:'');
- detail.append(title,p);
- const summary=document.createElement('p');summary.textContent=layer==='ligament'?ligamentInfo(label(o)).function:anatomySpecificFunction(label(o),layer)||(d.function||d.fungsi||'Ketuk nama struktur yang mengambang untuk membuka informasi anatomi lengkap.');
- summary.style.cssText='margin:7px 0;color:#dce4ed;line-height:1.45';
- detail.append(summary);
- const more=document.createElement('button');more.type='button';more.textContent='Lihat detail anatomi lengkap';more.style.cssText='width:100%;margin-top:8px;padding:10px';
- more.addEventListener('click',()=>openAnatomyInfo(o));detail.append(more);
- const voiceControls=document.createElement('div');voiceControls.className='voice-controls';
- voiceControls.innerHTML='<button type="button" id="speakAgain">▶ Ulangi narasi</button><button type="button" id="stopVoice">■ Hentikan suara</button>';
- detail.append(voiceControls);
- voiceControls.querySelector('#speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected,true)});
- voiceControls.querySelector('#stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.';});
- nameTag.textContent=anatomyDisplayName(o)+'  ·  Detail';
+ // Saat mesh dipilih, tampilkan nama saja. Detail semua jenis struktur
+ // baru dibuka setelah pengguna mengetuk label nama yang mengambang.
+ detail.innerHTML='<strong>'+anatomyDisplayName(o)+'</strong><p>Struktur dipilih. Ketuk label nama yang mengambang pada model untuk membuka informasi anatomi lengkap.</p>';
+ nameTag.textContent=anatomyDisplayName(o)+'  ·  Buka detail';
  nameTag.setAttribute('role','button');nameTag.setAttribute('tabindex','0');
  nameTag.setAttribute('aria-label','Buka detail anatomi '+anatomyDisplayName(o));
- nameTag.style.display='block';positionNameTag();speakSelected(o);
+ nameTag.style.display='block';positionNameTag();
+ speakSelected(o);
 }
 nameTag.addEventListener('click',()=>{if(selected)openAnatomyInfo(selected);});
 nameTag.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&selected){e.preventDefault();openAnatomyInfo(selected);}});
