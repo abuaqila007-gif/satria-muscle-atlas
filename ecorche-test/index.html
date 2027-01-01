@@ -789,6 +789,8 @@ function applyLayerStage(stage){
  document.getElementById('layerAll').classList.toggle('active',false);
  document.getElementById('layerBones').classList.toggle('active',false);
  view='stage'+layerStage;clearHiddenSelection();
+ // Pusatkan ulang model berdasarkan seluruh mesh yang sedang terlihat.
+ fitVisibleAnatomy(1.2);
 }
 function setView(v){
  const marrow=window.__br007MarrowAnatomy;
