@@ -699,7 +699,7 @@ if('speechSynthesis' in window)window.speechSynthesis.addEventListener('voicesch
 function stopGeminiNarration(){
  narrationRequestId++;
  if(window.SatriaTTS&&typeof window.SatriaTTS.stop==='function'){try{window.SatriaTTS.stop();}catch{}}
- if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
