@@ -717,7 +717,7 @@ function ligamentInfo(name){
   [/plantar fascia|plantar aponeurosis/,{location:'Sepanjang telapak kaki dari tumit menuju pangkal jari.',attachments:'Dari tuberkulum medial calcaneus menuju pita-pita digital yang berhubungan dengan jari kaki.',function:'Menopang lengkung longitudinal kaki dan membantu mekanisme windlass ketika jari kaki, terutama ibu jari, mengalami ekstensi.',stability:'Mendistribusikan beban dan membantu efisiensi dorongan saat berjalan atau berlari.',note:'Secara anatomi merupakan aponeurosis/fasia tebal, bukan ligamen sendi.'}]
  ];
  const hit=rules.find(([rx])=>rx.test(n));
- return hit?hit[1]:{location:'Menghubungkan atau memperkuat struktur tulang pada wilayah sendi yang disebutkan oleh nama anatominya.',attachments:'Perlekatan mengikuti kedua ujung tulang atau struktur yang tercantum pada nama dan lokasi anatominya.',function:'Membatasi gerakan berlebihan dan membantu menjaga hubungan antarstruktur saat sendi bergerak.',stability:'Memberi kestabilan pasif pada sendi bersama kapsul, otot, tendon, dan ligamen lain.',note:'Untuk detail perlekatan spesifik, nama mesh perlu dicocokkan dengan atlas anatomi dan model sumber.'};
+ return hit?hit[1]:{location:'Menghubungkan atau memperkuat struktur tulang pada wilayah sendi yang disebutkan oleh nama anatominya.',attachments:'Perlekatan mengikuti kedua ujung tulang atau struktur yang tercantum pada nama dan lokasi anatominya.',function:'Membatasi gerakan berlebihan dan membantu menjaga hubungan antarstruktur saat sendi bergerak.',stability:'Memberi kestabilan pasif pada sendi bersama kapsul, otot, tendon, dan ligamen lain.'};
 }
 
 let layerStage=1;
@@ -1044,7 +1044,7 @@ function anatomyInfoSections(o){
  if(d.region)sections.push(['Wilayah',String(d.region)]);
  if(layer==='ligament'){
   const info=ligamentInfo(name);
-  sections.push(['Lokasi anatomi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability],['Catatan anatomi',info.note]);
+  sections.push(['Lokasi anatomi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability]);
  }else{
   const fn=anatomySpecificFunction(name,layer);
   const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
