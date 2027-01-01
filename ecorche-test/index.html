@@ -717,6 +717,17 @@ function ligamentInfo(name){
 }
 
 let layerStage=1;
+function setMarrowVisibility(mode){
+ const marrow=window.__br007MarrowAnatomy;
+ if(!marrow)return false;
+ marrow.group.visible=mode==='bone'||mode==='ligament';
+ marrow.skeleton.visible=mode==='bone';
+ marrow.ligaments.visible=mode==='bone'||mode==='ligament';
+ marrow.skeleton.traverse(o=>{if(o.isMesh)o.visible=mode==='bone';});
+ marrow.ligaments.traverse(o=>{if(o.isMesh)o.visible=mode==='bone'||mode==='ligament';});
+ return true;
+}
+function clearHiddenSelection(){if(selected&&!selected.visible){selected=null;showEmpty();}}
 function applyLayerStage(stage){
  layerStage=Math.max(1,Math.min(3,stage));
  const title=document.getElementById('layerStepTitle'),desc=document.getElementById('layerStepDesc');
@@ -726,34 +737,49 @@ function applyLayerStage(stage){
   ['Tahap 3 dari 3','Otot luar, otot dalam, dan tulang terlihat']
  ];
  title.textContent=labels[layerStage-1][0];desc.textContent=labels[layerStage-1][1];
- for(const o of items){const l=layerOf(o);o.visible=layerStage===1?l==='superficial':layerStage===2?l==='deep':(l==='superficial'||l==='deep'||l==='bone');}
+ setMarrowVisibility('hidden');
+ for(const o of items){
+  if(o.userData&&o.userData.br007Marrow===true){o.visible=false;continue;}
+  const l=layerOf(o);
+  // Ligamen hanya tampil pada pilihan khusus Tulang dan Ligamen.
+  o.visible=layerStage===1?l==='superficial':layerStage===2?l==='deep':(l==='superficial'||l==='deep'||l==='bone');
+ }
  document.getElementById('layerPrev').disabled=layerStage===1;
  document.getElementById('layerNext').disabled=layerStage===3;
  document.getElementById('layerAll').classList.toggle('active',false);
  document.getElementById('layerBones').classList.toggle('active',false);
- view='stage'+layerStage;
- if(selected&&!selected.visible){selected=null;showEmpty()}
+ view='stage'+layerStage;clearHiddenSelection();
 }
 function setView(v){
+ const marrow=window.__br007MarrowAnatomy;
  if(v==='all'){applyLayerStage(3);return}
  if(v==='superficial'){applyLayerStage(1);return}
- if(v==='deep'){view=v;for(const o of items)o.visible=layerOf(o)==='deep';if(selected&&!selected.visible){selected=null;showEmpty()}return}
- if(v==='bone'){view=v;const marrow=window.__br007MarrowAnatomy;for(const o of items){const l=layerOf(o);o.visible=marrow?((o.userData&&o.userData.br007Marrow===true)&&(l==='bone'||l==='ligament')):(l==='bone'||l==='ligament')}if(selected&&!selected.visible){selected=null;showEmpty()}return}
+ if(v==='deep'){
+  view=v;setMarrowVisibility('hidden');
+  for(const o of items)o.visible=!(o.userData&&o.userData.br007Marrow===true)&&layerOf(o)==='deep';
+  clearHiddenSelection();return;
+ }
+ if(v==='bone'){
+  view=v;const hasMarrow=setMarrowVisibility('bone');
+  for(const o of items){
+   if(o.userData&&o.userData.br007Marrow===true)continue;
+   const l=layerOf(o);o.visible=!hasMarrow&&(l==='bone'||l==='ligament');
+  }
+  clearHiddenSelection();return;
+ }
  if(v==='ligament'){
- view=v;
- const ligamentMeshes=items.filter(o=>layerOf(o)==='ligament');
- if(ligamentMeshes.length){
-  for(const o of items)o.visible=layerOf(o)==='ligament';
-  if(selected&&!selected.visible){selected=null;showEmpty()}
+  view=v;const hasMarrow=setMarrowVisibility('ligament');
+  for(const o of items){
+   if(o.userData&&o.userData.br007Marrow===true)continue;
+   o.visible=!hasMarrow&&layerOf(o)==='ligament';
+  }
+  clearHiddenSelection();
+  if(!items.some(o=>o.visible&&layerOf(o)==='ligament')){
+   selected=null;nameTag.style.display='none';
+   detail.innerHTML='<strong>Materi Ligamen</strong><p>Mesh ligamen belum tersedia pada model yang sedang dimuat.</p>';
+  }
   return;
  }
- // Model GLB saat ini tidak menyediakan mesh ligamen bernama terpisah.
- // Jangan sembunyikan seluruh model; tampilkan penjelasan dan materi belajar.
- for(const o of items){const l=layerOf(o);o.visible=(l==='bone'||l==='ligament');}
- selected=null;nameTag.style.display='none';
- detail.innerHTML='<strong>Materi Ligamen</strong><p>Panel tidak kosong lagi. Model 3D sumber saat ini belum memiliki bagian ligamen sebagai mesh terpisah, sehingga ligamen belum dapat disorot langsung.</p><p><b>Ligamen yang dipelajari:</b></p><ul><li>ACL dan PCL — penstabil utama lutut.</li><li>MCL dan LCL — penstabil sisi dalam dan luar lutut.</li><li>Iliofemoral, pubofemoral, dan ischiofemoral — penstabil sendi panggul.</li><li>Deltoid, ATFL, CFL, dan PTFL — penstabil pergelangan kaki.</li><li>Ligamen sakroiliaka — membantu kestabilan panggul.</li><li>Ligamen kolateral siku — menjaga kestabilan sendi siku.</li></ul><p>Pilih nama ligamen melalui pencarian struktur untuk membaca lokasi, perlekatan, fungsi, dan peran kestabilannya. Sorotan 3D memerlukan model sumber dengan mesh ligamen.</p>';
- return;
-}
 }
 function showEmpty(){detail.innerHTML='<strong>Belum ada struktur dipilih</strong><p>Ketuk model atau cari nama struktur.</p>';nameTag.style.display='none'}
 function anatomySpecificFunction(name,layer){
