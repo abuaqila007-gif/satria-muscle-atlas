@@ -396,7 +396,18 @@ zoneImageViewer.addEventListener('click',e=>{if(e.target===zoneImageViewer)zoneI
 
 
 triggerMenuBtn.addEventListener('click',()=>{const open=triggerMenu.classList.toggle('open');triggerMenuBtn.setAttribute('aria-expanded',String(open));});
-document.querySelector('#closeTriggerPanel').addEventListener('click',()=>{const panel=document.querySelector('#triggerSection');panel.classList.remove('has-content');document.querySelector('aside').appendChild(panel);triggerInfo.innerHTML='Pilih Zona Nyeri di kiri atas untuk melihat ilustrasi referensi.';});
+document.querySelector('#closeTriggerPanel').addEventListener('click',()=>{
+ const panel=document.querySelector('#triggerSection');
+ // Tutup tampilan galeri saja; kembalikan pengguna ke daftar Wilayah Nyeri, bukan layar awal aplikasi.
+ const imageViewer=document.querySelector('#zoneImageViewer');
+ if(imageViewer)imageViewer.classList.remove('open');
+ panel.classList.remove('has-content');
+ document.querySelector('aside').appendChild(panel);
+ triggerInfo.innerHTML='Pilih Zona Nyeri di kiri atas untuk melihat ilustrasi referensi.';
+ triggerMenu.classList.add('open');
+ triggerMenuBtn.setAttribute('aria-expanded','true');
+ renderTriggerMenu();
+});
 const triggerZones=[
  {name:'Abdominal Pain',label:'Nyeri perut',pages:[30]},
  {name:'Anterior Ankle Pain',label:'Nyeri pergelangan kaki depan',pages:[42]},
