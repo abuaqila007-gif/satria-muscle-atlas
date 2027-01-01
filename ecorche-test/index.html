@@ -16,7 +16,8 @@ h1{font-size:15px;margin:0}header small{display:block;color:var(--muted);font-si
 main{height:calc(100dvh - 58px);display:grid;grid-template-columns:minmax(0,1fr) 310px}
 #stage{position:relative;min-width:0;min-height:0;background:#050608}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#fullscreenBtn{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;background:#101722df;border:1px solid #ffffff55;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px #0008}#loading{position:absolute;inset:0;display:grid;place-items:center;background:#050608f2;color:#fff;text-align:center;padding:20px;z-index:3}
+#fullscreenBtn{position:absolute;z-index:5;top:calc(10px + env(safe-area-inset-top));right:10px;background:#101722df;border:1px solid #ffffff55;border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:0 4px 14px #0008}
+#narrationToggle{position:absolute;z-index:9;top:calc(70px + env(safe-area-inset-top));right:14px;width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%;background:rgba(16,23,34,.92);border:1px solid #ffffff80;box-shadow:0 4px 16px #0009;font-size:20px}#narrationToggle[aria-pressed="false"]{color:#aeb8c5;background:rgba(30,34,41,.94)}#loading{position:absolute;inset:0;display:grid;place-items:center;background:#050608f2;color:#fff;text-align:center;padding:20px;z-index:3}
 #loading.hide{display:none}.spin{width:30px;height:30px;border:3px solid #555;border-top-color:#ff5252;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
 #triggerMenu{position:absolute;z-index:8;top:calc(62px + env(safe-area-inset-top));left:10px;width:min(340px,calc(100vw - 20px));max-height:min(68dvh,650px);overflow:hidden;padding:0;background:#050608f7;border:1px solid #ffffff55;border-radius:14px;box-shadow:0 14px 34px #000c;display:none;backdrop-filter:blur(14px)}
 #triggerMenu.open{display:flex;flex-direction:column}
@@ -298,7 +299,7 @@ html:fullscreen #fullscreenBtn,html:-webkit-full-screen #fullscreenBtn,body:full
 </div>
 <header><div class="mark">S</div><div><h1>SATRIA ANATOMI 3D — HALAMAN UJI • BUILD 03</h1><small>Pengujian model otot dan tulang • tidak mengubah APK utama</small></div></header>
 <main>
-<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Daftar Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button>
+<section id="stage"><button id="triggerMenuBtn" type="button" aria-expanded="false">☷ Zona Nyeri</button><div id="triggerMenu"><div id="triggerTabs"><strong>Daftar Wilayah Nyeri</strong></div><div id="triggerSearch"><input id="triggerSearchInput" placeholder="Cari wilayah nyeri..."></div><div id="triggerMenuList"></div></div><button id="fullscreenBtn" type="button" aria-label="Tampilan layar penuh">⛶ Layar penuh</button><button id="narrationToggle" type="button" aria-label="Matikan narasi otomatis" title="Narasi otomatis aktif" aria-pressed="true">🔊</button>
 
 <script>(function(){function openSettings(){var p=document.getElementById('settingsPanel');if(p){p.classList.add('open');p.style.display='flex';p.style.zIndex='10000';}}document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#settingsBtn');if(b){e.preventDefault();e.stopPropagation();openSettings();}},true);document.addEventListener('pointerup',function(e){var b=e.target.closest&&e.target.closest('#settingsBtn');if(b){e.preventDefault();openSettings();}},true);})();</script><div id="loading"><div><div class="spin"></div><b id="loadingTitle">Memuat model anatomi 3D…</b><p class="note" id="loadingMessage">Menghubungkan ke server model…</p></div></div><div id="nameTag"></div><div id="zoneImageViewer" role="dialog" aria-modal="true"><div id="zoneZoomControls"><button id="zoneZoomOut" type="button" aria-label="Perkecil">−</button><button id="zoneZoomReset" type="button" aria-label="Ukuran normal">100%</button><button id="zoneZoomIn" type="button" aria-label="Perbesar">+</button></div><button id="closeZoneImage" type="button">Tutup ✕</button><img id="zoneImageLarge" alt="Ilustrasi zona nyeri"></div><div id="hint">Geser: putar model • Cubit: perbesar/perkecil • Ketuk otot: pilih</div></section><button type="button" id="settingsBtn"   aria-label="Setelan" onclick="document.getElementById(&quot;settingsPanel&quot;).style.display=&quot;flex&quot;;document.getElementById(&quot;settingsPanel&quot;).classList.add(&quot;open&quot;)" title="Setelan" style="position:absolute;z-index:12;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;place-items:center;width:48px;height:48px;padding:0;background:#101722ed;border:1px solid #ffffff88;border-radius:14px;color:#fff;font-size:23px;line-height:1;text-decoration:none;box-shadow:0 5px 18px #0009;cursor:pointer">⚙</button>
 <aside>
@@ -917,6 +918,30 @@ async function speakSelected(o,force=false){
  }
  status.textContent='Narasi tidak tersedia: perangkat tidak menyediakan mesin suara.';
 }
+
+const narrationToggle=document.getElementById('narrationToggle');
+function syncNarrationToggle(){
+ const enabled=(localStorage.getItem('br007_narration_mode')||'auto')!=='off';
+ narrationToggle.textContent=enabled?'🔊':'🔇';
+ narrationToggle.setAttribute('aria-pressed',String(enabled));
+ narrationToggle.setAttribute('aria-label',enabled?'Matikan narasi otomatis':'Aktifkan narasi otomatis');
+ narrationToggle.title=enabled?'Narasi otomatis aktif':'Narasi otomatis nonaktif';
+}
+narrationToggle.addEventListener('click',()=>{
+ const enabled=(localStorage.getItem('br007_narration_mode')||'auto')==='off';
+ if(enabled){
+  localStorage.setItem('br007_narration_mode','auto');
+  syncNarrationToggle();
+  status.textContent='Narasi otomatis aktif.';
+  if(selected)speakSelected(selected,true);
+ }else{
+  localStorage.setItem('br007_narration_mode','off');
+  stopGeminiNarration();
+  syncNarrationToggle();
+  status.textContent='Narasi otomatis nonaktif.';
+ }
+});
+syncNarrationToggle();
 
 function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;const base=Array.isArray(o.material)?o.material:[o.material];const deepMuscle=layerOf(o)==='deep';const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(deepMuscle?'#ffdc32':'#168fe5');if(c.emissive){c.emissive.set(deepMuscle?'#9a6b08':'#075b9e');c.emissiveIntensity=deepMuscle?.58:.42;}return c;});o.material=Array.isArray(o.material)?highlighted:highlighted[0];}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');const voiceControls=document.createElement('div');voiceControls.className='voice-controls';voiceControls.innerHTML='<button type="button" id="speakAgain">▶ Ulangi narasi</button><button type="button" id="stopVoice">■ Hentikan suara</button>';detail.append(title,p,voiceControls);if(layerOf(o)==='ligament'){const info=ligamentInfo(label(o));const heading=document.createElement('h3');heading.textContent='INFORMASI LIGAMEN';heading.style.cssText='margin:14px 0 8px;color:#f1c7a8;font-size:15px';detail.append(heading);[['Lokasi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability],['Catatan anatomi',info.note]].forEach(([key,value])=>{const block=document.createElement('p');block.style.cssText='margin:8px 0;line-height:1.55';const strong=document.createElement('strong');strong.textContent=key+': ';block.append(strong,document.createTextNode(value));detail.append(block);});}voiceControls.querySelector('#speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected)});voiceControls.querySelector('#stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.';});nameTag.textContent=label(o);nameTag.style.display='block';positionNameTag();speakSelected(o)}
 function positionNameTag(){if(!selected||!model){nameTag.style.display='none';return}const b=new THREE.Box3().setFromObject(selected),p=b.getCenter(new THREE.Vector3()).project(camera),r=renderer.domElement.getBoundingClientRect();if(p.z>1){nameTag.style.display='none';return}nameTag.style.left=Math.max(8,Math.min(r.width-nameTag.offsetWidth-8,(p.x*.5+.5)*r.width-nameTag.offsetWidth/2))+'px';nameTag.style.top=Math.max(68,Math.min(r.height-nameTag.offsetHeight-12,(-p.y*.5+.5)*r.height-32))+'px';}
