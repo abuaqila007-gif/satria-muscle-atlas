@@ -1063,7 +1063,8 @@ function anatomyInfoSections(o){
    sections.push(['Keterangan',metadataFunction?String(metadataFunction):fn||'Struktur ini terdeteksi pada model. Data anatomi spesifik perlu dicocokkan dengan atlas sumber.']);
   }
  }
- return sections;
+ // Sembunyikan bagian Catatan anatomi untuk seluruh jenis struktur.
+ return sections.filter(([key])=>String(key).trim().toLowerCase()!=='catatan anatomi');
 }
 function openAnatomyInfo(o){
  if(!o)return;
