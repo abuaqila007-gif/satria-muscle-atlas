@@ -925,6 +925,33 @@ function anatomySpecificFunction(name,layer){
  const hit=muscleRules.find(([rx])=>rx.test(n));
  return hit?hit[1]:'';
 }
+const jvLabelMap={
+ 'Nama anatomi':['Jeneng anatomi','Asma anatomi'],'Nama pada model':['Jeneng ing model','Asma wonten ing model'],'Kelompok':['Golongan','Golongan'],'Sisi tubuh':['Sisih awak','Sisih badan'],'Wilayah':['Panggonan','Papan'],
+ 'Lokasi anatomi':['Panggonan anatomi','Papan anatomi'],'Perlekatan':['Panggonan nempèl','Papan nempèl'],'Fungsi':['Pigunane','Pigunanipun'],'Peran kestabilan':['Peran njaga kestabilan','Peran njagi kestabilan'],'Catatan anatomi':['Cathetan anatomi','Cathetan anatomi'],
+ 'Fungsi dan peran':['Piguna lan peran','Piguna saha peran'],'Hubungan sendi':['Sesambungan sendi','Sesambetan sendi'],'Fungsi gerak':['Piguna kanggo obah','Piguna kanggé obah'],'Asal (origo)':['Asal (origo)','Asal (origo)'],'Perlekatan (insersio)':['Panggonan nempèl (insersio)','Papan nempèl (insersio)'],'Persarafan':['Saraf sing nyarafi','Saraf ingkang nyarafi'],'Keterangan':['Katrangan','Katrangan']
+};
+const jvPhraseMap={
+ 'Di bagian tengah sendi lutut, menyilang dengan ligamen cruciatum posterior.':['Ana ing tengah sendi dhengkul, nyilang karo ligamen cruciatum posterior.','Wonten ing tengah sendi dhengkul, nyilang kaliyan ligamen cruciatum posterior.'],
+ 'Sisi dalam lutut.':['Ana ing sisih njero dhengkul.','Wonten ing sisih lebet dhengkul.'],
+ 'Sisi luar lutut.':['Ana ing sisih njaba dhengkul.','Wonten ing sisih njawi dhengkul.'],
+ 'Di bagian depan lutut, di bawah tempurung lutut.':['Ana ing ngarep dhengkul, sangisore tempurung dhengkul.','Wonten ing ngajeng dhengkul, ing sangandhaping tempurung dhengkul.'],
+ 'Menghubungkan tulang, membatasi gerakan berlebihan, dan membantu kestabilan sendi.':['Nyambungake balung, matesi obah sing kakehan, lan mbantu njaga kestabilan sendi.','Nyambungaken balung, matesi obah ingkang langkung, saha mbiyantu njagi kestabilan sendi.'],
+ 'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.':['Katrangan piguna khusus durung kasedhiya ing data struktur iki.','Katrangan piguna mligi dereng wonten ing data struktur menika.'],
+ 'Data origo spesifik belum tersedia pada metadata model ini.':['Data asal otot (origo) durung kasedhiya ing model iki.','Data asal otot (origo) dereng wonten ing model menika.'],
+ 'Data insersio spesifik belum tersedia pada metadata model ini.':['Data panggonan nempèle otot (insersio) durung kasedhiya ing model iki.','Data papan nempèl otot (insersio) dereng wonten ing model menika.'],
+ 'Bagian rangka yang menopang tubuh, melindungi struktur sekitar, atau membentuk sendi sesuai letaknya.':['Bagéan balung sing nyangga awak, nglindhungi jaringan ing sakupenge, utawa mbentuk sendi manut panggonane.','Perangan balung ingkang nyangga badan, ngayomi jaringan sakupenge, utawi mbentuk sendi manut papanipun.'],
+ 'Informasi struktur yang dipilih pada model 3D BODY RECOVERY 007.':['Katrangan babagan struktur sing dipilih ing model 3D BODY RECOVERY 007.','Katrangan babagan struktur ingkang kapilih wonten ing model 3D BODY RECOVERY 007.']
+};
+function javaneseText(value,style){
+ const source=String(value??'');const idx=style==='krama'?1:0;
+ if(jvLabelMap[source])return jvLabelMap[source][idx];
+ if(jvPhraseMap[source])return jvPhraseMap[source][idx];
+ let out=source;
+ const terms=idx?{'otot':'otot','tulang':'balung','lutut':'dhengkul','membantu':'mbiyantu','menjaga':'njagi','menghubungkan':'nyambungaken','panggul':'panggul','sendi':'sendi'}:{'otot':'otot','tulang':'balung','lutut':'dhengkul','membantu':'mbantu','menjaga':'njaga','menghubungkan':'nyambungake','panggul':'panggul','sendi':'sendi'};
+ for(const [id,jv] of Object.entries(terms))out=out.replace(new RegExp('\\b'+id+'\\b','gi'),jv);
+ return out;
+}
+function narrationLanguageCode(){const v=localStorage.getItem('br007_narration_language')||'id-ID';return v==='jv-NG'||v==='jv-KR'?v:'id-ID';}
 function speechText(o){
  const d=meta(o),layer=layerOf(o),name=label(o),side=String(d.side||'').toLowerCase();
  const sideText=side==='l'||side==='left'?' sisi kiri':side==='r'||side==='right'?' sisi kanan':'';
@@ -957,12 +984,12 @@ async function speakSelected(o,force=false){
  const mode=localStorage.getItem('br007_narration_mode')||'auto';if(mode==='off'||(mode==='manual'&&!force))return;
  ++narrationRequestId;
  if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel();
- lastNarration=typeof o==='string'?o:speechText(o);
+ const selectedLanguage=narrationLanguageCode(),jvStyle=selectedLanguage==='jv-KR'?'krama':'ngoko';lastNarration=typeof o==='string'?o:speechText(o);if(selectedLanguage.startsWith('jv-'))lastNarration=javaneseText(lastNarration,jvStyle);
  if(!lastNarration)return;
  // Gunakan bridge TTS perangkat SATRIA yang sebelumnya sudah menghasilkan suara.
  // Bridge ini menjadi jalur utama agar tetap berbunyi di Android WebView.
  const preference=localStorage.getItem('br007_narration_voice')||'male';
- if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+ if(!selectedLanguage.startsWith('jv-')&&window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
   try{
    window.SatriaTTS.speak(lastNarration);
    status.textContent='Memutar narasi suara perangkat SATRIA…';
@@ -971,12 +998,12 @@ async function speakSelected(o,force=false){
  }
  if('speechSynthesis' in window){
   const utter=new SpeechSynthesisUtterance(lastNarration);
-  const lang=(localStorage.getItem('br007_narration_language')||'id-ID').toLowerCase();
+  const lang=selectedLanguage.startsWith('jv-')?'jv-ID':'id-ID';
   utter.lang=lang;
   utter.rate=Number(localStorage.getItem('br007_narration_rate')||'0.9');
   utter.pitch=1.02;
   const voices=cachedSpeechVoices.length?cachedSpeechVoices:window.speechSynthesis.getVoices();
-  const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));
+  const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));if(selectedLanguage.startsWith('jv-')&&!matching.length){status.textContent='Suara Basa Jawa belum tersedia pada mesin Text-to-Speech perangkat ini. Pasang suara Jawa jika tersedia.';return;}
   const selectedVoice=matching.find(v=>v.lang.toLowerCase()===lang)||matching[0];
   if(selectedVoice)utter.voice=selectedVoice;
   utter.onstart=()=>{status.textContent='Memutar narasi suara perangkat…';};
@@ -1066,12 +1093,12 @@ function openAnatomyInfo(o){
  const panel=document.createElement('div');panel.className='zone-info-panel';
  panel.style.maxHeight='min(84dvh,760px)';
  const close=document.createElement('button');close.type='button';close.className='zone-info-close';close.textContent='Tutup ✕';close.addEventListener('click',()=>backdrop.remove());
- const heading=document.createElement('h2');heading.textContent=anatomyDisplayName(o);
- const sub=document.createElement('p');sub.textContent='Informasi struktur yang dipilih pada model 3D BODY RECOVERY 007.';
+ const lang=narrationLanguageCode(),jvStyle=lang==='jv-KR'?'krama':'ngoko';const heading=document.createElement('h2');heading.textContent=anatomyDisplayName(o);
+ const sub=document.createElement('p');sub.textContent=lang==='id-ID'?'Informasi struktur yang dipilih pada model 3D BODY RECOVERY 007.':javaneseText('Informasi struktur yang dipilih pada model 3D BODY RECOVERY 007.',jvStyle);
  panel.append(close,heading,sub);
  for(const [key,value] of anatomyInfoSections(o)){
-  const h=document.createElement('h3');h.textContent=key;
-  const p=document.createElement('p');p.textContent=String(value);
+  const h=document.createElement('h3');h.textContent=lang==='id-ID'?key:javaneseText(key,jvStyle);
+  const p=document.createElement('p');p.textContent=lang==='id-ID'?String(value):javaneseText(value,jvStyle);
   panel.append(h,p);
  }
  backdrop.append(panel);
@@ -1231,4 +1258,4 @@ function animate(){requestAnimationFrame(animate);controls.update();renderer.ren
 })();
 </script>
 
-<div id="settingsPanel" style="position:fixed!important;inset:0!important;z-index:2147483000!important;display:none;align-items:center;justify-content:center;background:#05080ddd;padding:18px;box-sizing:border-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-card"><div class="settings-head"><h2 id="settingsTitle">Setelan Aplikasi</h2><a id="closeSettings" href="#stage" aria-label="Tutup setelan" style="display:inline-grid;place-items:center;padding:7px 11px;border-radius:9px;background:#202a35;color:#fff;text-decoration:none" onclick="document.getElementById(&quot;settingsPanel&quot;).classList.remove(&quot;open&quot;);document.getElementById(&quot;settingsPanel&quot;).style.display=&quot;none&quot;" >✕</a></div><div class="settings-row"><div><strong>Audio narasi</strong><small>Pilih kapan penjelasan suara diputar.</small></div><select id="narrationMode"><option value="auto">Otomatis — saat otot dipilih</option><option value="manual">Aktif manual — tekan Ulangi narasi</option><option value="off">Nonaktif</option></select></div><div class="settings-row"><div><strong>Bahasa narasi</strong><small>Bahasa suara penjelasan anatomi.</small></div><select id="narrationLanguage"><option value="id-ID">Bahasa Indonesia</option><option value="en-US" disabled>English (segera)</option></select></div><div class="settings-row"><div><strong>Kecepatan narasi</strong><small>Atur tempo suara.</small></div><select id="narrationRate"><option value="0.8">Pelan</option><option value="0.9" selected>Normal</option><option value="1.05">Agak cepat</option><option value="1.2">Cepat</option></select></div><div class="settings-row"><div><strong>Ukuran teks</strong><small>Atur kenyamanan membaca panel informasi.</small></div><select id="textSize"><option value="normal">Normal</option><option value="large">Besar</option><option value="xlarge">Sangat besar</option></select></div><div class="settings-row"><div><strong>Tampilan</strong><small>Pilih tema aplikasi.</small></div><select id="themeMode"><option value="dark">Gelap</option><option value="light">Terang</option></select></div><p class="settings-note">Pengaturan tersimpan di perangkat ini.</p></div></div></body></html>
+<div id="settingsPanel" style="position:fixed!important;inset:0!important;z-index:2147483000!important;display:none;align-items:center;justify-content:center;background:#05080ddd;padding:18px;box-sizing:border-box" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-card"><div class="settings-head"><h2 id="settingsTitle">Setelan Aplikasi</h2><a id="closeSettings" href="#stage" aria-label="Tutup setelan" style="display:inline-grid;place-items:center;padding:7px 11px;border-radius:9px;background:#202a35;color:#fff;text-decoration:none" onclick="document.getElementById(&quot;settingsPanel&quot;).classList.remove(&quot;open&quot;);document.getElementById(&quot;settingsPanel&quot;).style.display=&quot;none&quot;" >✕</a></div><div class="settings-row"><div><strong>Audio narasi</strong><small>Pilih kapan penjelasan suara diputar.</small></div><select id="narrationMode"><option value="auto">Otomatis — saat otot dipilih</option><option value="manual">Aktif manual — tekan Ulangi narasi</option><option value="off">Nonaktif</option></select></div><div class="settings-row"><div><strong>Bahasa narasi</strong><small>Bahasa suara penjelasan anatomi.</small></div><select id="narrationLanguage"><option value="id-ID">Bahasa Indonesia</option><option value="jv-NG">Basa Jawa Ngoko</option><option value="jv-KR">Basa Jawa Krama</option><option value="en-US" disabled>English (segera)</option></select></div><div class="settings-row"><div><strong>Kecepatan narasi</strong><small>Atur tempo suara.</small></div><select id="narrationRate"><option value="0.8">Pelan</option><option value="0.9" selected>Normal</option><option value="1.05">Agak cepat</option><option value="1.2">Cepat</option></select></div><div class="settings-row"><div><strong>Ukuran teks</strong><small>Atur kenyamanan membaca panel informasi.</small></div><select id="textSize"><option value="normal">Normal</option><option value="large">Besar</option><option value="xlarge">Sangat besar</option></select></div><div class="settings-row"><div><strong>Tampilan</strong><small>Pilih tema aplikasi.</small></div><select id="themeMode"><option value="dark">Gelap</option><option value="light">Terang</option></select></div><p class="settings-note">Pengaturan tersimpan di perangkat ini.</p></div></div></body></html>
