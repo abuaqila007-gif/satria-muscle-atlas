@@ -738,7 +738,21 @@ function setView(v){
  if(v==='superficial'){applyLayerStage(1);return}
  if(v==='deep'){view=v;for(const o of items)o.visible=layerOf(o)==='deep';if(selected&&!selected.visible){selected=null;showEmpty()}return}
  if(v==='bone'){view=v;for(const o of items)o.visible=layerOf(o)==='bone';if(selected&&!selected.visible){selected=null;showEmpty()}return}
- if(v==='ligament'){view=v;for(const o of items)o.visible=layerOf(o)==='ligament';if(selected&&!selected.visible){selected=null;showEmpty()}return}
+ if(v==='ligament'){
+ view=v;
+ const ligamentMeshes=items.filter(o=>layerOf(o)==='ligament');
+ if(ligamentMeshes.length){
+  for(const o of items)o.visible=layerOf(o)==='ligament';
+  if(selected&&!selected.visible){selected=null;showEmpty()}
+  return;
+ }
+ // Model GLB saat ini tidak menyediakan mesh ligamen bernama terpisah.
+ // Jangan sembunyikan seluruh model; tampilkan penjelasan dan materi belajar.
+ for(const o of items)o.visible=(layerOf(o)==='superficial'||layerOf(o)==='deep'||layerOf(o)==='bone');
+ selected=null;nameTag.style.display='none';
+ detail.innerHTML='<strong>Materi Ligamen</strong><p>Panel tidak kosong lagi. Model 3D sumber saat ini belum memiliki bagian ligamen sebagai mesh terpisah, sehingga ligamen belum dapat disorot langsung.</p><p><b>Ligamen yang dipelajari:</b></p><ul><li>ACL dan PCL — penstabil utama lutut.</li><li>MCL dan LCL — penstabil sisi dalam dan luar lutut.</li><li>Iliofemoral, pubofemoral, dan ischiofemoral — penstabil sendi panggul.</li><li>Deltoid, ATFL, CFL, dan PTFL — penstabil pergelangan kaki.</li><li>Ligamen sakroiliaka — membantu kestabilan panggul.</li><li>Ligamen kolateral siku — menjaga kestabilan sendi siku.</li></ul><p>Pilih nama ligamen melalui pencarian struktur untuk membaca lokasi, perlekatan, fungsi, dan peran kestabilannya. Sorotan 3D memerlukan model sumber dengan mesh ligamen.</p>';
+ return;
+}
 }
 function showEmpty(){detail.innerHTML='<strong>Belum ada struktur dipilih</strong><p>Ketuk model atau cari nama struktur.</p>';nameTag.style.display='none'}
 function anatomySpecificFunction(name,layer){
