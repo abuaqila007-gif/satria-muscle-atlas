@@ -983,14 +983,11 @@ model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=laye
   const ligamentBounds=new THREE.Box3().setFromObject(ligamentRoot);
   const baseSize=baseBounds.getSize(new THREE.Vector3());
   const ligamentSize=ligamentBounds.getSize(new THREE.Vector3());
-  if(ligamentSize.x>0&&ligamentSize.y>0&&ligamentSize.z>0){
-   // Fit all three axes and align geometric centers. A height-only fit can
-   // leave shoulders, hands and pelvis offset when source proportions differ.
-   ligamentRoot.scale.set(
-    baseSize.x/ligamentSize.x,
-    baseSize.y/ligamentSize.y,
-    baseSize.z/ligamentSize.z
-   );
+  if(ligamentSize.y>0&&baseSize.y>0){
+   // Preserve anatomical proportions: use ONE uniform scale, never stretch
+   // X/Z independently. Align centers on all axes after scaling.
+   const uniformScale=baseSize.y/ligamentSize.y;
+   ligamentRoot.scale.setScalar(uniformScale);
    ligamentRoot.updateMatrixWorld(true);
    const fittedBounds=new THREE.Box3().setFromObject(ligamentRoot);
    const baseCenter=baseBounds.getCenter(new THREE.Vector3());
