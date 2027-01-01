@@ -647,11 +647,11 @@ function layerOf(o){
   /sternothyroid/,
   /thyrohyoid/
  ];
+ // Prioritaskan nama ligamen sebelum aturan lapisan otot.
+ if(/ligament|ligamentum/.test(values))return 'ligament';
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
- // Ligamen dikenali sebagai struktur penghubung tulang pada sendi.
- if(/ligament|ligamentum/.test(values))return 'ligament';
  // Hanya jaringan tulang yang masuk kelompok kerangka; kartilago, gigi,
  // dan jaringan mata tidak ditampilkan dalam mode pembelajaran otot+tulang.
  if(String(d.tissue||'').toLowerCase()==='bone')return 'bone';
@@ -967,7 +967,7 @@ function softenMuscleTexture(source){
   softenedMuscleTextures.set(source.uuid,tex);return tex;
  }catch(error){console.warn('Tekstur otot tetap menggunakan warna asal:',error);return source;}
 }
-model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);const warmMuscleMaterial=m=>{const mat=m.clone();if(l!=='bone'){if(mat.map)mat.map=softenMuscleTexture(mat.map);if(mat.color)mat.color.set('#fff1e8');if(mat.emissive){mat.emissive.set('#684236');mat.emissiveIntensity=.012;}}if('roughness' in mat)mat.roughness=Math.max(mat.roughness||0,.72);mat.needsUpdate=true;return mat;};if(o.material)o.material=Array.isArray(o.material)?o.material.map(warmMuscleMaterial):warmMuscleMaterial(o.material);}});
+model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);const warmMuscleMaterial=m=>{const mat=m.clone();if(l==='ligament'){if(mat.color)mat.color.set('#72c9e8');if(mat.emissive){mat.emissive.set('#164e68');mat.emissiveIntensity=.12;}if('roughness' in mat)mat.roughness=.58;}else if(l!=='bone'){if(mat.map)mat.map=softenMuscleTexture(mat.map);if(mat.color)mat.color.set('#fff1e8');if(mat.emissive){mat.emissive.set('#684236');mat.emissiveIntensity=.012;}if('roughness' in mat)mat.roughness=Math.max(mat.roughness||0,.72);}mat.needsUpdate=true;return mat;};if(o.material)o.material=Array.isArray(o.material)?o.material.map(warmMuscleMaterial):warmMuscleMaterial(o.material);}});
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
