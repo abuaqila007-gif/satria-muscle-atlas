@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #triggerMenu{position:absolute;z-index:8;top:calc(58px + env(safe-area-inset-top));left:10px;width:min(270px,calc(100vw - 32px));max-height:min(58dvh,520px);overflow:auto;padding:11px;background:rgba(13,17,24,.97);border:1px solid #ffffff45;border-radius:13px;box-shadow:0 12px 30px #000b;display:none;backdrop-filter:blur(12px)}
 #triggerMenu.open{display:block}#triggerMenu strong{display:block;font-size:13px;margin:0 0 8px}#triggerMenuList{display:grid;grid-template-columns:1fr 1fr;gap:6px}#triggerMenuList button{text-align:left;font-size:11px;padding:9px 7px}
 #triggerMenu .menuHint{font-size:10px;color:#b7c0cc;margin-top:8px;line-height:1.4}
-#nameTag{position:absolute;z-index:2;display:none;max-width:min(78%,320px);padding:9px 13px;border:1px solid #ffffff38;border-radius:999px;background:#090d13d9;color:#fff;font-size:13px;font-weight:700;box-shadow:0 5px 18px #0008;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nameTag:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff514b;margin-right:8px}#hint{position:absolute;bottom:12px;left:12px;background:#171b22d9;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:#cbd3dc;font-size:11px}
+#nameTag{position:absolute;z-index:15;display:none;max-width:min(78%,320px);padding:9px 13px;border:1px solid #ffffff65;border-radius:999px;background:#090d13ed;color:#fff;font-size:13px;font-weight:700;box-shadow:0 5px 18px #0008;pointer-events:auto;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nameTag:after{content:'  ⓘ';color:#ffb7a8;font-size:12px}#nameTag:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff514b;margin-right:8px}#hint{position:absolute;bottom:12px;left:12px;background:#171b22d9;padding:8px 10px;border:1px solid var(--line);border-radius:9px;color:#cbd3dc;font-size:11px}
 aside{background:var(--panel);border-left:1px solid var(--line);padding:13px;overflow:auto}
 .section{margin-bottom:15px}.section h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c7d0da;margin:0 0 9px}
 button{border:1px solid #414b59;background:#252d38;color:#fff;border-radius:9px;padding:10px 9px;font-weight:600;font-size:12px;cursor:pointer}
@@ -649,7 +649,7 @@ function layerOf(o){
   /thyrohyoid/
  ];
  // Prioritaskan nama ligamen sebelum aturan lapisan otot.
- if(/ligament|ligamentum/.test(values))return 'ligament';
+ if(/ligament|ligamentum|interosseous membrane/.test(values))return 'ligament';
  if(regionalDeep.some(rx=>rx.test(values)))return 'deep';
  if(/superficial muscles|superficial muscle|superficial/.test(values))return 'superficial';
  if(/deep muscles|deep muscle|deep/.test(values))return 'deep';
@@ -673,6 +673,9 @@ function ligamentInfo(name){
   [/transverse ligament of knee|transverse ligament of menisci/,{location:'Bagian depan sendi lutut, menghubungkan tepi anterior kedua meniskus.',attachments:'Menghubungkan bagian depan meniskus medial dan meniskus lateral.',function:'Membantu mempertahankan hubungan posisi kedua meniskus saat lutut bergerak.',stability:'Mendukung koordinasi gerak meniskus ketika lutut menekuk dan melurus.',note:'Struktur ini dapat bervariasi dan tidak selalu tampak pada setiap individu.'}],
   [/anterior sacroiliac ligament/,{location:'Permukaan depan sendi sakroiliaka antara sakrum dan ilium.',attachments:'Menghubungkan permukaan anterior sakrum dengan bagian anterior ilium.',function:'Memperkuat bagian depan sendi sakroiliaka dan membatasi gerakan berlebihan antara sakrum dan ilium.',stability:'Membantu menyalurkan beban dari tulang belakang ke gelang panggul.',note:'Merupakan bagian dari kompleks penstabil sendi sakroiliaka.'}],
   [/posterior sacroiliac ligament|long posterior sacroiliac/,{location:'Bagian belakang sendi sakroiliaka.',attachments:'Menghubungkan tuberositas iliaka dengan bagian lateral sakrum.',function:'Memperkuat sisi posterior sendi sakroiliaka dan menahan pergeseran berlebih antarpermukaan sendi.',stability:'Membantu kestabilan panggul ketika berdiri, berjalan, dan memindahkan beban.',note:'Berhubungan dengan ligamen interoseus sakroiliaka.'}],
+  [/interosseous membrane.*(forearm|radius|ulna)|interosseous membrane of forearm/,{location:'Di antara batang radius dan ulna pada lengan bawah.',attachments:'Melekat pada tepi interoseus radius dan ulna, dengan serabut utama berjalan miring dari radius ke ulna.',function:'Mengikat radius dan ulna, membantu menyalurkan beban dari tangan menuju ulna, serta menjadi bidang perlekatan otot.',stability:'Menjaga hubungan kedua tulang lengan bawah selama pronasi dan supinasi.',note:'Membran ini bukan ligamen sendi tunggal; ia merupakan lembar jaringan ikat kuat di antara kedua tulang.'}],
+  [/interosseous membrane.*(leg|tibia|fibula)|interosseous membrane of leg/,{location:'Di antara batang tibia dan fibula pada tungkai bawah.',attachments:'Melekat pada tepi interoseus tibia dan fibula.',function:'Mengikat tibia dan fibula, membantu menyalurkan gaya di antara keduanya, serta menyediakan bidang perlekatan otot.',stability:'Membantu kestabilan hubungan tibia-fibula sepanjang tungkai bawah.',note:'Membran interoseus merupakan jaringan pengikat luas, bukan ligamen kecil pada satu sendi.'}],
+  [/sacral ligament|sacroiliac ligament/,{location:'Di antara sakrum dan ilium pada bagian belakang atau depan sendi sakroiliaka, sesuai pita ligamennya.',attachments:'Menghubungkan permukaan sakrum dengan ilium; kompleksnya mencakup bagian anterior, posterior, dan interoseus.',function:'Memperkuat sendi sakroiliaka dan membatasi pergeseran serta rotasi berlebihan antara sakrum dan ilium.',stability:'Membantu memindahkan beban dari tulang belakang ke gelang panggul ketika berdiri dan berjalan.',note:'Nama mesh “sacral ligaments” dapat mewakili kelompok pita ligamen; pilih sub-struktur yang lebih spesifik bila tersedia.'}],
   [/interosseous sacroiliac ligament/,{location:'Di antara tuberositas sakrum dan ilium, jauh di dalam sendi sakroiliaka.',attachments:'Mengikat tuberositas sakrum dengan tuberositas ilium.',function:'Menjadi pengikat sangat kuat antara sakrum dan ilium serta membatasi gerakan geser dan rotasi berlebihan.',stability:'Salah satu penstabil utama sendi sakroiliaka untuk pemindahan beban tubuh.',note:'Terletak dalam, di antara komponen anterior dan posterior sendi.'}],
   [/sacrotuberous ligament/,{location:'Bagian belakang panggul, dari sakrum menuju tuberositas ischii.',attachments:'Dari sakrum bagian bawah dan sisi ilium posterior menuju tuberositas ischii.',function:'Membatasi gerakan nutasi sakrum yang berlebihan dan membantu menstabilkan cincin panggul.',stability:'Bekerja bersama ligamen sacrospinous dalam mempertahankan kestabilan panggul.',note:'Menjadi batas penting foramen ischiadicum.'}],
   [/sacrospinous ligament/,{location:'Di bagian dalam belakang panggul, antara sakrum dan spina ischiadica.',attachments:'Dari tepi lateral sakrum dan coccyx menuju spina ischiadica.',function:'Membatasi nutasi sakrum dan membantu mengubah incisura ischiadica menjadi foramen ischiadicum mayor dan minor.',stability:'Bersama sacrotuberous ligament menjaga kestabilan cincin panggul.',note:'Berada lebih dalam dan lebih pendek dibanding ligamen sacrotuberous.'}],
@@ -969,7 +972,104 @@ narrationToggle.addEventListener('click',()=>{
 });
 syncNarrationToggle();
 
-function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;const base=Array.isArray(o.material)?o.material:[o.material];const deepMuscle=layerOf(o)==='deep';const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(deepMuscle?'#ffdc32':'#168fe5');if(c.emissive){c.emissive.set(deepMuscle?'#9a6b08':'#075b9e');c.emissiveIntensity=deepMuscle?.58:.42;}return c;});o.material=Array.isArray(o.material)?highlighted:highlighted[0];}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');const voiceControls=document.createElement('div');voiceControls.className='voice-controls';voiceControls.innerHTML='<button type="button" id="speakAgain">▶ Ulangi narasi</button><button type="button" id="stopVoice">■ Hentikan suara</button>';detail.append(title,p,voiceControls);if(layerOf(o)==='ligament'){const info=ligamentInfo(label(o));const heading=document.createElement('h3');heading.textContent='INFORMASI LIGAMEN';heading.style.cssText='margin:14px 0 8px;color:#f1c7a8;font-size:15px';detail.append(heading);[['Lokasi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability],['Catatan anatomi',info.note]].forEach(([key,value])=>{const block=document.createElement('p');block.style.cssText='margin:8px 0;line-height:1.55';const strong=document.createElement('strong');strong.textContent=key+': ';block.append(strong,document.createTextNode(value));detail.append(block);});}voiceControls.querySelector('#speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected)});voiceControls.querySelector('#stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.';});nameTag.textContent=label(o);nameTag.style.display='block';positionNameTag();speakSelected(o)}
+function anatomyDisplayName(o){
+ const raw=label(o).replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
+ const aliases=[
+  [/iliotibial tract/i,'Traktus iliotibialis (pita iliotibial)'],
+  [/interosseous membrane.*radius|interosseous membranes.*r/i,'Membran interoseus lengan bawah (radius–ulna)'],
+  [/interosseous membrane.*tibia|interosseous membranes.*t/i,'Membran interoseus tungkai bawah (tibia–fibula)'],
+  [/sacral ligaments/i,'Kompleks ligamen sakroiliaka'],
+  [/anterior cruciate ligament/i,'Ligamen krusiatum anterior (ACL)'],
+  [/posterior cruciate ligament/i,'Ligamen krusiatum posterior (PCL)'],
+  [/medial collateral ligament/i,'Ligamen kolateral medial (MCL)'],
+  [/lateral collateral ligament/i,'Ligamen kolateral lateral (LCL)']
+ ];
+ const hit=aliases.find(([rx])=>rx.test(raw));
+ return hit?hit[1]:raw.replace(/\\b(left)\\b/i,'kiri').replace(/\\b(right)\\b/i,'kanan');
+}
+function anatomyInfoSections(o){
+ const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
+ const sections=[];
+ const side=String(d.side||(/\\bleft\\b/i.test(name)?'Kiri':/\\bright\\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
+ sections.push(['Nama anatomi',display]);
+ sections.push(['Nama pada model',name]);
+ sections.push(['Kelompok',layer==='bone'?'Tulang':layer==='ligament'?'Ligamen / jaringan pengikat':layer==='deep'?'Otot dalam':layer==='superficial'?'Otot luar':'Struktur anatomi']);
+ if(side)sections.push(['Sisi tubuh',side]);
+ if(d.region)sections.push(['Wilayah',String(d.region)]);
+ if(layer==='ligament'){
+  const info=ligamentInfo(name);
+  sections.push(['Lokasi anatomi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability],['Catatan anatomi',info.note]);
+ }else{
+  const fn=anatomySpecificFunction(name,layer);
+  const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
+  if(layer==='bone'){
+   sections.push(['Fungsi dan peran',metadataFunction?String(metadataFunction):fn||'Bagian rangka yang menopang tubuh, melindungi struktur sekitar, atau membentuk sendi sesuai letaknya.']);
+   if(d.articulation||d.joints)sections.push(['Hubungan sendi',String(d.articulation||d.joints)]);
+  }else if(layer==='deep'||layer==='superficial'){
+   sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
+   const origin=d.origin||d.origo||d.origin_text;
+   const insertion=d.insertion||d.insersio||d.insertion_text;
+   const nerve=d.nerve||d.innervation||d.persarafan;
+   sections.push(['Asal (origo)',origin?String(origin):'Data origo spesifik belum tersedia pada metadata model ini.']);
+   sections.push(['Perlekatan (insersio)',insertion?String(insertion):'Data insersio spesifik belum tersedia pada metadata model ini.']);
+   if(nerve)sections.push(['Persarafan',String(nerve)]);
+  }else{
+   sections.push(['Keterangan',metadataFunction?String(metadataFunction):fn||'Struktur ini terdeteksi pada model. Data anatomi spesifik perlu dicocokkan dengan atlas sumber.']);
+  }
+ }
+ return sections;
+}
+function openAnatomyInfo(o){
+ if(!o)return;
+ const old=document.getElementById('anatomyInfoBackdrop');if(old)old.remove();
+ const backdrop=document.createElement('div');backdrop.id='anatomyInfoBackdrop';backdrop.className='zone-info-backdrop';
+ backdrop.style.zIndex='2147482000';
+ const panel=document.createElement('div');panel.className='zone-info-panel';
+ panel.style.maxHeight='min(84dvh,760px)';
+ const close=document.createElement('button');close.type='button';close.className='zone-info-close';close.textContent='Tutup ✕';close.addEventListener('click',()=>backdrop.remove());
+ const heading=document.createElement('h2');heading.textContent=anatomyDisplayName(o);
+ const sub=document.createElement('p');sub.textContent='Informasi struktur yang dipilih pada model 3D BODY RECOVERY 007.';
+ panel.append(close,heading,sub);
+ for(const [key,value] of anatomyInfoSections(o)){
+  const h=document.createElement('h3');h.textContent=key;
+  const p=document.createElement('p');p.textContent=String(value);
+  panel.append(h,p);
+ }
+ backdrop.append(panel);
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)backdrop.remove();});
+ document.body.append(backdrop);
+}
+function select(o){
+ if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;
+ selected=o;const d=meta(o),layer=layerOf(o);
+ if(o.material){
+  o.userData._oldMat=o.material;
+  const base=Array.isArray(o.material)?o.material:[o.material];
+  const deepMuscle=layer==='deep';
+  const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(deepMuscle?'#ffdc32':'#168fe5');if(c.emissive){c.emissive.set(deepMuscle?'#9a6b08':'#075b9e');c.emissiveIntensity=deepMuscle?.58:.42;}return c;});
+  o.material=Array.isArray(o.material)?highlighted:highlighted[0];
+ }
+ detail.innerHTML='';
+ const title=document.createElement('strong');title.textContent=anatomyDisplayName(o);
+ const p=document.createElement('p');p.textContent='Kelompok: '+(layer==='bone'?'Tulang':layer==='ligament'?'Ligamen':layer==='deep'?'Otot dalam':layer==='superficial'?'Otot luar':'Struktur')+(d.side?' • Sisi: '+d.side:'');
+ detail.append(title,p);
+ const summary=document.createElement('p');summary.textContent=layer==='ligament'?ligamentInfo(label(o)).function:anatomySpecificFunction(label(o),layer)||(d.function||d.fungsi||'Ketuk nama struktur yang mengambang untuk membuka informasi anatomi lengkap.');
+ summary.style.cssText='margin:7px 0;color:#dce4ed;line-height:1.45';
+ detail.append(summary);
+ const more=document.createElement('button');more.type='button';more.textContent='Lihat detail anatomi lengkap';more.style.cssText='width:100%;margin-top:8px;padding:10px';
+ more.addEventListener('click',()=>openAnatomyInfo(o));detail.append(more);
+ const voiceControls=document.createElement('div');voiceControls.className='voice-controls';
+ voiceControls.innerHTML='<button type="button" id="speakAgain">▶ Ulangi narasi</button><button type="button" id="stopVoice">■ Hentikan suara</button>';
+ detail.append(voiceControls);
+ voiceControls.querySelector('#speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected,true)});
+ voiceControls.querySelector('#stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.';});
+ nameTag.textContent=anatomyDisplayName(o)+'  ·  Detail';
+ nameTag.setAttribute('role','button');nameTag.setAttribute('tabindex','0');
+ nameTag.setAttribute('aria-label','Buka detail anatomi '+anatomyDisplayName(o));
+ nameTag.style.display='block';positionNameTag();speakSelected(o);
+}
+nameTag.addEventListener('click',()=>{if(selected)openAnatomyInfo(selected);});
+nameTag.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&selected){e.preventDefault();openAnatomyInfo(selected);}});
 function positionNameTag(){if(!selected||!model){nameTag.style.display='none';return}const b=new THREE.Box3().setFromObject(selected),p=b.getCenter(new THREE.Vector3()).project(camera),r=renderer.domElement.getBoundingClientRect();if(p.z>1){nameTag.style.display='none';return}nameTag.style.left=Math.max(8,Math.min(r.width-nameTag.offsetWidth-8,(p.x*.5+.5)*r.width-nameTag.offsetWidth/2))+'px';nameTag.style.top=Math.max(68,Math.min(r.height-nameTag.offsetHeight-12,(-p.y*.5+.5)*r.height-32))+'px';}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);const settingsPanel=document.getElementById('settingsPanel'),settingsBtn=document.getElementById('settingsBtn');const narrationMode=document.getElementById('narrationMode'),narrationLanguage=document.getElementById('narrationLanguage'),narrationRate=document.getElementById('narrationRate');narrationMode.value=localStorage.getItem('br007_narration_mode')||'auto';narrationLanguage.value=localStorage.getItem('br007_narration_language')||'id-ID';narrationRate.value=localStorage.getItem('br007_narration_rate')||'0.9';if(![...narrationRate.options].some(o=>o.value===narrationRate.value))narrationRate.value='0.9';settingsBtn?.addEventListener('click',()=>{settingsPanel.style.cssText+=';position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important';settingsPanel.classList.add('open')});document.getElementById('closeSettings').addEventListener('click',()=>settingsPanel.classList.remove('open'));settingsPanel.addEventListener('click',e=>{if(e.target===settingsPanel)settingsPanel.classList.remove('open')});narrationMode.addEventListener('change',()=>{localStorage.setItem('br007_narration_mode',narrationMode.value);if(narrationMode.value==='off'){stopGeminiNarration();status.textContent='Narasi dinonaktifkan.';}else if(narrationMode.value==='manual'){stopGeminiNarration();status.textContent='Narasi manual. Gunakan tombol Ulangi narasi.';}else status.textContent='Narasi otomatis aktif.';});narrationLanguage.addEventListener('change',()=>localStorage.setItem('br007_narration_language',narrationLanguage.value));narrationRate.addEventListener('change',()=>localStorage.setItem('br007_narration_rate',narrationRate.value));const textSize=document.getElementById('textSize'),themeMode=document.getElementById('themeMode');textSize.value=localStorage.getItem('br007_text_size')||'normal';themeMode.value=localStorage.getItem('br007_theme')||'dark';function applyDisplayPrefs(){document.body.classList.toggle('light-theme',themeMode.value==='light');document.body.classList.toggle('large-text',textSize.value==='large');document.body.classList.toggle('xlarge-text',textSize.value==='xlarge');scene.background=new THREE.Color(themeMode.value==='light'?0xe8edf2:0x171b22);}applyDisplayPrefs();textSize.addEventListener('change',()=>{localStorage.setItem('br007_text_size',textSize.value);applyDisplayPrefs();});themeMode.addEventListener('change',()=>{localStorage.setItem('br007_theme',themeMode.value);applyDisplayPrefs();});document.getElementById('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(document.body.webkitRequestFullscreen)document.body.webkitRequestFullscreen();}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){status.textContent='Mode layar penuh tidak didukung browser ini.'}setTimeout(resize,200)});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Keluar layar penuh':'⛶ Layar penuh';setTimeout(resize,150)});resize();
 renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(items.filter(x=>x.visible),false)[0];if(hit)select(hit.object)});
