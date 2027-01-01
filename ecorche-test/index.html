@@ -968,6 +968,58 @@ function softenMuscleTexture(source){
  }catch(error){console.warn('Tekstur otot tetap menggunakan warna asal:',error);return source;}
 }
 model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);const warmMuscleMaterial=m=>{const mat=m.clone();if(l==='ligament'){if(mat.color)mat.color.set('#72c9e8');if(mat.emissive){mat.emissive.set('#164e68');mat.emissiveIntensity=.12;}if('roughness' in mat)mat.roughness=.58;}else if(l!=='bone'){if(mat.map)mat.map=softenMuscleTexture(mat.map);if(mat.color)mat.color.set('#fff1e8');if(mat.emissive){mat.emissive.set('#684236');mat.emissiveIntensity=.012;}if('roughness' in mat)mat.roughness=Math.max(mat.roughness||0,.72);}mat.needsUpdate=true;return mat;};if(o.material)o.material=Array.isArray(o.material)?o.material.map(warmMuscleMaterial):warmMuscleMaterial(o.material);}});
+ // Lapisan ligamen eksternal Marrow: mesh ligamen terpisah, bukan pewarnaan tulang.
+ // Sumber: Marrow / Z-Anatomy / BodyParts3D, CC BY-SA 4.0.
+ try{
+  status.textContent='Memuat model ligamen anatomis…';
+  const ligamentUrl='https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb';
+  const ligamentGltf=await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error('Waktu unduh model ligamen habis.')),45000);
+   loader.load(ligamentUrl,g=>{clearTimeout(timer);resolve(g)},undefined,e=>{clearTimeout(timer);reject(e instanceof Error?e:new Error('Unduhan ligamen gagal'))});
+  });
+  const ligamentRoot=ligamentGltf.scene;
+  ligamentRoot.updateMatrixWorld(true);
+  const baseBounds=new THREE.Box3().setFromObject(model);
+  const ligamentBounds=new THREE.Box3().setFromObject(ligamentRoot);
+  const baseSize=baseBounds.getSize(new THREE.Vector3());
+  const ligamentSize=ligamentBounds.getSize(new THREE.Vector3());
+  if(ligamentSize.y>0&&baseSize.y>0){
+   const scale=baseSize.y/ligamentSize.y;
+   ligamentRoot.scale.setScalar(scale);
+   ligamentRoot.updateMatrixWorld(true);
+   const scaledBounds=new THREE.Box3().setFromObject(ligamentRoot);
+   const baseCenter=baseBounds.getCenter(new THREE.Vector3());
+   const ligCenter=scaledBounds.getCenter(new THREE.Vector3());
+   ligamentRoot.position.x+=baseCenter.x-ligCenter.x;
+   ligamentRoot.position.z+=baseCenter.z-ligCenter.z;
+   ligamentRoot.position.y+=baseBounds.min.y-scaledBounds.min.y;
+  }
+  ligamentRoot.traverse(o=>{
+   if(!o.isMesh)return;
+   o.frustumCulled=false;
+   o.userData=o.userData||{};
+   o.userData.layer='ligament';
+   o.userData.ecorcheLayer='ligament';
+   o.userData.tissue='ligament';
+   if(!o.userData.name)o.userData.name=o.name||'Ligamen';
+   const paint=m=>{
+    const mat=m.clone();
+    if(mat.color)mat.color.set('#72c9e8');
+    if(mat.emissive){mat.emissive.set('#164e68');mat.emissiveIntensity=.12;}
+    if('roughness' in mat)mat.roughness=.58;
+    mat.needsUpdate=true;return mat;
+   };
+   if(o.material)o.material=Array.isArray(o.material)?o.material.map(paint):paint(o.material);
+   items.push(o);
+  });
+  scene.add(ligamentRoot);
+  window.__br007LigamentRoot=ligamentRoot;
+  status.textContent='Model ligamen berhasil dimuat dan diberi warna biru muda.';
+ }catch(ligamentError){
+  console.warn('Model ligamen tidak dapat dimuat:',ligamentError);
+  status.textContent='Model utama aktif; model ligamen belum berhasil diunduh.';
+ }
+
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
 }catch(e){loading.innerHTML='<div><b>Model belum berhasil dimuat</b><p class="note">'+String(e.message||e)+'</p><p class="note">Periksa koneksi internet, lalu muat ulang halaman.</p></div>';status.textContent='Gagal memuat model.';console.error(e)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);if(selected)positionNameTag()}animate();
