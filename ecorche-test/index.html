@@ -1041,34 +1041,47 @@ function anatomyDisplayName(o){
 function anatomyInfoSections(o){
  const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
  const sections=[];
- const side=String(d.side||(/\bleft\b/i.test(name)?'Kiri':/\bright\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
- sections.push(['Nama anatomi',display]);
- sections.push(['Nama pada model',anatomyDisplayName(o)]);
+ const side=String(d.side||(/\\bleft\\b/i.test(name)?'Kiri':/\\bright\\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
+ const metaLocation=d.location||d.lokasi||d.anatomical_location||d.region||d.wilayah;
+ const metaAttachments=d.attachments||d.perlekatan||d.attachment||d.anatomical_attachments;
+ const origin=d.origin||d.origo||d.origin_text;
+ const insertion=d.insertion||d.insersio||d.insertion_text;
+ sections.push(['Nama anatomi',display],['Nama pada model',anatomyDisplayName(o)]);
  sections.push(['Kelompok',layer==='bone'?'Tulang':layer==='ligament'?'Ligamen / jaringan pengikat':layer==='deep'?'Otot dalam':layer==='superficial'?'Otot luar':'Struktur anatomi']);
  if(side)sections.push(['Sisi tubuh',side]);
- if(d.region)sections.push(['Wilayah',String(d.region)]);
+ if(d.region&&!metaLocation)sections.push(['Wilayah',String(d.region)]);
  if(layer==='ligament'){
   const info=ligamentInfo(name);
-  sections.push(['Lokasi anatomi',info.location],['Perlekatan',info.attachments],['Fungsi',info.function],['Peran kestabilan',info.stability]);
- }else{
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):info.location]);
+  sections.push(['Perlekatan',metaAttachments?String(metaAttachments):info.attachments]);
+  sections.push(['Fungsi',d.function||d.fungsi?String(d.function||d.fungsi):info.function]);
+  sections.push(['Peran kestabilan',info.stability]);
+ }else if(layer==='deep'||layer==='superficial'){
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):'Lokasi spesifik otot ini belum tersedia pada metadata model.']);
+  const muscleAttachments=metaAttachments?String(metaAttachments):[
+   origin?'Origo: '+String(origin):'',
+   insertion?'Insersio: '+String(insertion):''
+  ].filter(Boolean).join('. ');
+  sections.push(['Perlekatan',muscleAttachments||'Data origo dan insersio spesifik belum tersedia pada metadata model.']);
   const fn=anatomySpecificFunction(name,layer);
   const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
-  if(layer==='bone'){
-   sections.push(['Fungsi dan peran',metadataFunction?String(metadataFunction):fn||'Bagian rangka yang menopang tubuh, melindungi struktur sekitar, atau membentuk sendi sesuai letaknya.']);
-   if(d.articulation||d.joints)sections.push(['Hubungan sendi',String(d.articulation||d.joints)]);
-  }else if(layer==='deep'||layer==='superficial'){
-   sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
-   const origin=d.origin||d.origo||d.origin_text;
-   const insertion=d.insertion||d.insersio||d.insertion_text;
-   const nerve=d.nerve||d.innervation||d.persarafan;
-   sections.push(['Asal (origo)',origin?String(origin):'Data origo spesifik belum tersedia pada metadata model ini.']);
-   sections.push(['Perlekatan (insersio)',insertion?String(insertion):'Data insersio spesifik belum tersedia pada metadata model ini.']);
-   if(nerve)sections.push(['Persarafan',String(nerve)]);
-  }else{
-   sections.push(['Keterangan',metadataFunction?String(metadataFunction):fn||'Struktur ini terdeteksi pada model. Data anatomi spesifik perlu dicocokkan dengan atlas sumber.']);
-  }
+  sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
+  const nerve=d.nerve||d.innervation||d.persarafan;
+  if(nerve)sections.push(['Persarafan',String(nerve)]);
+ }else if(layer==='bone'){
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):'Lokasi spesifik tulang ini belum tersedia pada metadata model.']);
+  const boneAttachments=metaAttachments||d.articulation||d.joints||d.landmarks||d.bony_landmarks;
+  sections.push(['Perlekatan dan hubungan',boneAttachments?String(boneAttachments):'Data hubungan sendi atau penanda anatomi spesifik belum tersedia pada metadata model.']);
+  const fn=anatomySpecificFunction(name,layer);
+  const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi;
+  sections.push(['Fungsi dan peran',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
+ }else{
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):'Lokasi spesifik struktur ini belum tersedia pada metadata model.']);
+  sections.push(['Perlekatan atau hubungan',metaAttachments?String(metaAttachments):'Data perlekatan spesifik belum tersedia pada metadata model.']);
+  const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
+  const fn=anatomySpecificFunction(name,layer);
+  sections.push(['Fungsi dan peran',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
  }
- // Sembunyikan bagian Catatan anatomi untuk seluruh jenis struktur.
  return sections.filter(([key])=>String(key).trim().toLowerCase()!=='catatan anatomi');
 }
 function openAnatomyInfo(o){
