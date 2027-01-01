@@ -993,24 +993,32 @@ function softenMuscleTexture(source){
  }catch(error){console.warn('Tekstur otot tetap menggunakan warna asal:',error);return source;}
 }
 model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=layerOf(o);const warmMuscleMaterial=m=>{const mat=m.clone();if(l==='ligament'){if(mat.color)mat.color.set('#72c9e8');if(mat.emissive){mat.emissive.set('#164e68');mat.emissiveIntensity=.12;}if('roughness' in mat)mat.roughness=.58;}else if(l!=='bone'){if(mat.map)mat.map=softenMuscleTexture(mat.map);if(mat.color)mat.color.set('#fff1e8');if(mat.emissive){mat.emissive.set('#684236');mat.emissiveIntensity=.012;}if('roughness' in mat)mat.roughness=Math.max(mat.roughness||0,.72);}mat.needsUpdate=true;return mat;};if(o.material)o.material=Array.isArray(o.material)?o.material.map(warmMuscleMaterial):warmMuscleMaterial(o.material);}});
- // Lapisan ligamen eksternal Marrow: mesh ligamen terpisah, bukan pewarnaan tulang.
+ // Ligamen Marrow detail tinggi per wilayah tubuh.
+ // Semua wilayah digabungkan sebelum fitting agar proporsi relatif terjaga.
  // Sumber: Marrow / Z-Anatomy / BodyParts3D, CC BY-SA 4.0.
  try{
-  status.textContent='Memuat model ligamen anatomis…';
-  const ligamentUrl='https://marrow-atlas.netlify.app/assets/models/ligaments.lo.cba758cb20.glb';
-  const ligamentGltf=await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error('Waktu unduh model ligamen habis.')),45000);
-   loader.load(ligamentUrl,g=>{clearTimeout(timer);resolve(g)},undefined,e=>{clearTimeout(timer);reject(e instanceof Error?e:new Error('Unduhan ligamen gagal'))});
+  status.textContent='Memuat ligamen detail tinggi per wilayah…';
+  const ligamentFiles=[
+   'ligaments-head.hi.891ced5bc9.glb',
+   'ligaments-neck.hi.0d2abd6f3b.glb',
+   'ligaments-thorax.hi.6b6f102d07.glb',
+   'ligaments-back.hi.ea4f1f8a81.glb',
+   'ligaments-upper-limb.hi.1ca6e19278.glb',
+   'ligaments-pelvis.hi.21f3451249.glb',
+   'ligaments-lower-limb.hi.d451cfc7a5.glb'
+  ];
+  const ligamentRoot=new THREE.Group();
+  const loadLigamentRegion=url=>new Promise((resolve,reject)=>{
+   loader.load(url,g=>resolve(g.scene),undefined,e=>reject(e instanceof Error?e:new Error('Gagal memuat '+url)));
   });
-  const ligamentRoot=ligamentGltf.scene;
+  const regionScenes=await Promise.all(ligamentFiles.map(file=>loadLigamentRegion('https://marrow-atlas.netlify.app/assets/models/'+file)));
+  regionScenes.forEach(region=>ligamentRoot.add(region));
   ligamentRoot.updateMatrixWorld(true);
   const baseBounds=new THREE.Box3().setFromObject(model);
   const ligamentBounds=new THREE.Box3().setFromObject(ligamentRoot);
   const baseSize=baseBounds.getSize(new THREE.Vector3());
   const ligamentSize=ligamentBounds.getSize(new THREE.Vector3());
   if(ligamentSize.y>0&&baseSize.y>0){
-   // Preserve anatomical proportions: use ONE uniform scale, never stretch
-   // X/Z independently. Align centers on all axes after scaling.
    const uniformScale=baseSize.y/ligamentSize.y;
    ligamentRoot.scale.setScalar(uniformScale);
    ligamentRoot.updateMatrixWorld(true);
@@ -1020,8 +1028,10 @@ model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=laye
    ligamentRoot.position.add(baseCenter.sub(fittedCenter));
    ligamentRoot.updateMatrixWorld(true);
   }
+  let ligamentMeshCount=0;
   ligamentRoot.traverse(o=>{
    if(!o.isMesh)return;
+   ligamentMeshCount++;
    o.frustumCulled=false;
    o.userData=o.userData||{};
    o.userData.layer='ligament';
@@ -1040,10 +1050,10 @@ model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;items.push(o);const l=laye
   });
   scene.add(ligamentRoot);
   window.__br007LigamentRoot=ligamentRoot;
-  status.textContent='Model ligamen berhasil dimuat dan diberi warna biru muda.';
+  status.textContent='Ligamen detail tinggi dimuat: '+ligamentMeshCount+' bagian dari 7 wilayah.';
  }catch(ligamentError){
-  console.warn('Model ligamen tidak dapat dimuat:',ligamentError);
-  status.textContent='Model utama aktif; model ligamen belum berhasil diunduh.';
+  console.warn('Model ligamen detail tinggi tidak dapat dimuat:',ligamentError);
+  status.textContent='Model utama aktif; model ligamen detail tinggi belum berhasil dimuat.';
  }
 
 loading.classList.add('hide');status.textContent='Model dimuat: '+items.length+' bagian mesh terdeteksi.';setView('all');
