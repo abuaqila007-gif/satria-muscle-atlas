@@ -707,7 +707,7 @@ function stopGeminiNarration(){
 async function speakSelected(o,force=false){
  const mode=localStorage.getItem('br007_narration_mode')||'auto';if(mode==='off'||(mode==='manual'&&!force))return;
  const requestId=++narrationRequestId;
- if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel();
  if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
  if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
