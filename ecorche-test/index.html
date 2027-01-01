@@ -731,6 +731,42 @@ function setMarrowVisibility(mode){
  marrow.ligaments.traverse(o=>{if(o.isMesh)o.visible=mode==='bone'||mode==='ligament';});
  return true;
 }
+function fitVisibleAnatomy(margin=1.2){
+ if(!model)return;
+ scene.updateMatrixWorld(true);
+ const bounds=new THREE.Box3();
+ const visibleInTree=o=>{
+  let p=o;
+  while(p&&p!==scene){if(!p.visible)return false;p=p.parent;}
+  return true;
+ };
+ scene.traverse(o=>{
+  if(o.isMesh&&visibleInTree(o)){
+   const b=new THREE.Box3().setFromObject(o);
+   if(!b.isEmpty())bounds.union(b);
+  }
+ });
+ if(bounds.isEmpty())return;
+ const size=bounds.getSize(new THREE.Vector3());
+ const center=bounds.getCenter(new THREE.Vector3());
+ const vFov=THREE.MathUtils.degToRad(camera.fov);
+ const hFov=2*Math.atan(Math.tan(vFov/2)*Math.max(camera.aspect,.01));
+ const distance=Math.max(
+  (size.y/2)/Math.tan(vFov/2),
+  (size.x/2)/Math.tan(hFov/2),
+  size.z*.65
+ )*margin+size.z*.5;
+ // Kembalikan ke sudut depan agar kerangka terlihat utuh dan seimbang.
+ controls.target.copy(center);
+ camera.position.set(center.x,center.y,center.z+distance);
+ camera.near=Math.max(.001,distance/100);
+ camera.far=Math.max(100,distance*20);
+ camera.updateProjectionMatrix();
+ controls.update();
+ controls.saveState();
+ if(selected&&!selected.visible){selected=null;showEmpty();}
+ nameTag.style.display='none';
+}
 function clearHiddenSelection(){if(selected&&!selected.visible){selected=null;showEmpty();}}
 function applyLayerStage(stage){
  layerStage=Math.max(1,Math.min(3,stage));
@@ -769,7 +805,9 @@ function setView(v){
    if(o.userData&&o.userData.br007Marrow===true)continue;
    const l=layerOf(o);o.visible=!hasMarrow&&(l==='bone'||l==='ligament');
   }
-  clearHiddenSelection();return;
+  clearHiddenSelection();
+  fitVisibleAnatomy(1.24);
+  return;
  }
  if(v==='ligament'){
   view=v;const hasMarrow=setMarrowVisibility('ligament');
