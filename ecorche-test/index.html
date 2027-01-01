@@ -711,13 +711,15 @@ async function speakSelected(o,force=false){
  if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
  lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
- if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+ const preference=localStorage.getItem('br007_narration_voice')||'default';
+ if(preference!=='female'&&window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
   try{window.SatriaTTS.speak(lastNarration);status.textContent='Memutar narasi suara perangkat SATRIA…';return;}
   catch(error){status.textContent='Suara perangkat tidak tersedia, mencoba suara web…';}
  }
  if('speechSynthesis' in window){
-  const utter=new SpeechSynthesisUtterance(lastNarration);utter.lang=localStorage.getItem('br007_narration_language')||'id-ID';utter.rate=Number(localStorage.getItem('br007_narration_rate')||'.9');utter.pitch=1.02;
-  const voices=window.speechSynthesis.getVoices();const lang=(localStorage.getItem('br007_narration_language')||'id-ID').toLowerCase();const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));const preference=localStorage.getItem('br007_narration_voice')||'default';const genderMatch=preference==='female'?matching.find(v=>/female|woman|perempuan|zira|susan|sari|andika/i.test(v.name)):preference==='male'?matching.find(v=>/male|man|laki|david|alex|guy/i.test(v.name)):null;const idVoice=genderMatch||matching.find(v=>v.lang.toLowerCase()===lang)||matching[0];if(idVoice)utter.voice=idVoice;
+  const utter=new SpeechSynthesisUtterance(lastNarration);utter.lang=localStorage.getItem('br007_narration_language')||'id-ID';utter.rate=Number(localStorage.getItem('br007_narration_rate')||'.9');utter.pitch=preference==='female'?1.22:preference==='male'?.88:1.02;
+  let voices=window.speechSynthesis.getVoices();if(!voices.length){await new Promise(resolve=>{const done=()=>resolve();window.speechSynthesis.addEventListener('voiceschanged',done,{once:true});setTimeout(resolve,900);});voices=window.speechSynthesis.getVoices();}
+  const lang=(localStorage.getItem('br007_narration_language')||'id-ID').toLowerCase();const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));const femalePattern=/female|woman|perempuan|zira|susan|samantha|sara|sari|google.*female|id-id.*female|female.*id-id/i;const malePattern=/male|man|laki|david|alex|guy|andika/i;const genderMatch=preference==='female'?(matching.find(v=>femalePattern.test(v.name))||voices.find(v=>femalePattern.test(v.name))):preference==='male'?(matching.find(v=>malePattern.test(v.name))||voices.find(v=>malePattern.test(v.name))):null;const idVoice=genderMatch||matching.find(v=>v.lang.toLowerCase()===lang)||matching[0];if(idVoice)utter.voice=idVoice;if(preference==='female'&&!genderMatch)status.textContent='Suara perempuan khusus Bahasa Indonesia tidak tersedia di perangkat; mencoba nada suara lebih tinggi.';
   utter.onstart=()=>{status.textContent='Memutar narasi Bahasa Indonesia…';};utter.onend=()=>{status.textContent='Narasi selesai.';};utter.onerror=()=>{status.textContent='Narasi tidak dapat diputar.';};window.speechSynthesis.speak(utter);return;
  }
  const controller=new AbortController();
