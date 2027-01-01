@@ -942,7 +942,7 @@ function speechText(o){
   ?'Tulang ini memiliki fungsi penopang, perlindungan, dan pembentukan sendi sesuai letaknya.'
   :layer==='ligament'?'Ligamen menghubungkan tulang, membatasi gerakan berlebihan, dan membantu kestabilan sendi.':'Otot ini menghasilkan gerakan tertentu pada sendi terdekat dan membantu mengendalikan kestabilan tubuh.';
  const functionText=specific?String(specific).replace(/\\s+/g,' ').slice(0,360):(detailed||role);
- return name+sideText+'. Termasuk '+kind+region+'.'+latin+(layer==='ligament'?' Lokasi: '+ligament.location+'. Perlekatan: '+ligament.attachments+'. Fungsi: '+ligament.function+'. Peran kestabilan: '+ligament.stability+'. Catatan: '+ligament.note:functionText?' Fungsi khususnya: '+functionText:'');
+ return name+sideText+'. Termasuk '+kind+region+'.'+latin+(layer==='ligament'?' Lokasi: '+ligament.location+'. Perlekatan: '+ligament.attachments+'. Fungsi: '+ligament.function+'. Peran kestabilan: '+ligament.stability:functionText?' Fungsi khususnya: '+functionText:'');
 }
 const geminiAudioCache=new Map();
 let currentGeminiAudio=null,currentGeminiUrl=null;
