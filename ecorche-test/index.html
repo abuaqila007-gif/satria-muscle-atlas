@@ -710,7 +710,16 @@ async function speakSelected(o,force=false){
  if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel();
  lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
- // Satu mesin TTS perangkat untuk kedua pilihan suara; Gemini tidak digunakan.
+ // Gunakan bridge TTS perangkat SATRIA yang sebelumnya sudah menghasilkan suara.
+ // Bridge ini menjadi jalur utama agar tetap berbunyi di Android WebView.
+ const preference=localStorage.getItem('br007_narration_voice')||'male';
+ if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+  try{
+   window.SatriaTTS.speak(lastNarration);
+   status.textContent='Memutar narasi suara perangkat SATRIA…';
+   return;
+  }catch(error){status.textContent='Suara SATRIA tidak tersedia, mencoba suara browser…';}
+ }
  if('speechSynthesis' in window){
   const preference=localStorage.getItem('br007_narration_voice')||'male';
   const utter=new SpeechSynthesisUtterance(lastNarration);
