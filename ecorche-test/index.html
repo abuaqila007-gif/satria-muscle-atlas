@@ -1081,6 +1081,61 @@ function anatomyBoneDetails(name){
  const hit=rules.find(([rx])=>rx.test(n));
  return hit?hit[1]:null;
 }
+function anatomyMuscleAttachments(name){
+ const n=String(name||'').toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
+ const rules=[
+  [/^trapezius/,'Origo: protuberantia occipitalis externa, sepertiga medial linea nuchae superior, ligamentum nuchae, serta processus spinosus C7–T12. Insersio: sepertiga lateral klavikula, akromion, dan spina scapulae.'],
+  [/^latissimus dorsi/,'Origo: processus spinosus T7–T12, fascia thoracolumbalis, crista iliaca, dan iga bawah (umumnya 9–12). Insersio: dasar sulcus intertubercularis humeri.'],
+  [/^deltoid/,'Origo: sepertiga lateral klavikula, akromion, dan spina scapulae. Insersio: tuberositas deltoidea pada humerus.'],
+  [/^pectoralis major/,'Origo: setengah medial klavikula, sternum, kartilago iga atas, dan aponeurosis obliquus externus. Insersio: bibir lateral sulcus intertubercularis humeri (crista tuberculi majoris).'],
+  [/^pectoralis minor/,'Origo: permukaan luar iga 3–5 dekat kartilagonya. Insersio: tepi medial dan permukaan superior processus coracoideus scapulae.'],
+  [/^serratus anterior/,'Origo: permukaan luar iga 1–8 atau 1–9. Insersio: permukaan anterior tepi medial scapula, terutama sekitar angulus superior, tepi medial, dan angulus inferior.'],
+  [/^rhomboid minor/,'Origo: ligamentum nuchae dan processus spinosus C7–T1. Insersio: pangkal spina scapulae pada tepi medial.'],
+  [/^rhomboid major/,'Origo: processus spinosus T2–T5. Insersio: tepi medial scapula dari spina menuju angulus inferior.'],
+  [/^levator scapulae/,'Origo: processus transversus C1–C4. Insersio: tepi medial scapula dari angulus superior sampai pangkal spina scapulae.'],
+  [/^supraspinatus/,'Origo: fossa supraspinata scapulae. Insersio: facet superior tuberculum majus humeri dan menyatu dengan kapsul sendi bahu.'],
+  [/^infraspinatus/,'Origo: fossa infraspinata scapulae. Insersio: facet tengah tuberculum majus humeri dan kapsul sendi bahu.'],
+  [/^teres minor/,'Origo: bagian tengah tepi lateral scapula. Insersio: facet inferior tuberculum majus humeri dan kapsul sendi bahu.'],
+  [/^subscapularis/,'Origo: fossa subscapularis pada permukaan kostal scapula. Insersio: tuberculum minus humeri dan kapsul sendi bahu.'],
+  [/^teres major/,'Origo: permukaan posterior angulus inferior dan bagian bawah tepi lateral scapula. Insersio: bibir medial sulcus intertubercularis humeri.'],
+  [/^biceps brachii/,'Origo: caput longum dari tuberculum supraglenoidale scapulae; caput breve dari processus coracoideus. Insersio: tuberositas radii dan aponeurosis bicipitalis ke fascia antebrachii.'],
+  [/^triceps brachii/,'Origo: caput longum dari tuberculum infraglenoidale scapulae; caput laterale dan mediale dari permukaan posterior humerus di atas dan bawah sulcus nervi radialis. Insersio: olecranon ulnae melalui tendon triceps.'],
+  [/^brachialis/,'Origo: setengah distal permukaan anterior humerus dan septum intermusculare. Insersio: tuberositas ulnae dan processus coronoideus ulnae.'],
+  [/^brachioradialis/,'Origo: dua pertiga proksimal crista supracondylaris lateralis humeri. Insersio: permukaan lateral ujung distal radius dekat processus styloideus.'],
+  [/^sternocleidomastoid/,'Origo: caput sternale dari manubrium sterni dan caput claviculare dari sepertiga medial klavikula. Insersio: processus mastoideus dan sepertiga lateral linea nuchae superior.'],
+  [/^rectus abdominis/,'Origo: crista pubica dan symphysis pubica. Insersio: processus xiphoideus serta kartilago iga 5–7.'],
+  [/^external oblique|^obliquus externus/,'Origo: permukaan luar iga 5–12. Insersio: linea alba, tuberculum pubicum, dan setengah anterior crista iliaca melalui aponeurosis.'],
+  [/^internal oblique|^obliquus internus/,'Origo: fascia thoracolumbalis, dua pertiga anterior crista iliaca, dan bagian lateral ligamentum inguinale. Insersio: iga 10–12, linea alba, serta pecten pubis melalui conjoint tendon.'],
+  [/^transversus abdominis/,'Origo: permukaan dalam kartilago iga 7–12, fascia thoracolumbalis, crista iliaca, dan sepertiga lateral ligamentum inguinale. Insersio: linea alba, crista pubica, dan pecten pubis melalui aponeurosis/conjoint tendon.'],
+  [/^gluteus maximus/,'Origo: ilium posterior linea glutea posterior, permukaan dorsal sacrum dan coccyx, serta ligamentum sacrotuberale. Insersio: tractus iliotibialis dan tuberositas glutea femur.'],
+  [/^gluteus medius/,'Origo: permukaan luar ilium antara linea glutea anterior dan posterior. Insersio: permukaan lateral trochanter major femur.'],
+  [/^gluteus minimus/,'Origo: permukaan luar ilium antara linea glutea anterior dan inferior. Insersio: permukaan anterior trochanter major femur dan kapsul sendi panggul.'],
+  [/^tensor fasciae latae/,'Origo: spina iliaca anterior superior dan bagian anterior crista iliaca. Insersio: tractus iliotibialis yang berlanjut ke condylus lateralis tibiae (tuberculum Gerdy).'],
+  [/^sartorius/,'Origo: spina iliaca anterior superior. Insersio: permukaan superomedial tibia melalui pes anserinus.'],
+  [/^gracilis/,'Origo: corpus dan ramus inferior pubis. Insersio: permukaan superomedial tibia melalui pes anserinus.'],
+  [/^adductor longus/,'Origo: corpus pubis di bawah crista pubica. Insersio: sepertiga tengah linea aspera femur.'],
+  [/^adductor brevis/,'Origo: corpus dan ramus inferior pubis. Insersio: linea pectinea dan bagian proksimal linea aspera femur.'],
+  [/^adductor magnus/,'Origo: ramus inferior pubis, ramus ischii, dan tuber ischiadicum. Insersio: linea aspera, linea supracondylaris medialis, serta tuberculum adductorium femur.'],
+  [/^pectineus/,'Origo: pecten pubis dan ramus superior pubis. Insersio: linea pectinea femur di bawah trochanter minor.'],
+  [/^biceps femoris/,'Origo: caput longum dari tuber ischiadicum; caput breve dari linea aspera dan linea supracondylaris lateralis femur. Insersio: caput fibulae dan sebagian condylus lateralis tibiae.'],
+  [/^semitendinosus/,'Origo: tuber ischiadicum. Insersio: permukaan superomedial tibia melalui pes anserinus.'],
+  [/^semimembranosus/,'Origo: bagian superolateral tuber ischiadicum. Insersio: permukaan posterior condylus medialis tibiae, dengan perluasan ke ligamentum popliteum obliquum.'],
+  [/^vastus lateralis/,'Origo: trochanter major, tuberositas glutea, dan labium laterale linea aspera femur. Insersio: patella melalui tendon quadriceps, lalu tuberositas tibiae melalui ligamentum patellae.'],
+  [/^vastus medialis/,'Origo: linea intertrochanterica dan labium mediale linea aspera femur. Insersio: patella melalui tendon quadriceps, lalu tuberositas tibiae melalui ligamentum patellae.'],
+  [/^vastus intermedius/,'Origo: permukaan anterior dan lateral corpus femoris. Insersio: patella melalui tendon quadriceps, lalu tuberositas tibiae melalui ligamentum patellae.'],
+  [/^gastrocnemius/,'Origo: caput mediale dari permukaan posterior femur di atas condylus medialis; caput laterale dari permukaan lateral condylus lateralis femur. Insersio: tuber calcanei melalui tendo calcaneus (Achilles).'],
+  [/^soleus/,'Origo: caput fibulae, bagian posterior caput dan sepertiga proksimal fibula, linea musculi solei tibiae, serta arcus tendineus soleus. Insersio: tuber calcanei melalui tendo calcaneus (Achilles).'],
+  [/^tibialis anterior/,'Origo: condylus lateralis dan dua pertiga proksimal permukaan lateral tibia, membrana interossea, serta fascia cruris. Insersio: os cuneiforme mediale dan basis metatarsal I.'],
+  [/^tibialis posterior/,'Origo: permukaan posterior tibia dan fibula serta membrana interossea. Insersio: terutama tuberositas ossis navicularis, dengan perluasan ke tulang tarsal dan basis metatarsal II–IV.'],
+  [/^fibularis longus|^peroneus longus/,'Origo: caput fibulae dan dua pertiga proksimal permukaan lateral fibula. Insersio: basis metatarsal I dan os cuneiforme mediale pada sisi plantar.'],
+  [/^fibularis brevis|^peroneus brevis/,'Origo: dua pertiga distal permukaan lateral fibula. Insersio: tuberositas basis metatarsal V.'],
+  [/^iliopsoas|^psoas major/,'Origo: psoas major dari badan, diskus, dan processus transversus T12–L5; iliacus dari fossa iliaca. Insersio: trochanter minor femur melalui tendon iliopsoas.'],
+  [/^piriformis/,'Origo: permukaan anterior sacrum dan tepi foramen ischiadicum majus. Insersio: tepi superior trochanter major femur.'],
+  [/^quadratus lumborum/,'Origo: crista iliaca dan ligamentum iliolumbale. Insersio: tepi bawah iga ke-12 serta processus transversus L1–L4.']
+ ];
+ const hit=rules.find(([rx])=>rx.test(n));
+ return hit?hit[1]:'';
+}
 function anatomyInfoSections(o){
  const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
  const sections=[];
@@ -1105,7 +1160,7 @@ function anatomyInfoSections(o){
   const muscleInfo=/rectus femoris/.test(muscleName)?{location:'Terletak di bagian tengah-depan paha. Otot ini berjalan dari panggul melewati bagian depan sendi panggul dan lutut, lalu bergabung dengan tendon quadriceps menuju tempurung lutut.',origin:'Kepala lurus: spina iliaka anterior inferior (AIIS). Kepala pantul: alur di atas tepi asetabulum pada tulang panggul.',insertion:'Melalui tendon quadriceps ke basis patella, kemudian gaya diteruskan melalui ligamentum patellae ke tuberositas tibia.',function:'Meluruskan lutut dan menekuk panggul karena melintasi kedua sendi. Aktif saat menendang, menaiki tangga, berlari, dan mengangkat paha.'}:null;
   const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
   sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):muscleInfo?.location||anatomyMuscleLocation(name)]);
-  const muscleAttachments=metaAttachments?String(metaAttachments):[origin?'Origo: '+String(origin):muscleInfo?.origin?'Origo: '+muscleInfo.origin:'',insertion?'Insersio: '+String(insertion):muscleInfo?.insertion?'Insersio: '+muscleInfo.insertion:''].filter(Boolean).join('. ');
+  const knownAttachments=anatomyMuscleAttachments(name);\n  const muscleAttachments=metaAttachments?String(metaAttachments):[origin?'Origo: '+String(origin):muscleInfo?.origin?'Origo: '+muscleInfo.origin:knownAttachments?'Origo dan insersio: '+knownAttachments:'',insertion?'Insersio: '+String(insertion):muscleInfo?.insertion?'Insersio: '+muscleInfo.insertion:''].filter(Boolean).join('. ');
   sections.push(['Perlekatan',muscleAttachments||'Data origo dan insersio spesifik belum tersedia pada metadata model.']);
   const fn=anatomySpecificFunction(name,layer);
   sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):muscleInfo?.function||fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
