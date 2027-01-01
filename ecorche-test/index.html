@@ -973,7 +973,7 @@ narrationToggle.addEventListener('click',()=>{
 syncNarrationToggle();
 
 function anatomyDisplayName(o){
- const raw=label(o).replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim();
+ const raw=label(o).replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
  const aliases=[
   [/iliotibial tract/i,'Traktus iliotibialis (pita iliotibial)'],
   [/interosseous membrane.*radius|interosseous membranes.*r/i,'Membran interoseus lengan bawah (radius–ulna)'],
@@ -985,12 +985,12 @@ function anatomyDisplayName(o){
   [/lateral collateral ligament/i,'Ligamen kolateral lateral (LCL)']
  ];
  const hit=aliases.find(([rx])=>rx.test(raw));
- return hit?hit[1]:raw.replace(/\\b(left)\\b/i,'kiri').replace(/\\b(right)\\b/i,'kanan');
+ return hit?hit[1]:raw.replace(/\b(left)\b/i,'kiri').replace(/\b(right)\b/i,'kanan');
 }
 function anatomyInfoSections(o){
  const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
  const sections=[];
- const side=String(d.side||(/\\bleft\\b/i.test(name)?'Kiri':/\\bright\\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
+ const side=String(d.side||(/\bleft\b/i.test(name)?'Kiri':/\bright\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
  sections.push(['Nama anatomi',display]);
  sections.push(['Nama pada model',name]);
  sections.push(['Kelompok',layer==='bone'?'Tulang':layer==='ligament'?'Ligamen / jaringan pengikat':layer==='deep'?'Otot dalam':layer==='superficial'?'Otot luar':'Struktur anatomi']);
