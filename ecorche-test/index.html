@@ -1038,6 +1038,26 @@ function anatomyDisplayName(o){
  if(hit)return hit[1];
  return source.replace(/[._-][rl]$/i,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/^\s*(kiri|kanan|left|right)\s+/i,'').replace(/\s+(kiri|kanan|left|right)\s*$/i,'').trim();
 }
+function anatomyMuscleLocation(name){
+ const n=String(name||'').toLowerCase().replace(/[_-]+/g,' ');
+ const rules=[
+  [/temporalis|masseter|buccinator|orbicularis oculi|orbicularis oris|zygomaticus|risorius|mentalis|frontalis|corrugator/,'Berada pada wilayah wajah dan kepala. Letak tepatnya mengikuti nama otot dan tulang wajah yang menjadi tempat perlekatannya.'],
+  [/sternocleidomastoid|scalene|longus colli|longus capitis|splenius|semispinalis capitis|suboccipital/,'Berada pada wilayah leher, di antara tulang belakang leher, dasar tengkorak, tulang dada, tulang selangka, atau iga sesuai ototnya.'],
+  [/deltoid|supraspinatus|infraspinatus|subscapularis|teres minor|teres major|coracobrachialis/,'Berada di sekitar bahu dan skapula. Otot-otot ini menghubungkan gelang bahu dengan humerus atau mengisi permukaan depan, belakang, dan sisi skapula.'],
+  [/biceps brachii|triceps brachii|brachialis|anconeus/,'Berada pada lengan atas, di antara bahu dan siku. Otot berada di sisi depan atau belakang humerus sesuai kelompoknya.'],
+  [/brachioradialis|pronator|supinator|flexor carpi|extensor carpi|flexor digitorum|extensor digitorum|palmaris|flexor pollicis|extensor pollicis|abductor pollicis|opponens|lumbrical|interossei/,'Berada pada lengan bawah atau tangan. Otot memanjang dari sekitar siku menuju pergelangan, telapak, atau jari sesuai nama dan jalur tendonnya.'],
+  [/pectoralis|serratus anterior|intercostal|subclavius/,'Berada pada dinding dada bagian depan atau samping, menghubungkan tulang rusuk, sternum, klavikula, dan/atau skapula.'],
+  [/latissimus dorsi|trapezius|rhomboid|levator scapulae/,'Berada pada punggung dan sekitar skapula, membentang antara tulang belakang, tengkorak, tulang rusuk, dan gelang bahu sesuai ototnya.'],
+  [/rectus abdominis|oblique|transversus abdominis|quadratus lumborum|psoas|iliacus/,'Berada pada dinding perut atau wilayah pinggang bagian dalam, di antara tulang rusuk, tulang belakang lumbar, dan panggul sesuai ototnya.'],
+  [/erector spinae|multifidus|rotatores|interspinales|intertransversarii/,'Berada di sepanjang sisi belakang tulang belakang. Otot mengikuti ruas servikal, torakal, atau lumbar sesuai nama wilayahnya.'],
+  [/gluteus|piriformis|gemellus|obturator|quadratus femoris|tensor fasciae latae/,'Berada pada wilayah panggul dan bokong, di sekitar permukaan luar panggul serta bagian belakang sendi panggul.'],
+  [/adductor|gracilis|pectineus|sartorius|rectus femoris|vastus|biceps femoris|semitendinosus|semimembranosus/,'Berada pada paha, di antara panggul dan lutut. Kelompok ini terletak pada sisi depan, dalam, dalam-medial, atau belakang paha sesuai nama ototnya.'],
+  [/gastrocnemius|soleus|plantaris|tibialis|fibularis|peroneus|extensor hallucis|extensor digitorum longus|flexor hallucis|flexor digitorum longus|popliteus/,'Berada pada tungkai bawah, di antara lutut dan pergelangan kaki. Letaknya di kompartemen depan, samping, atau belakang tungkai sesuai nama ototnya.'],
+  [/extensor digitorum brevis|extensor hallucis brevis|abductor hallucis|flexor digitorum brevis|quadratus plantae|lumbrical|interossei|adductor hallucis|flexor hallucis brevis/,'Berada pada telapak atau punggung kaki, di antara tulang tarsal, metatarsal, dan jari kaki.']
+ ];
+ const hit=rules.find(([rx])=>rx.test(n));
+ return hit?hit[1]:'Lokasi struktur ini perlu ditentukan dari identitas mesh dan atlas anatomi sumber; nama yang tersedia belum cukup untuk menetapkan wilayah secara akurat.';
+}
 function anatomyInfoSections(o){
  const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
  const sections=[];
@@ -1061,7 +1081,7 @@ function anatomyInfoSections(o){
   const muscleName=String(name).toLowerCase().replace(/[_-]+/g,' ');
   const muscleInfo=/rectus femoris/.test(muscleName)?{location:'Terletak di bagian tengah-depan paha. Otot ini berjalan dari panggul melewati bagian depan sendi panggul dan lutut, lalu bergabung dengan tendon quadriceps menuju tempurung lutut.',origin:'Kepala lurus: spina iliaka anterior inferior (AIIS). Kepala pantul: alur di atas tepi asetabulum pada tulang panggul.',insertion:'Melalui tendon quadriceps ke basis patella, kemudian gaya diteruskan melalui ligamentum patellae ke tuberositas tibia.',function:'Meluruskan lutut dan menekuk panggul karena melintasi kedua sendi. Aktif saat menendang, menaiki tangga, berlari, dan mengangkat paha.'}:null;
   const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
-  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):muscleInfo?.location||'Lokasi spesifik otot ini belum tersedia pada metadata model.']);
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):muscleInfo?.location||anatomyMuscleLocation(name)]);
   const muscleAttachments=metaAttachments?String(metaAttachments):[origin?'Origo: '+String(origin):muscleInfo?.origin?'Origo: '+muscleInfo.origin:'',insertion?'Insersio: '+String(insertion):muscleInfo?.insertion?'Insersio: '+muscleInfo.insertion:''].filter(Boolean).join('. ');
   sections.push(['Perlekatan',muscleAttachments||'Data origo dan insersio spesifik belum tersedia pada metadata model.']);
   const fn=anatomySpecificFunction(name,layer);
