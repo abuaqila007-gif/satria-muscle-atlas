@@ -1036,12 +1036,13 @@ function anatomyDisplayName(o){
  ];
  const hit=aliases.find(([rx])=>rx.test(source));
  if(hit)return hit[1];
- return source.replace(/[._-][rl]$/i,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/\b(left)\b/i,'kiri').replace(/\b(right)\b/i,'kanan');
+ return source.replace(/[._-][rl]$/i,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/^\s*(kiri|kanan|left|right)\s+/i,'').replace(/\s+(kiri|kanan|left|right)\s*$/i,'').trim();
 }
 function anatomyInfoSections(o){
  const d=meta(o),layer=layerOf(o),name=label(o),display=anatomyDisplayName(o);
  const sections=[];
- const side=String(d.side||(/\\bleft\\b/i.test(name)?'Kiri':/\\bright\\b/i.test(name)?'Kanan':'')).replace(/^l$/i,'Kiri').replace(/^r$/i,'Kanan');
+ const rawSide=String(d.side||(/\b(left|kiri)\b/i.test(name)?'Kiri':/\b(right|kanan)\b/i.test(name)?'Kanan':'')).trim().toLowerCase();
+ const side=rawSide==='l'||rawSide==='left'||rawSide==='kiri'?'Kiri':rawSide==='r'||rawSide==='right'||rawSide==='kanan'?'Kanan':'';
  const metaLocation=d.location||d.lokasi||d.anatomical_location||d.region||d.wilayah;
  const metaAttachments=d.attachments||d.perlekatan||d.attachment||d.anatomical_attachments;
  const origin=d.origin||d.origo||d.origin_text;
@@ -1057,14 +1058,16 @@ function anatomyInfoSections(o){
   sections.push(['Fungsi',d.function||d.fungsi?String(d.function||d.fungsi):info.function]);
   sections.push(['Peran kestabilan',info.stability]);
  }else if(layer==='deep'||layer==='superficial'){
-  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):'Lokasi spesifik otot ini belum tersedia pada metadata model.']);
+  const muscleName=String(name).toLowerCase().replace(/[_-]+/g,' ');
+  sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):muscleInfo?.location||'Lokasi spesifik otot ini belum tersedia pada metadata model.']);
+  const muscleAttachments=metaAttachments?String(metaAttachments):[origin?'Origo: '+String(origin):muscleInfo?.origin?'Origo: '+muscleInfo.origin:'',insertion?'Insersio: '+String(insertion):muscleInfo?.insertion?'Insersio: '+muscleInfo.insertion:''].filter(Boolean).join('. ');
   const muscleAttachments=metaAttachments?String(metaAttachments):[
    origin?'Origo: '+String(origin):'',
    insertion?'Insersio: '+String(insertion):''
   ].filter(Boolean).join('. ');
   sections.push(['Perlekatan',muscleAttachments||'Data origo dan insersio spesifik belum tersedia pada metadata model.']);
   const fn=anatomySpecificFunction(name,layer);
-  const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
+  sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):muscleInfo?.function||fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
   sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
   const nerve=d.nerve||d.innervation||d.persarafan;
   if(nerve)sections.push(['Persarafan',String(nerve)]);
