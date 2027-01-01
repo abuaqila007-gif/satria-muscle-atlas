@@ -706,78 +706,37 @@ function stopGeminiNarration(){
 }
 async function speakSelected(o,force=false){
  const mode=localStorage.getItem('br007_narration_mode')||'auto';if(mode==='off'||(mode==='manual'&&!force))return;
- const requestId=++narrationRequestId;
+ ++narrationRequestId;
  if('speechSynthesis' in window&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))window.speechSynthesis.cancel();
- if(narrationAbort){narrationAbort.abort();narrationAbort=null;}
- if(currentGeminiAudio){currentGeminiAudio.pause();currentGeminiAudio.currentTime=0;currentGeminiAudio=null;}
- if(currentGeminiUrl){URL.revokeObjectURL(currentGeminiUrl);currentGeminiUrl=null;}
+ if(window.SatriaTTS&&typeof window.SatriaTTS.stop==='function'){try{window.SatriaTTS.stop();}catch{}}
  lastNarration=typeof o==='string'?o:speechText(o);
  if(!lastNarration)return;
- const preference=localStorage.getItem('br007_narration_voice')||'default';
- if(preference!=='female'&&window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
+ // Gunakan suara pria perangkat SATRIA yang sudah tersedia; tidak memanggil Gemini.
+ if(window.SatriaTTS&&typeof window.SatriaTTS.speak==='function'){
   try{window.SatriaTTS.speak(lastNarration);status.textContent='Memutar narasi suara perangkat SATRIA…';return;}
-  catch(error){status.textContent='Suara perangkat tidak tersedia, mencoba suara web…';}
+  catch(error){status.textContent='Suara SATRIA tidak tersedia, mencoba suara perangkat…';}
  }
  if('speechSynthesis' in window){
-  const utter=new SpeechSynthesisUtterance(lastNarration);utter.lang=localStorage.getItem('br007_narration_language')||'id-ID';utter.rate=Number(localStorage.getItem('br007_narration_rate')||'.9');utter.pitch=preference==='female'?1.22:preference==='male'?.88:1.02;
-  let voices=cachedSpeechVoices.length?cachedSpeechVoices:window.speechSynthesis.getVoices();
-  const lang=(localStorage.getItem('br007_narration_language')||'id-ID').toLowerCase();const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.split('-')[0]));const femalePattern=/female|woman|perempuan|zira|susan|samantha|sara|sari|google.*female|id-id.*female|female.*id-id/i;const malePattern=/male|man|laki|david|alex|guy|andika/i;const genderMatch=preference==='female'?(matching.find(v=>femalePattern.test(v.name))||voices.find(v=>femalePattern.test(v.name))):preference==='male'?(matching.find(v=>malePattern.test(v.name))||voices.find(v=>malePattern.test(v.name))):null;const idVoice=genderMatch||matching.find(v=>v.lang.toLowerCase()===lang)||matching[0];if(idVoice)utter.voice=idVoice;if(preference==='female'&&!genderMatch)status.textContent='Suara perempuan khusus Bahasa Indonesia tidak tersedia di perangkat; mencoba nada suara lebih tinggi.';
-  utter.onstart=()=>{status.textContent='Memutar narasi Bahasa Indonesia…';};utter.onend=()=>{status.textContent='Narasi selesai.';};utter.onerror=()=>{status.textContent='Narasi tidak dapat diputar.';};window.speechSynthesis.resume();window.speechSynthesis.speak(utter);return;
+  const utter=new SpeechSynthesisUtterance(lastNarration);
+  utter.lang='id-ID';
+  utter.rate=Number(localStorage.getItem('br007_narration_rate')||'0.9');
+  utter.pitch=.88;
+  const voices=cachedSpeechVoices.length?cachedSpeechVoices:window.speechSynthesis.getVoices();
+  const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
+  const malePattern=/male|man|laki|david|alex|guy|andika/i;
+  const idVoice=matching.find(v=>malePattern.test(v.name))||matching[0]||voices.find(v=>malePattern.test(v.name));
+  if(idVoice)utter.voice=idVoice;
+  utter.onstart=()=>{status.textContent='Memutar narasi suara pria perangkat…';};
+  utter.onend=()=>{status.textContent='Narasi selesai.';};
+  utter.onerror=()=>{status.textContent='Suara perangkat tidak dapat diputar. Periksa mesin Text-to-Speech Android.';};
+  window.speechSynthesis.resume();window.speechSynthesis.speak(utter);return;
  }
- const controller=new AbortController();
- narrationAbort=controller;
- status.textContent='Membuat narasi suara Gemini…';
- try{
-  let blob=geminiAudioCache.get(lastNarration);
-  if(!blob){
-   const response=await fetch('https://satria-gemini-voice.ungaranrc007.workers.dev/',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({text:lastNarration}),signal:controller.signal
-   });
-   if(requestId!==narrationRequestId)return;
-   if(!response.ok){
-    let message='Layanan suara gagal ('+response.status+').';
-    try{const data=await response.json();message=data.detail||data.error||message;}catch{}
-    throw new Error(message);
-   }
-   blob=await response.blob();
-   if(requestId!==narrationRequestId)return;
-   if(!blob.size)throw new Error('Audio Gemini kosong.');
-   geminiAudioCache.set(lastNarration,blob);
-  }
-  if(requestId!==narrationRequestId)return;
-  currentGeminiUrl=URL.createObjectURL(blob);
-  const audio=new Audio(currentGeminiUrl);
-  currentGeminiAudio=audio;
-  audio.onended=()=>{if(requestId===narrationRequestId)status.textContent='Narasi selesai.';};
-  audio.onerror=()=>{if(requestId===narrationRequestId)status.textContent='Audio tidak dapat diputar pada perangkat ini.';};
-  await audio.play();
-  if(requestId===narrationRequestId)status.textContent='Memutar narasi Gemini…';
- }catch(error){
-  if(error.name==='AbortError'||requestId!==narrationRequestId)return;
-  const limited=/429|rate.?limit|requests per day|quota/i.test(error.message);
-  if(limited&&'speechSynthesis' in window){
-   window.speechSynthesis.cancel();
-   const utter=new SpeechSynthesisUtterance(lastNarration);
-   utter.lang='id-ID';utter.rate=.9;utter.pitch=1.02;
-   const voices=window.speechSynthesis.getVoices();
-   const idVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('id'));
-   if(idVoice)utter.voice=idVoice;
-   utter.onstart=()=>{if(requestId===narrationRequestId)status.textContent='Gemini mencapai batas gratis. Memakai suara perangkat sementara…';};
-   utter.onend=()=>{if(requestId===narrationRequestId)status.textContent='Narasi selesai (suara perangkat).';};
-   utter.onerror=()=>{if(requestId===narrationRequestId)status.textContent='Batas Gemini tercapai dan suara perangkat tidak tersedia.';};
-   window.speechSynthesis.speak(utter);
-  }else{
-   status.textContent='Narasi Gemini gagal: '+error.message;
-  }
- }finally{
-  if(requestId===narrationRequestId)narrationAbort=null;
- }
+ status.textContent='Narasi tidak tersedia: perangkat tidak menyediakan mesin suara.';
 }
 
 function select(o){if(selected?.material&&selected.userData._oldMat)selected.material=selected.userData._oldMat;selected=o;const d=meta(o);if(o.material){o.userData._oldMat=o.material;const base=Array.isArray(o.material)?o.material:[o.material];const deepMuscle=layerOf(o)==='deep';const highlighted=base.map(m=>{const c=m.clone();if(c.color)c.color.set(deepMuscle?'#ffdc32':'#168fe5');if(c.emissive){c.emissive.set(deepMuscle?'#9a6b08':'#075b9e');c.emissiveIntensity=deepMuscle?.58:.42;}return c;});o.material=Array.isArray(o.material)?highlighted:highlighted[0];}detail.innerHTML='';const title=document.createElement('strong');title.textContent=label(o);const p=document.createElement('p');p.textContent='Kelompok: '+(d.layer||layerOf(o))+(d.side?' • Sisi: '+d.side:'')+(d.fma?' • FMA: '+d.fma:'');const voiceControls=document.createElement('div');voiceControls.className='voice-controls';voiceControls.innerHTML='<button type="button" id="speakAgain">▶ Ulangi narasi</button><button type="button" id="stopVoice">■ Hentikan suara</button>';detail.append(title,p,voiceControls);voiceControls.querySelector('#speakAgain').addEventListener('click',()=>{if(selected)speakSelected(selected)});voiceControls.querySelector('#stopVoice').addEventListener('click',()=>{stopGeminiNarration();status.textContent='Narasi dihentikan.';});nameTag.textContent=label(o);nameTag.style.display='block';positionNameTag();speakSelected(o)}
 function positionNameTag(){if(!selected||!model){nameTag.style.display='none';return}const b=new THREE.Box3().setFromObject(selected),p=b.getCenter(new THREE.Vector3()).project(camera),r=renderer.domElement.getBoundingClientRect();if(p.z>1){nameTag.style.display='none';return}nameTag.style.left=Math.max(8,Math.min(r.width-nameTag.offsetWidth-8,(p.x*.5+.5)*r.width-nameTag.offsetWidth/2))+'px';nameTag.style.top=Math.max(68,Math.min(r.height-nameTag.offsetHeight-12,(-p.y*.5+.5)*r.height-32))+'px';}
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);const settingsPanel=document.getElementById('settingsPanel'),settingsBtn=document.getElementById('settingsBtn');const narrationMode=document.getElementById('narrationMode'),narrationLanguage=document.getElementById('narrationLanguage'),narrationRate=document.getElementById('narrationRate');narrationMode.value=localStorage.getItem('br007_narration_mode')||'auto';narrationLanguage.value=localStorage.getItem('br007_narration_language')||'id-ID';narrationRate.value=localStorage.getItem('br007_narration_rate')||'0.9';if(![...narrationRate.options].some(o=>o.value===narrationRate.value))narrationRate.value='0.9';settingsBtn?.addEventListener('click',()=>{settingsPanel.style.cssText+=';position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important';settingsPanel.classList.add('open')});document.getElementById('closeSettings').addEventListener('click',()=>settingsPanel.classList.remove('open'));settingsPanel.addEventListener('click',e=>{if(e.target===settingsPanel)settingsPanel.classList.remove('open')});narrationMode.addEventListener('change',()=>{localStorage.setItem('br007_narration_mode',narrationMode.value);if(narrationMode.value==='off'){stopGeminiNarration();status.textContent='Narasi dinonaktifkan.';}else if(narrationMode.value==='manual'){stopGeminiNarration();status.textContent='Narasi manual. Gunakan tombol Ulangi narasi.';}else status.textContent='Narasi otomatis aktif.';});narrationLanguage.addEventListener('change',()=>localStorage.setItem('br007_narration_language',narrationLanguage.value));narrationRate.addEventListener('change',()=>localStorage.setItem('br007_narration_rate',narrationRate.value));const narrationVoice=document.getElementById('narrationVoice'),textSize=document.getElementById('textSize'),themeMode=document.getElementById('themeMode');narrationVoice.value=localStorage.getItem('br007_narration_voice')||'default';textSize.value=localStorage.getItem('br007_text_size')||'normal';themeMode.value=localStorage.getItem('br007_theme')||'dark';function applyDisplayPrefs(){document.body.classList.toggle('light-theme',themeMode.value==='light');document.body.classList.toggle('large-text',textSize.value==='large');document.body.classList.toggle('xlarge-text',textSize.value==='xlarge');scene.background=new THREE.Color(themeMode.value==='light'?0xe8edf2:0x171b22);}applyDisplayPrefs();narrationVoice.addEventListener('change',()=>localStorage.setItem('br007_narration_voice',narrationVoice.value));textSize.addEventListener('change',()=>{localStorage.setItem('br007_text_size',textSize.value);applyDisplayPrefs();});themeMode.addEventListener('change',()=>{localStorage.setItem('br007_theme',themeMode.value);applyDisplayPrefs();});document.getElementById('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(document.body.webkitRequestFullscreen)document.body.webkitRequestFullscreen();}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){status.textContent='Mode layar penuh tidak didukung browser ini.'}setTimeout(resize,200)});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Keluar layar penuh':'⛶ Layar penuh';setTimeout(resize,150)});resize();
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);const settingsPanel=document.getElementById('settingsPanel'),settingsBtn=document.getElementById('settingsBtn');const narrationMode=document.getElementById('narrationMode'),narrationLanguage=document.getElementById('narrationLanguage'),narrationRate=document.getElementById('narrationRate');narrationMode.value=localStorage.getItem('br007_narration_mode')||'auto';narrationLanguage.value=localStorage.getItem('br007_narration_language')||'id-ID';narrationRate.value=localStorage.getItem('br007_narration_rate')||'0.9';if(![...narrationRate.options].some(o=>o.value===narrationRate.value))narrationRate.value='0.9';settingsBtn?.addEventListener('click',()=>{settingsPanel.style.cssText+=';position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important';settingsPanel.classList.add('open')});document.getElementById('closeSettings').addEventListener('click',()=>settingsPanel.classList.remove('open'));settingsPanel.addEventListener('click',e=>{if(e.target===settingsPanel)settingsPanel.classList.remove('open')});narrationMode.addEventListener('change',()=>{localStorage.setItem('br007_narration_mode',narrationMode.value);if(narrationMode.value==='off'){stopGeminiNarration();status.textContent='Narasi dinonaktifkan.';}else if(narrationMode.value==='manual'){stopGeminiNarration();status.textContent='Narasi manual. Gunakan tombol Ulangi narasi.';}else status.textContent='Narasi otomatis aktif.';});narrationLanguage.addEventListener('change',()=>localStorage.setItem('br007_narration_language',narrationLanguage.value));narrationRate.addEventListener('change',()=>localStorage.setItem('br007_narration_rate',narrationRate.value));const narrationVoice=document.getElementById('narrationVoice'),textSize=document.getElementById('textSize'),themeMode=document.getElementById('themeMode');narrationVoice.value='male';localStorage.setItem('br007_narration_voice','male');textSize.value=localStorage.getItem('br007_text_size')||'normal';themeMode.value=localStorage.getItem('br007_theme')||'dark';function applyDisplayPrefs(){document.body.classList.toggle('light-theme',themeMode.value==='light');document.body.classList.toggle('large-text',textSize.value==='large');document.body.classList.toggle('xlarge-text',textSize.value==='xlarge');scene.background=new THREE.Color(themeMode.value==='light'?0xe8edf2:0x171b22);}applyDisplayPrefs();narrationVoice.addEventListener('change',()=>localStorage.setItem('br007_narration_voice',narrationVoice.value));textSize.addEventListener('change',()=>{localStorage.setItem('br007_text_size',textSize.value);applyDisplayPrefs();});themeMode.addEventListener('change',()=>{localStorage.setItem('br007_theme',themeMode.value);applyDisplayPrefs();});document.getElementById('fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement){const target=document.documentElement;if(target.requestFullscreen)await target.requestFullscreen();else if(document.body.webkitRequestFullscreen)document.body.webkitRequestFullscreen();}else if(document.exitFullscreen)await document.exitFullscreen();}catch(e){status.textContent='Mode layar penuh tidak didukung browser ini.'}setTimeout(resize,200)});document.addEventListener('fullscreenchange',()=>{document.getElementById('fullscreenBtn').textContent=document.fullscreenElement?'⤢ Keluar layar penuh':'⛶ Layar penuh';setTimeout(resize,150)});resize();
 renderer.domElement.addEventListener('pointerup',e=>{const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(items.filter(x=>x.visible),false)[0];if(hit)select(hit.object)});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.getElementById('layerPrev').addEventListener('click',()=>applyLayerStage(layerStage-1));
