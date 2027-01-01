@@ -1059,16 +1059,13 @@ function anatomyInfoSections(o){
   sections.push(['Peran kestabilan',info.stability]);
  }else if(layer==='deep'||layer==='superficial'){
   const muscleName=String(name).toLowerCase().replace(/[_-]+/g,' ');
+  const muscleInfo=/rectus femoris/.test(muscleName)?{location:'Terletak di bagian tengah-depan paha. Otot ini berjalan dari panggul melewati bagian depan sendi panggul dan lutut, lalu bergabung dengan tendon quadriceps menuju tempurung lutut.',origin:'Kepala lurus: spina iliaka anterior inferior (AIIS). Kepala pantul: alur di atas tepi asetabulum pada tulang panggul.',insertion:'Melalui tendon quadriceps ke basis patella, kemudian gaya diteruskan melalui ligamentum patellae ke tuberositas tibia.',function:'Meluruskan lutut dan menekuk panggul karena melintasi kedua sendi. Aktif saat menendang, menaiki tangga, berlari, dan mengangkat paha.'}:null;
+  const metadataFunction=d.function||d.fungsi||d.description||d.deskripsi||d.action||d.actions;
   sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):muscleInfo?.location||'Lokasi spesifik otot ini belum tersedia pada metadata model.']);
   const muscleAttachments=metaAttachments?String(metaAttachments):[origin?'Origo: '+String(origin):muscleInfo?.origin?'Origo: '+muscleInfo.origin:'',insertion?'Insersio: '+String(insertion):muscleInfo?.insertion?'Insersio: '+muscleInfo.insertion:''].filter(Boolean).join('. ');
-  const muscleAttachments=metaAttachments?String(metaAttachments):[
-   origin?'Origo: '+String(origin):'',
-   insertion?'Insersio: '+String(insertion):''
-  ].filter(Boolean).join('. ');
   sections.push(['Perlekatan',muscleAttachments||'Data origo dan insersio spesifik belum tersedia pada metadata model.']);
   const fn=anatomySpecificFunction(name,layer);
   sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):muscleInfo?.function||fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
-  sections.push(['Fungsi gerak',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
   const nerve=d.nerve||d.innervation||d.persarafan;
   if(nerve)sections.push(['Persarafan',String(nerve)]);
  }else if(layer==='bone'){
