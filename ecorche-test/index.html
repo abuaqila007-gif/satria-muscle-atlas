@@ -789,14 +789,14 @@ function ligamentInfo(name){
  ];
  const hit=rules.find(([rx])=>rx.test(n));
  if(hit)return hit[1];
- const genericGroup=/^(ligament|ligaments|ligament group|ligaments group|ligamentum|ligamenta|ligament[s]?[_ ]?(right|left|r|l)|right ligament[s]?|left ligament[s]?)$/.test(n);
+ const genericGroup=/^(ligament|ligaments|ligament group|ligaments group|ligamentum|ligamenta|ligament[s]?[_ ]?(right|left|r|l)|right ligament[s]?|left ligament[s]?|ligamen|ligamen kanan|ligamen kiri|jaringan pengikat|ligamen \/ jaringan pengikat|ligamen jaringan pengikat|ligament jaringan pengikat)$/.test(n);
  if(genericGroup)return {
   generic:true,
-  location:'Ini adalah mesh kelompok ligamen, bukan satu ligamen tunggal. Mesh gabungan ini tidak menunjukkan satu sendi atau satu wilayah anatomi tertentu. Sisi tubuh yang terdeteksi pada model ditampilkan terpisah; lokasi tiap pita ligamen perlu ditentukan dari nama sub-struktur atau pemisahan mesh.',
-  attachments:'Kelompok ligamen tidak mempunyai satu pasang perlekatan. Setiap pita memiliki perlekatan tersendiri, umumnya menghubungkan tulang dengan tulang atau memperkuat kapsul sendi. Contoh: ligamen kolateral menghubungkan tulang di sisi sendi, sedangkan ligamen cruciatum berada di dalam sendi lutut. Jangan menerapkan contoh ini sebagai perlekatan mesh gabungan.',
-  function:'Mengikat dan memandu hubungan antar tulang, memperkuat kapsul sendi, serta membatasi gerakan yang berlebihan. Fungsi khusus bergantung pada ligamen penyusunnya.',
-  stability:'Membantu kestabilan pasif sendi dan mengarahkan gerakan dalam batas anatomi. Kontribusi tiap ligamen berbeda menurut lokasi dan arah serabut.',
-  note:'Untuk memperoleh lokasi dan perlekatan yang tepat, pilih mesh ligamen individual atau gunakan nama struktur lengkap dari model sumber. Data kelompok ini sengaja tidak diberi origo–insersio tunggal karena akan menyesatkan.'
+  location:'Struktur ini mewakili kelompok jaringan ligamen (jaringan ikat padat) yang menghubungkan tulang dengan tulang dan/atau memperkuat kapsul sendi. Ligamen dapat berada di luar kapsul (ekstrakapsular), menebal pada kapsul (kapsular), atau berada di dalam kapsul sendi (intrakapsular). Nama mesh yang tampil masih bersifat kelompok, sehingga wilayah sendi tertentu belum dapat dipastikan hanya dari nama ini.',
+  attachments:'Tidak ada satu pasangan perlekatan untuk seluruh kelompok. Setiap ligamen melekat pada area tulang tertentu melalui serabut kolagen yang menyatu dengan periosteum atau kapsul sendi. Perlekatan dapat berupa tulang-ke-tulang, penebalan kapsul, atau pita penahan di sekitar sendi. Contoh wilayah yang berbeda: ligamen kolateral berada di sisi sendi; ligamen cruciatum berada di dalam sendi lutut; ligamen sakroiliaka mengikat sakrum dan ilium. Contoh tersebut bukan identifikasi mesh ini dan tidak boleh dianggap sebagai perlekatan struktur yang dipilih.',
+  function:'Menjaga hubungan antar tulang, membatasi gerakan yang melampaui batas aman, memandu arah gerak sendi, memperkuat kapsul sendi, serta membantu mendistribusikan dan menahan beban. Ligamen tidak menghasilkan gerakan seperti otot; ligamen memberi tahanan pasif ketika sendi bergerak.',
+  stability:'Memberi kestabilan pasif bersama bentuk permukaan sendi, kapsul, otot, serta tendon. Serabut ligamen menegang pada posisi dan arah gerak tertentu; tiap ligamen memiliki fungsi penahan berbeda, misalnya terhadap gaya tarik, geser, varus-valgus, atau rotasi.',
+  note:'Struktur jaringan: terutama serat kolagen tipe I yang tersusun rapat mengikuti arah beban, dengan sedikit elastin, sel fibroblas/tenosit, serta matriks ekstraseluler. Suplai darah relatif terbatas dan berbeda antar ligamen; penyembuhan dapat berlangsung lambat. Ligamen juga memiliki ujung saraf sensorik yang berperan dalam propriosepsi (rasa posisi dan gerak sendi). Karena nama mesh hanya “Ligamen / jaringan pengikat”, lokasi sendi, nama ligamen, serta titik perlekatan spesifik belum dapat dipastikan. Untuk informasi yang benar-benar spesifik, mesh perlu diberi nama individual sesuai struktur anatomi sumber.'
  };
  return {
   generic:true,
@@ -1267,7 +1267,7 @@ function anatomyInfoSections(o){
   const fn=anatomySpecificFunction(name,layer);
   sections.push(['Fungsi dan peran',metadataFunction?String(metadataFunction):fn||'Informasi fungsi spesifik belum tersedia pada metadata struktur ini.']);
  }
- return sections.filter(([key])=>String(key).trim().toLowerCase()!=='catatan anatomi');
+ return sections;
 }
 function openAnatomyInfo(o){
  if(!o)return;
