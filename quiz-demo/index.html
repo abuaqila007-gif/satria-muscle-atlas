@@ -23,16 +23,16 @@
 const avatars=[['Pria 1','pria-1.png'],['Pria 2','pria-2.png'],['Pria 3','pria-3.png'],['Pria 4','pria-4.png'],['Wanita 1','wanita-1.png'],['Wanita 2','wanita-2.png'],['Wanita 3','wanita-3.png'],['Wanita 4','wanita-4.png']];
 let avatar=0,category='campuran',questions=[],idx=0,correct=0,answersLog=[],name='';
 const bank=[
-{cat:'otot',name:'Biceps Brachii',img:'../ecorche-test/biceps-brachii.jpg',opts:['Biceps Brachii','Triceps Brachii','Brachialis','Deltoideus']},
-{cat:'otot',name:'Brachialis',img:'../ecorche-test/brachialis.jpg',opts:['Brachioradialis','Brachialis','Biceps Brachii','Pronator Teres']},
-{cat:'otot',name:'Deltoideus',img:'../ecorche-test/deltoid-1.jpg',opts:['Supraspinatus','Pectoralis Major','Deltoideus','Trapezius']},
+{cat:'otot',name:'Biceps Brachii',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/biceps-brachii.jpg',opts:['Biceps Brachii','Triceps Brachii','Brachialis','Deltoideus']},
+{cat:'otot',name:'Brachialis',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/brachialis.jpg',opts:['Brachioradialis','Brachialis','Biceps Brachii','Pronator Teres']},
+{cat:'otot',name:'Deltoideus',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/deltoid-1.jpg',opts:['Supraspinatus','Pectoralis Major','Deltoideus','Trapezius']},
 {cat:'tulang',name:'Humerus',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Humerus_-_anterior_view.png/480px-Humerus_-_anterior_view.png',opts:['Radius','Humerus','Ulna','Scapula']},
 {cat:'tulang',name:'Tibia',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Tibia_-_anterior_view.png/480px-Tibia_-_anterior_view.png',opts:['Fibula','Femur','Tibia','Patella']},
 {cat:'tulang',name:'Femur',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Femur_-_anterior_view.png/480px-Femur_-_anterior_view.png',opts:['Humerus','Femur','Tibia','Pelvis']},
-{cat:'otot',name:'Triceps Brachii',img:'../ecorche-test/triceps-1.jpg',opts:['Biceps Brachii','Triceps Brachii','Brachialis','Deltoideus']},
-{cat:'otot',name:'Supraspinatus',img:'../ecorche-test/supraspinatus.jpg',opts:['Infraspinatus','Supraspinatus','Teres Major','Subscapularis']},
-{cat:'otot',name:'Infraspinatus',img:'../ecorche-test/infraspinatus.jpg',opts:['Supraspinatus','Teres Minor','Infraspinatus','Deltoideus']},
-{cat:'otot',name:'Scalene Muscles',img:'../ecorche-test/scalene-muscles.jpg',opts:['Sternocleidomastoideus','Scalene Muscles','Trapezius','Levator Scapulae']}
+{cat:'otot',name:'Triceps Brachii',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/triceps-1.jpg',opts:['Biceps Brachii','Triceps Brachii','Brachialis','Deltoideus']},
+{cat:'otot',name:'Supraspinatus',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/supraspinatus.jpg',opts:['Infraspinatus','Supraspinatus','Teres Major','Subscapularis']},
+{cat:'otot',name:'Infraspinatus',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/infraspinatus.jpg',opts:['Supraspinatus','Teres Minor','Infraspinatus','Deltoideus']},
+{cat:'otot',name:'Scalene Muscles',img:'https://raw.githubusercontent.com/abuaqila007-gif/satria-muscle-atlas/quiz-hafalan-demo/ecorche-test/scalene-muscles.jpg',opts:['Sternocleidomastoideus','Scalene Muscles','Trapezius','Levator Scapulae']}
 ];
 const $=id=>document.getElementById(id);
 function renderAv(){ $('avatars').innerHTML=avatars.map((a,i)=>'<button class="av '+(i===avatar?'sel':'')+'" data-i="'+i+'"><img class="face" src="'+a[1]+'" alt="'+a[0]+'"><b>'+a[0]+'</b></button>').join('');$('avatars').querySelectorAll('button').forEach(b=>b.onclick=()=>{avatar=+b.dataset.i;renderAv()})}
