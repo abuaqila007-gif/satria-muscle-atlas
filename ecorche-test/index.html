@@ -727,7 +727,14 @@ function layerOf(o){
  if(/skeleton|bone|skull|vertebra|femur|humerus|tibia|fibula|scapula|pelvis/.test(values) && !d.tissue)return 'bone';
  return 'other';
 }
-function label(o){const d=meta(o);return d.name||o.name||'Struktur tanpa nama'}
+function label(o){
+ const d=meta(o),meshName=String(o?.name||'').trim(),metaName=String(d.name||'').trim();
+ const isGeneric=v=>/^(mesh|object|group|node|scene|ligament|ligaments|ligamentum|ligamenta|ligamen|ligamen \/ jaringan pengikat|jaringan pengikat|bone|bones|muscle|muscles|otot|tulang|structure|anatomy)$/i.test(v.replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim());
+ // Nama mesh terpilih lebih spesifik daripada nama kelompok pada parent GLB.
+ if(meshName&&!isGeneric(meshName))return meshName;
+ if(metaName&&!isGeneric(metaName))return metaName;
+ return meshName||metaName||'Struktur tanpa nama';
+}
 function ligamentInfo(name){
  const n=String(name||'').toLowerCase().replace(/[_-]+/g,' ').replace(/[ \t\r\n]+/g,' ').replace(/[ \t]*\/[ \t]*/g,' / ').trim();
  const rules=[
