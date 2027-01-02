@@ -28,7 +28,11 @@ const bank=[
 {cat:'otot',name:'Deltoideus',img:'../ecorche-test/deltoid-1.jpg',opts:['Supraspinatus','Pectoralis Major','Deltoideus','Trapezius']},
 {cat:'tulang',name:'Humerus',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Humerus_-_anterior_view.png/480px-Humerus_-_anterior_view.png',opts:['Radius','Humerus','Ulna','Scapula']},
 {cat:'tulang',name:'Tibia',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Tibia_-_anterior_view.png/480px-Tibia_-_anterior_view.png',opts:['Fibula','Femur','Tibia','Patella']},
-{cat:'tulang',name:'Femur',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Femur_-_anterior_view.png/480px-Femur_-_anterior_view.png',opts:['Humerus','Femur','Tibia','Pelvis']}
+{cat:'tulang',name:'Femur',img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Femur_-_anterior_view.png/480px-Femur_-_anterior_view.png',opts:['Humerus','Femur','Tibia','Pelvis']},
+{cat:'otot',name:'Triceps Brachii',img:'../ecorche-test/triceps-1.jpg',opts:['Biceps Brachii','Triceps Brachii','Brachialis','Deltoideus']},
+{cat:'otot',name:'Supraspinatus',img:'../ecorche-test/supraspinatus.jpg',opts:['Infraspinatus','Supraspinatus','Teres Major','Subscapularis']},
+{cat:'otot',name:'Infraspinatus',img:'../ecorche-test/infraspinatus.jpg',opts:['Supraspinatus','Teres Minor','Infraspinatus','Deltoideus']},
+{cat:'otot',name:'Scalene Muscles',img:'../ecorche-test/scalene-muscles.jpg',opts:['Sternocleidomastoideus','Scalene Muscles','Trapezius','Levator Scapulae']}
 ];
 const $=id=>document.getElementById(id);
 function renderAv(){ $('avatars').innerHTML=avatars.map((a,i)=>'<button class="av '+(i===avatar?'sel':'')+'" data-i="'+i+'"><img class="face" src="'+a[1]+'" alt="'+a[0]+'"><b>'+a[0]+'</b></button>').join('');$('avatars').querySelectorAll('button').forEach(b=>b.onclick=()=>{avatar=+b.dataset.i;renderAv()})}
