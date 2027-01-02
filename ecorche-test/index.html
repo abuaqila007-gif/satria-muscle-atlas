@@ -1238,7 +1238,8 @@ function anatomyInfoSections(o){
   sections.push(['Lokasi anatomi',metaLocation?String(metaLocation):info.location]);
   sections.push(['Perlekatan',metaAttachments?String(metaAttachments):info.attachments]);
   sections.push(['Fungsi',d.function||d.fungsi?String(d.function||d.fungsi):info.function]);
-  sections.push(['Peran kestabilan',info.stability]);\n  if(info.note)sections.push(['Catatan anatomi',info.note]);
+  sections.push(['Peran kestabilan',info.stability]);
+  if(info.note)sections.push(['Catatan anatomi',info.note]);
  }else if(layer==='deep'||layer==='superficial'){
   const muscleName=String(name).toLowerCase().replace(/[_-]+/g,' ');
   const muscleInfo=/rectus femoris/.test(muscleName)?{location:'Terletak di bagian tengah-depan paha. Otot ini berjalan dari panggul melewati bagian depan sendi panggul dan lutut, lalu bergabung dengan tendon quadriceps menuju tempurung lutut.',origin:'Kepala lurus: spina iliaka anterior inferior (AIIS). Kepala pantul: alur di atas tepi asetabulum pada tulang panggul.',insertion:'Melalui tendon quadriceps ke basis patella, kemudian gaya diteruskan melalui ligamentum patellae ke tuberositas tibia.',function:'Meluruskan lutut dan menekuk panggul karena melintasi kedua sendi. Aktif saat menendang, menaiki tangga, berlari, dan mengangkat paha.'}:null;
