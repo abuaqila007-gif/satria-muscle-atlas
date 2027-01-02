@@ -1034,7 +1034,7 @@ function anatomySpecificFunction(name,layer){
 }
 function narrationLanguageCode(){return 'id-ID';}
 function speechText(o){
- const d=meta(o),layer=layerOf(o),name=label(o),side=String(d.side||'').toLowerCase();
+ const d=meta(o),layer=layerOf(o),name=String(label(o)).replace(/_+/g,' ').replace(/\\s+/g,' ').trim(),side=String(d.side||'').toLowerCase();
  const sideText=side==='l'||side==='left'?' sisi kiri':side==='r'||side==='right'?' sisi kanan':'';
  const region=d.region?' di area '+d.region:'';
  const latin=d.la?' Nama Latin: '+d.la+'.':'';
