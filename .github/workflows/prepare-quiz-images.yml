@@ -1,0 +1,33 @@
+name: Prepare quiz images without labels
+on:
+  push:
+    branches: [quiz-hafalan-demo]
+    paths:
+      - ".github/workflows/prepare-quiz-images.yml"
+      - "scripts/prepare_quiz_images.py"
+permissions:
+  contents: write
+jobs:
+  clean-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: quiz-hafalan-demo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
+          python -m pip install opencv-python-headless pytesseract numpy
+      - name: Create quiz-only clean copies
+        run: python scripts/prepare_quiz_images.py
+      - name: Commit clean copies
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quiz-demo/assets/
+          git commit -m "Add quiz-only anatomy images without labels" || exit 0
+          git push
