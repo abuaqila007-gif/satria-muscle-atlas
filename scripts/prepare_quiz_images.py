@@ -46,3 +46,5 @@ for filename in FILES:
     cleaned = cv2.inpaint(image, mask, 7, cv2.INPAINT_TELEA)
     cv2.imwrite(str(OUT / ("bersih-" + filename)), cleaned, [cv2.IMWRITE_JPEG_QUALITY, 94])
     print(f"Created {OUT / ('bersih-' + filename)}")
+
+# Trigger image-preparation workflow.
